@@ -8,6 +8,7 @@
 import { typeColor, stepForce, forceSettleStep, GRAPH_DEFAULTS, forceNodeRadius, drawForceNode, addArrowhead, paintArrowheads, arrowSize } from "./ark/graph-core.js";
 import { icon, drawStatusIcon } from "./ark/icons.js";
 import { mindLayout } from "./ark/mind-layout.js";
+import { timelineLayout, TIMELINE_COL_GAP } from "./ark/timeline-layout.js";
 
 const root = document.documentElement;
 const zh = () => root.lang === "zh-CN";
@@ -95,8 +96,10 @@ function roundRect(ctx, x, y, w, hgt, r) {
   ctx.arcTo(x, y + hgt, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 function wrap(ctx, text, width, max) {
-  const words = zh() ? [...text] : text.split(" ");
-  const sep = zh() ? "" : " ";
+  // CJK text wraps per character, other text per word (demo titles stay English).
+  const cjk = /[㐀-鿿]/.test(text);
+  const words = cjk ? [...text] : text.split(" ");
+  const sep = cjk ? "" : " ";
   const lines = [];
   let line = "";
   for (const w of words) {
@@ -381,6 +384,331 @@ function mindCanvas(host) {
   refreshers.add(() => { layout(); draw(); });
 }
 
+// ------------------------------------------------ Research lines: timeline
+// ARK's Timeline graph (ark/timeline-layout.js, unchanged): node cards left to
+// right in time order, one lane per research line (branch: tags, sub-lines
+// under their parent). The lane bands, line labels and date rules follow
+// GraphView._drawTimelineLanes. The list on the left works like the Lines
+// section of the topic explorer: click a line for its own view, Ctrl/Cmd or
+// Shift+click several for a combined view. Drag (or scroll sideways) to pan.
+// id, type, status, line, start date, title (PredActor wording, English as in the demo)
+const TL = [
+  ["Q-0001", "question", "done", "fair-benchmark", "2026-09-26", "Can one policy be both predictable and deployable?"],
+  ["C-0001", "claim", "review", "fair-benchmark", "2026-09-28", "PRDP improves push survival at matched budget"],
+  ["X-0001", "experiment", "done", "fair-benchmark", "2026-10-01", "Q1 · capability-matched fair benchmark"],
+  ["T-0011", "task", "done", "fair-benchmark", "2026-10-02", "Run the 390 Q1 terminal cells"],
+  ["E-0001", "evidence", "done", "fair-benchmark", "2026-10-05", "Q1 fair benchmark — 390/390 cells"],
+  ["X-0004", "experiment", "active", "fair-benchmark/dagger-rerun", "2026-10-13", "Q2 · DAgger checkpoint-matched rerun"],
+  ["A-0002", "artifact", "done", "fair-benchmark/dagger-rerun", "2026-10-19", "Q2 negative-result memo"],
+  ["T-0015", "task", "blocked", "fair-benchmark/dagger-rerun", "2026-10-24", "Rerun DAgger with matched checkpoints"],
+  ["Q-0002", "question", "open", "wbg-guidance", "2026-11-02", "What does whole-body guidance actually buy?"],
+  ["C-0002", "claim", "active", "wbg-guidance", "2026-11-06", "WBG guidance helps only when the tracker is stable"],
+  ["X-0002", "experiment", "active", "wbg-guidance", "2026-11-08", "Q4 · WBG guidance ablation"],
+  ["T-0013", "task", "active", "wbg-guidance", "2026-11-11", "Run the Q4 WBG ablation on gpu-server-1"],
+  ["S-0001", "story", "active", "paper", "2026-11-11", "PredActor — the paper as a graph"],
+  ["I-0001", "idea", "inbox", null, "2026-11-23", "Event-triggered replanning beats fixed chunking"],
+  ["E-0002", "evidence", "review", "wbg-guidance", "2026-11-24", "Q4 WBG pilot — partial"],
+  ["P-0001", "production", "active", "paper/figures", "2026-11-26", "Figure suite v3"],
+  ["T-0012", "task", "review", "paper/figures", "2026-11-27", "Build the paper figure suite v3"],
+  ["T-0016", "task", "review", "paper", "2026-11-29", "Draft the PredActor introduction"],
+];
+// Links in shown direction (the target comes later).
+const TL_LINKS = [
+  ["Q-0001", "C-0001", "part_of"], ["C-0001", "X-0001", "part_of"], ["X-0001", "T-0011", "part_of"], ["T-0011", "E-0001", "derived_from"],
+  ["X-0004", "A-0002", "derived_from"], ["A-0002", "T-0015", "depends_on"], ["E-0001", "X-0004", "derived_from"],
+  ["Q-0002", "C-0002", "part_of"], ["C-0002", "X-0002", "part_of"], ["X-0002", "T-0013", "part_of"], ["T-0013", "E-0002", "derived_from"],
+  ["S-0001", "T-0016", "part_of"], ["P-0001", "T-0012", "part_of"], ["E-0001", "T-0012", "derived_from"],
+  ["A-0002", "T-0016", "derived_from"], ["E-0002", "T-0012", "derived_from"],
+];
+const TL_CARD = { w: 150, h: 50 };
+const lineLabel = (name) => name.split("/").join(" › ");
+const inLine = (node, line) => node.line === line || (node.line || "").startsWith(line + "/");
+// The line tree for the explorer list: count, open items, Needs you.
+function tlLines() {
+  const names = [...new Set(TL.map((r) => r[3]).filter(Boolean))];
+  for (const n of [...names]) { const top = n.split("/")[0]; if (!names.includes(top)) names.push(top); }
+  const order = [];
+  for (const top of names.filter((n) => !n.includes("/"))) order.push(top, ...names.filter((n) => n.startsWith(top + "/")));
+  return order.map((name) => {
+    const rows = TL.filter((r) => r[3] && (r[3] === name || r[3].startsWith(name + "/")));
+    return { name, depth: name.split("/").length - 1, count: rows.length,
+      needs: rows.filter((r) => r[2] === "review").length, blocked: rows.some((r) => r[2] === "blocked"),
+      done: rows.every((r) => r[2] === "done") };
+  });
+}
+
+class TimelineCanvas {
+  constructor(host, { onChange } = {}) {
+    this.host = host; this.onChange = onChange;
+    this.canvas = h("canvas", { "aria-hidden": "true" });
+    this.tip = h("div", { class: "tl-tip", role: "presentation" });
+    host.append(this.canvas, this.tip);
+    this.ctx = this.canvas.getContext("2d");
+    this.pal = palette(host);
+    this.picked = [];
+    this.panX = 0; this.anim = null; this.hover = null; this.glided = false;
+    this.layout(false);
+    new ResizeObserver(() => this.resize()).observe(host);
+    refreshers.add(() => { this.pal = palette(host); this.layout(false); });
+    // Drag or a sideways scroll pans; vertical page scrolling stays native.
+    let drag = null;
+    this.canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, pan: this.panX, id: e.pointerId, moved: false }; this.stopGlide(); });
+    this.canvas.addEventListener("pointermove", (e) => {
+      if (drag && drag.id === e.pointerId) {
+        const dx = e.clientX - drag.x;
+        if (Math.abs(dx) > 3 && !drag.moved) { drag.moved = true; this.canvas.setPointerCapture(e.pointerId); this.canvas.classList.add("grabbing"); }
+        if (drag.moved) { this.setPan(drag.pan - dx); this.hideTip(); return; }
+      }
+      if (e.pointerType === "mouse") this.pick(e.offsetX, e.offsetY);
+    });
+    const end = () => { drag = null; this.canvas.classList.remove("grabbing"); };
+    this.canvas.addEventListener("pointerup", end); this.canvas.addEventListener("pointercancel", end);
+    this.canvas.addEventListener("pointerleave", () => { if (this.hover) { this.hover = null; this.hideTip(); this.draw(); } });
+    this.canvas.addEventListener("wheel", (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx || this.maxPan() <= 0) return;
+      e.preventDefault(); this.stopGlide(); this.setPan(this.panX + dx);
+    }, { passive: false });
+  }
+  // Nodes and links of the current selection, laid out by timelineLayout.
+  layout(animate) {
+    this.stopGlide?.();
+    const picked = this.picked;
+    const rows = TL.filter((r) => !picked.length || picked.some((line) => inLine({ line: r[3] }, line)));
+    const ids = new Set(rows.map((r) => r[0]));
+    const nodes = rows.map(([id, type, status, line, date, title]) => ({ id, type, status, line, title, start_at: date,
+      tags: line ? ["branch:" + line] : [], w: TL_CARD.w, h: TL_CARD.h }));
+    const edges = TL_LINKS.filter(([a, b]) => ids.has(a) && ids.has(b)).map(([source, target, relation]) => ({ source, target, relation }));
+    const res = timelineLayout(nodes, edges, { lines: picked.length > 1 ? picked : null, colGap: 34, rowGap: 12, lanePad: 30, laneBottom: 14 });
+    const before = animate && this.nodes ? new Map(this.nodes.map((n) => [n.id, { x: n.x, y: n.y }])) : null;
+    for (const n of nodes) { const p = res.positions.get(n.id); n.x = p.x; n.y = p.y; }
+    this.nodes = nodes; this.edges = edges; this.byId = new Map(nodes.map((n) => [n.id, n]));
+    this.lanes = res.lanes; this.columns = res.columns;
+    this.world = { x0: res.columns[0].x0 - 30, x1: res.columns.at(-1).x1 + 30, y0: res.lanes[0].y0, y1: res.lanes.at(-1).y1 };
+    this.fitZoom();
+    this.panX = 0;
+    if (before && !reduceMotion()) {
+      for (const n of nodes) { const b = before.get(n.id); n.from = b || null; }
+      this.animStart(420);
+    } else this.draw();
+    this.onChange?.(this);
+  }
+  fitZoom() {
+    const H = this.h || 420, W = this.w || 800;
+    const wh = this.world.y1 - this.world.y0 + 26, ww = this.world.x1 - this.world.x0;
+    // Fit the whole width when that stays readable, else fit the lanes and pan.
+    const zH = Math.min(1.15, (H - 10) / wh), zW = (W - 16) / ww;
+    this.z = Math.max(0.5, zW >= 0.62 ? Math.min(zH, zW) : Math.min(zH, 1));
+  }
+  maxPan() { return Math.max(0, (this.world.x1 - this.world.x0) * this.z - (this.w || 0)); }
+  setPan(x) { const v = Math.max(0, Math.min(this.maxPan(), x)); if (v !== this.panX) { this.panX = v; this.draw(); this.onChange?.(this); } }
+  tr() {
+    const ww = (this.world.x1 - this.world.x0) * this.z, wh = (this.world.y1 - this.world.y0) * this.z;
+    const ox = ww <= this.w ? (this.w - ww) / 2 : -this.panX;
+    const oy = Math.max(26, (this.h - wh) / 2 + 10);
+    return { z: this.z, x: ox - this.world.x0 * this.z, y: oy - this.world.y0 * this.z };
+  }
+  resize() {
+    const r = this.host.getBoundingClientRect();
+    const dpr = Math.min(r.width > 800 ? 1.5 : 2, window.devicePixelRatio || 1);
+    this.w = Math.max(1, r.width); this.h = Math.max(1, r.height); this.dpr = dpr;
+    this.canvas.width = Math.round(this.w * dpr); this.canvas.height = Math.round(this.h * dpr);
+    this.canvas.style.width = this.w + "px"; this.canvas.style.height = this.h + "px";
+    this.fitZoom(); this.panX = Math.min(this.panX, this.maxPan());
+    // Without the glide, the first frame shows where the lines meet.
+    if (!this.sized && this.w > 1) { this.sized = true; if (reduceMotion() && !this.picked.length) this.panX = this.maxPan() * 0.42; }
+    this.draw(); this.onChange?.(this);
+  }
+  // A short animation (layout change or glide); the loop stops when it ends.
+  animStart(ms, step) {
+    cancelAnimationFrame(this.frame);
+    const t0 = performance.now();
+    const tick = (now) => {
+      const u = Math.min(1, (now - t0) / ms);
+      this.k = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      step?.(this.k);
+      this.draw();
+      if (u < 1) this.frame = requestAnimationFrame(tick);
+      else { this.k = 1; for (const n of this.nodes) n.from = null; this.draw(); this.anim = null; }
+    };
+    this.anim = true; this.frame = requestAnimationFrame(tick);
+  }
+  // On first view the timeline glides once from its start to today.
+  glide() {
+    if (this.glided || reduceMotion() || this.maxPan() <= 0) return;
+    this.glided = true;
+    const to = this.maxPan();
+    this.gliding = true;
+    this.animStart(Math.min(9000, 2200 + to * 6), (k) => { if (this.gliding) { this.panX = to * k; this.onChange?.(this); if (k >= 1) this.gliding = false; } });
+  }
+  stopGlide() { if (this.gliding) { this.gliding = false; cancelAnimationFrame(this.frame); this.anim = null; this.k = 1; this.draw(); } }
+  screenOf(n) {
+    const t = this.tr(), k = this.k ?? 1;
+    const x = n.from ? n.from.x + (n.x - n.from.x) * k : n.x, y = n.from ? n.from.y + (n.y - n.from.y) * k : n.y;
+    return { x: x * t.z + t.x, y: y * t.z + t.y };
+  }
+  pick(x, y) {
+    const hw = (TL_CARD.w / 2) * this.z, hh = (TL_CARD.h / 2) * this.z;
+    const hit = this.nodes.find((n) => { const s = this.screenOf(n); return Math.abs(s.x - x) <= hw && Math.abs(s.y - y) <= hh; }) || null;
+    if (hit !== this.hover) {
+      this.hover = hit; this.canvas.style.cursor = hit ? "pointer" : "";
+      this.draw();
+      if (hit) this.showTip(hit); else this.hideTip();
+    }
+  }
+  showTip(n) {
+    const s = this.screenOf(n), d = new Date(n.start_at + "T00:00:00");
+    const date = zh() ? `${d.getMonth() + 1}月${d.getDate()}日` : d.toLocaleDateString("en", { month: "short", day: "numeric" });
+    this.tip.replaceChildren(h("b", null, n.title), h("span", null, `${n.id} · ${L(...TYPES[n.type])} · ${date}`),
+      h("span", null, n.line ? `${L("Line", "研究线")}: ${lineLabel(n.line)}` : L("Not in a line", "未归入研究线")));
+    const left = Math.max(8, Math.min(this.w - 248, s.x - 120)), top = s.y + (TL_CARD.h / 2) * this.z + 8;
+    this.tip.style.transform = `translate(${left}px, ${top > this.h - 80 ? s.y - (TL_CARD.h / 2) * this.z - 76 : top}px)`;
+    this.tip.classList.add("on");
+  }
+  hideTip() { this.tip.classList.remove("on"); }
+  draw() {
+    const { ctx, pal } = this;
+    if (!ctx || !this.w) return;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.clearRect(0, 0, this.w, this.h);
+    const tr = this.tr();
+    this.drawLanes(ctx, tr, pal);
+    const z = tr.z, hv = this.hover;
+    const near = hv ? new Set([hv.id]) : null;
+    if (hv) for (const e of this.edges) { if (e.source === hv.id) near.add(e.target); if (e.target === hv.id) near.add(e.source); }
+    // Links: an S-curve from the right side of one card to the left side of the next.
+    const heads = new Path2D();
+    for (const e of this.edges) {
+      const a = this.byId.get(e.source), b = this.byId.get(e.target);
+      const p = this.screenOf(a), q = this.screenOf(b);
+      const x1 = p.x + (TL_CARD.w / 2) * z, x2 = q.x - (TL_CARD.w / 2) * z - 2, mx = (x1 + x2) / 2;
+      const on = hv && (e.source === hv.id || e.target === hv.id);
+      ctx.globalAlpha = hv && !on ? 0.25 : 1;
+      ctx.strokeStyle = on ? alpha(pal.accent, 0.9) : alpha(pal.sub, e.relation === "part_of" ? 0.5 : 0.42);
+      ctx.lineWidth = on ? 1.8 : 1.2;
+      ctx.setLineDash(e.relation === "part_of" ? [] : [4, 3]);
+      ctx.beginPath(); ctx.moveTo(x1, p.y);
+      if (x2 > x1 + 6) ctx.bezierCurveTo(mx, p.y, mx, q.y, x2, q.y);
+      else ctx.bezierCurveTo(x1 + 40, p.y, x2 - 40, q.y, x2, q.y);
+      ctx.stroke();
+      addArrowhead(heads, x2, q.y, 1, 0, arrowSize(1, z, 0.55), "triangle");
+    }
+    ctx.globalAlpha = 1; ctx.setLineDash([]);
+    paintArrowheads(ctx, heads, "triangle", alpha(pal.sub, hv ? 0.3 : 0.55), pal.bg);
+    // Cards, painted as ARK paints node-graph cards: type bar, title, "UID · type", status.
+    for (const n of this.nodes) {
+      const s = this.screenOf(n), color = typeColor(n.type);
+      const fade = n.from === null && this.anim && !this.gliding ? this.k ?? 1 : 1;
+      ctx.save();
+      ctx.globalAlpha = (hv && !near.has(n.id) ? 0.35 : 1) * fade;
+      ctx.translate(s.x - (TL_CARD.w / 2) * z, s.y - (TL_CARD.h / 2) * z); ctx.scale(z, z);
+      roundRect(ctx, 0, 0, TL_CARD.w, TL_CARD.h, 7);
+      ctx.fillStyle = pal.card; ctx.fill();
+      ctx.lineWidth = n === hv ? 2 : 1; ctx.strokeStyle = n === hv ? pal.accent : alpha(color, 0.55); ctx.stroke();
+      roundRect(ctx, 0, 0, 4, TL_CARD.h, 2); ctx.fillStyle = color; ctx.fill();
+      ctx.font = "600 10.5px system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillStyle = pal.ink;
+      wrap(ctx, n.title, TL_CARD.w - 18, 2).forEach((line, i) => ctx.fillText(line, 10, 6 + i * 13));
+      ctx.font = "8.5px ui-monospace, Consolas, monospace"; ctx.fillStyle = pal.sub; ctx.textBaseline = "middle";
+      ctx.fillText(`${n.id} · ${L(...TYPES[n.type])}`, 10, TL_CARD.h - 8);
+      const sx = TL_CARD.w - 10, sy = TL_CARD.h - 9;
+      ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fillStyle = statusColor(n.status); ctx.fill();
+      drawStatusIcon(ctx, n.status, sx, sy, 4.5, statusColor(n.status));
+      ctx.restore();
+    }
+  }
+  // GraphView._drawTimelineLanes: a band per lane with its line name kept on
+  // screen, and a dashed rule with the date where the day changes.
+  drawLanes(ctx, tr, pal) {
+    const w = this.w, hgt = this.h;
+    const sx = (x) => x * tr.z + tr.x, sy = (y) => y * tr.z + tr.y;
+    const x0 = sx(this.columns[0].x0 - 30), x1 = sx(this.columns.at(-1).x1 + 30);
+    const top = sy(this.lanes[0].y0), bottom = sy(this.lanes.at(-1).y1);
+    ctx.save();
+    const font = Math.max(10, Math.min(13, 13 * tr.z));
+    this.lanes.forEach((lane, i) => {
+      const y0 = sy(lane.y0), y1 = sy(lane.y1);
+      ctx.fillStyle = alpha(pal.sub, i % 2 ? 0.035 : 0.075);
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.fillStyle = alpha(pal.sub, 0.28);
+      ctx.fillRect(x0, y1 - 1, x1 - x0, 1);
+      const label = lane.kind === "line" ? lineLabel(lane.name) : L("Not in a line", "未归入研究线");
+      ctx.font = `${lane.kind === "line" ? 650 : 500} ${font}px system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif`;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillStyle = lane.kind === "loose" ? pal.sub : pal.ink;
+      ctx.fillText(`${label}  ·  ${lane.count}`, Math.max(x0 + 10 + lane.depth * 14, 10 + lane.depth * 14), y0 + Math.min(15 * tr.z, (y1 - y0) / 2));
+    });
+    ctx.font = `500 ${Math.max(10, Math.min(12, 12 * tr.z))}px system-ui, sans-serif`;
+    ctx.textBaseline = "bottom"; ctx.setLineDash([3, 4]);
+    let lastDay = "", lastX = -Infinity, reached = -Infinity;
+    for (const column of this.columns) {
+      if (!(column.time > reached)) continue;
+      reached = column.time;
+      const date = new Date(reached);
+      const day = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      if (day === lastDay) continue;
+      const x = sx(column.x0 - 34 / 2);
+      lastDay = day;
+      if (x - lastX < 64) continue;
+      lastX = x;
+      if (x < -40 || x > w + 40) continue;
+      ctx.strokeStyle = alpha(pal.sub, 0.3);
+      ctx.beginPath(); ctx.moveTo(x + 0.5, Math.max(top, 0)); ctx.lineTo(x + 0.5, Math.min(bottom, hgt)); ctx.stroke();
+      ctx.fillStyle = pal.sub; ctx.fillText(day, x + 4, top - 4);
+    }
+    ctx.restore();
+  }
+}
+
+// The section's widget: the Lines list, the timeline and its status bar.
+function linesDemo(el) {
+  const side = h("div", { class: "tl-side" });
+  const stage = h("div", { class: "tl-stage" });
+  const bar = h("div", { class: "tl-bar" });
+  const main = h("div", { class: "tl-main" }, stage, bar);
+  el.replaceChildren(side, main);
+  let pinned = new Set();
+  let tl = null;
+  tl = new TimelineCanvas(stage, { onChange: () => tl && renderBar() });
+  function renderSide() {
+    const picked = tl.picked;
+    const item = (name, label, depth, count, extra) => {
+      const on = name ? picked.includes(name) : !picked.length;
+      const b = h("button", { type: "button", class: `tl-line d${depth}`, "aria-pressed": String(on), "data-line": name || "" },
+        name ? icon("git", "sm") : icon("layers", "sm"), h("span", { class: "tl-name" }, label), extra || null, h("span", { class: "tl-n" }, String(count)));
+      b.addEventListener("click", (e) => {
+        if (!name) tl.picked = [];
+        else if (e.ctrlKey || e.metaKey || e.shiftKey) tl.picked = picked.includes(name) ? picked.filter((x) => x !== name) : [...picked, name];
+        else tl.picked = picked.length === 1 && picked[0] === name ? [] : [name];
+        tl.layout(true); renderSide();
+      });
+      return b;
+    };
+    side.replaceChildren(
+      h("div", { class: "tl-side-h" }, L("Lines", "研究线")),
+      item(null, L("All lines", "全部研究线"), 0, TL.length),
+      ...tlLines().map((l) => item(l.name, l.name.split("/").at(-1), l.depth, l.count,
+        h("span", { class: "tl-badges" },
+          l.needs ? h("span", { class: "tl-needs", title: L("Needs you", "需要你处理") }, String(l.needs)) : null,
+          h("i", { class: `tl-st ${l.blocked ? "stalled" : l.done ? "done" : "active"}` })))),
+      h("p", { class: "tl-hint" }, L("Ctrl+click: several lines", "Ctrl+点击：多条研究线")));
+  }
+  function renderBar() {
+    const picked = tl.picked;
+    const title = !picked.length ? L("All lines", "全部研究线") : picked.length > 1 ? L(`${picked.length} lines`, `${picked.length} 条研究线`) : lineLabel(picked[0]);
+    const one = picked.length === 1 ? picked[0] : null;
+    const pin = one ? h("button", { type: "button", class: `tl-pin${pinned.has(one) ? " on" : ""}`, "aria-pressed": String(pinned.has(one)) },
+      icon(pinned.has(one) ? "check" : "pin", "sm"), pinned.has(one) ? L("Pinned as topic", "已固定为专题") : L("Pin as topic", "固定为专题")) : null;
+    pin?.addEventListener("click", () => { if (pinned.has(one)) pinned.delete(one); else pinned.add(one); renderBar(); });
+    const scroll = tl.maxPan() > 0 ? h("span", { class: "tl-scroll" }, h("i", { style: `width:${Math.max(8, (tl.w / (tl.w + tl.maxPan())) * 100)}%;margin-left:${(tl.panX / (tl.w + tl.maxPan())) * 100}%` })) : null;
+    bar.replaceChildren(...[h("b", null, title), h("span", { class: "tl-count" }, L(`${tl.nodes.length} nodes · ${tl.edges.length} links`, `${tl.nodes.length} 个节点 · ${tl.edges.length} 条连接`)),
+      scroll, tl.maxPan() > 0 ? h("span", { class: "tl-drag" }, L("Drag to scroll", "拖动查看")) : null, pin].filter(Boolean));
+  }
+  renderSide(); renderBar();
+  refreshers.add(() => { renderSide(); renderBar(); });
+  return tl;
+}
+
 // ------------------------------------------------- Home pieces (ARK markup)
 function kpiTiles() {
   const tiles = [
@@ -522,7 +850,7 @@ async function snapshotView(el, kind) {
     lang = root.lang;
     wrap.innerHTML = SNAPSHOT[kind][zh() ? "zh" : "en"];
     wrap.querySelectorAll("button, a, input, summary").forEach((b) => { b.tabIndex = -1; });
-    const host = wrap.querySelector(".hero-graph");
+    const host = wrap.querySelector(".hero-graph .graph-host-inner") || wrap.querySelector(".hero-graph");
     if (host) {
       backdrop = new ForceCanvas(host, { labels: false, fitPad: 14, arrows: false });
       const g = demoGraph(); backdrop.set(g.nodes, g.edges); backdrop.settle(300); backdrop.draw();
@@ -549,6 +877,13 @@ document.querySelectorAll("[data-live]").forEach((el) => {
   else if (kind === "board-team") mountDom(el, () => board(["active", "review", "done"]));
   else if (kind === "resources") mountDom(el, resources);
   else if (kind === "mind") whenVisible(el, () => mindCanvas(el));
+  else if (kind === "lines") {
+    let tl = null, timer = 0;
+    whenVisible(el, () => { tl = linesDemo(el); }, (on) => {
+      clearTimeout(timer);
+      if (on && tl) timer = setTimeout(() => tl.glide(), 900); else if (tl) tl.stopGlide();
+    });
+  }
   else if (kind === "force") {
     let fc;
     whenVisible(el, () => {
@@ -1247,9 +1582,10 @@ const THUMBS = {
     `<rect x="18" y="42" width="58" height="36" rx="6" class="t-card"/><rect x="120" y="16" width="100" height="36" rx="6" class="t-card"/><rect x="120" y="68" width="100" height="36" rx="6" class="t-card"/>` +
     `<circle cx="28" cy="52" r="3.5" class="t-ok"/><circle cx="130" cy="26" r="3.5" class="t-ok"/><circle cx="130" cy="78" r="3.5" class="t-ok"/>` +
     `<rect x="36" y="49" width="32" height="5" rx="2.5" class="t-text"/>` + bar(130, 37, 80, 0.9, "t-ours") + bar(130, 89, 80, 0.45, "t-fill"),
-  home: () => [["24", "t-acc", 18], ["2", "t-warn", 90], ["7", "t-acc", 162]].map(([v, c, x]) =>
-    `<rect x="${x}" y="16" width="62" height="44" rx="7" class="t-card"/><rect x="${x + 8}" y="25" width="30" height="4" rx="2" class="t-text"/><text x="${x + 8}" y="51" class="t-num ${c}">${v}</text>`).join("") +
-    [[0.5, 0.2, 0.1], [0.3, 0.3, 0.2]].map(([a, b, c], i) => `<rect x="18" y="${74 + i * 16}" width="206" height="6" rx="3" class="t-track"/><rect x="18" y="${74 + i * 16}" width="${206 * a}" height="6" rx="3" class="t-done"/><rect x="${18 + 206 * a}" y="${74 + i * 16}" width="${206 * b}" height="6" class="t-fill"/><rect x="${18 + 206 * (a + b)}" y="${74 + i * 16}" width="${206 * c}" height="6" class="t-rev"/>`).join(""),
+  home: () => `<text x="20" y="20" class="t-mono">wbg-guidance</text>` + [["#f59e0b", 28, 0.8], ["#14b8a6", 58, 0.6], ["#a78bfa", 88, 0.7]].map(([c, y, w]) =>
+    `<rect x="18" y="${y}" width="204" height="26" rx="5" class="t-card"/><rect x="26" y="${y + 9}" width="24" height="10" rx="3" style="fill:${c};opacity:.85"/>` +
+    `<rect x="58" y="${y + 8}" width="${100 * w}" height="4" rx="2" class="t-text"/><rect x="58" y="${y + 16}" width="${70 * w}" height="4" rx="2" class="t-track"/>` +
+    `<rect x="180" y="${y + 7}" width="34" height="14" rx="4" class="t-fill"/>`).join(""),
   access: () => [["MY", "#60a5fa", "owner", 28], ["RL", "#f472b6", "member", 60], ["A1", "#a78bfa", "agent", 92]].map(([n, c, r, y]) =>
     badge(36, y, n, c) + `<rect x="54" y="${y - 3}" width="64" height="5" rx="2.5" class="t-text"/>` + chip(150, y, r)).join(""),
   server: () => `<rect x="22" y="18" width="196" height="84" rx="8" class="t-term"/><text x="34" y="42" class="t-mono t-term-ink">$ ark-server serve</text>` +
@@ -1257,6 +1593,17 @@ const THUMBS = {
   apps: () => `<rect x="22" y="18" width="128" height="80" rx="7" class="t-card"/><rect x="22" y="18" width="128" height="12" rx="6" class="t-track"/>` +
     line(46, 70, 76, 52) + line(76, 52, 110, 70) + node(46, 70, "question", 5) + node(76, 52, "claim", 5) + node(110, 70, "evidence", 5) +
     `<rect x="166" y="14" width="52" height="92" rx="9" class="t-card"/>` + node(184, 46, "claim", 4) + node(202, 62, "evidence", 4) + line(184, 46, 202, 62) + `<rect x="176" y="80" width="32" height="10" rx="3" class="t-fill"/>`,
+  lines: () => `<path d="M30 30 V52 H40 M30 52 V78 M30 78 V104 H40" class="t-edge"/>` +
+    [["fair-benchmark", 26, 0, ["question", "claim", "experiment"]], ["dagger-rerun", 52, 1, ["experiment", "task"]], ["paper", 78, 0, ["story", "task"]], ["figures", 104, 1, ["artifact", "task"]]]
+      .map(([name, y, d, types]) => `<circle cx="${30 + d * 14}" cy="${y}" r="4" class="t-ok"/><text x="${40 + d * 14}" y="${y + 3}" class="t-mono">${name}</text>` +
+        types.map((t, k) => node(156 + k * 22, y, t, 4.5)).join("")).join(""),
+  timeline: () => [16, 50, 84].map((y, i) => `<rect x="14" y="${y - 4}" width="212" height="32" rx="3" class="${i % 2 ? "t-track" : "t-lane"}"/>`).join("") +
+    line(66, 28, 92, 28) + line(118, 28, 144, 62) + line(170, 62, 196, 96, true) + line(118, 28, 196, 28) +
+    card(24, 20, 42, "question") + card(92, 20, 26, "experiment") + card(144, 54, 26, "experiment") + card(196, 88, 26, "evidence") + card(196, 20, 26, "task") +
+    [64, 118, 170].map((x) => `<path d="M${x} 10 V 116" class="t-edge dash"/>`).join(""),
+  inbox: () => `<rect x="22" y="16" width="120" height="88" rx="8" class="t-card"/>` +
+    [30, 56, 82].map((y, i) => `<rect x="32" y="${y}" width="100" height="18" rx="4" class="t-track"/><rect x="38" y="${y + 7}" width="${[60, 48, 70][i]}" height="4" rx="2" class="t-text"/>`).join("") +
+    `<path d="M146 40 C 166 40 166 60 184 60" class="t-edge"/>` + card(184, 48, 40, "idea") + badge(206, 92, "A1", "#a78bfa") + chip(158, 30, `${[92][0]}%`),
   plugins: () => [[22, 16], [122, 16], [22, 64]].map(([x, y]) => `<rect x="${x}" y="${y}" width="94" height="40" rx="6" class="t-card"/><rect x="${x + 10}" y="${y + 11}" width="46" height="5" rx="2.5" class="t-text"/><rect x="${x + 10}" y="${y + 22}" width="66" height="4" rx="2" class="t-track"/>`).join("") +
     `<rect x="122" y="64" width="94" height="40" rx="6" class="t-dashed"/><path d="M169 76 v16 M161 84 h16" class="t-plus"/>`,
 };

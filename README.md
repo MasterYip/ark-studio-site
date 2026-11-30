@@ -10,11 +10,15 @@ site/
   assets/css/ark-ui.css    ARK component rules extracted from app.css, scoped under .ark-ui
   assets/js/site.js        中文 strings, language and theme switch, tabs, OS detection,
                            release download links
-  assets/js/ark-live.js    live previews: hero animation, Home, Map, Mind, Board, Resources
+  assets/js/ark-live.js    live previews: hero animation, research lines Timeline graph, Home, Map,
+                           Mind, Tasks, Resources
   assets/js/ark/           ARK frontend modules copied unchanged (graph-core, icons, arrows,
-                           node-card, mind-layout) with their license (GNU AGPL-3.0)
-  assets/img/              brand lockups and icons; shots/home-light.webp is only the
-                           social preview image
+                           node-card, mind-layout, the timeline section of node-graph-layout as
+                           timeline-layout) with their license (GNU AGPL-3.0); views-snapshot.js
+                           holds ARK's Home and Tasks markup
+  assets/img/              brand lockups and icons; shots/home-light.webp is the social
+                           preview image, shots/app-*.webp the app screenshots in the
+                           research lines section (en/zh, light/dark)
   tools/extract_ark_css.py regenerates ark-ui.css from app.css
   deploy/github-pages.yml  disabled GitHub Pages workflow template
   .nojekyll                serve the folder as is on GitHub Pages
