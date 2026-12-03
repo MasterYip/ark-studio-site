@@ -220,7 +220,7 @@
           <div class="pillar-copy">
             <span class="pillar-num">02</span>
             <h2 data-i18n="p2.t">Code, machines and GPUs in one project context</h2>
-            <p data-i18n="p2.p">Repositories, environments, storage, workstations and GPU servers are registered once per project. Agents receive them as part of the project context, and the Resources graph shows which machines are online and who is using them.</p>
+            <p data-i18n="p2.p">Repositories, environments, storage, workstations and GPU servers are registered once per project. Desktop devices auto-attach with zero commands and can expose multiple project directories to agents; the Home monitor deck and Resources graph show which machines and GPUs are online and who is using them.</p>
           </div>
           <div class="pillar-visual live-visual ark-ui" data-live="resources"></div>
         </article>
@@ -229,7 +229,7 @@
           <div class="pillar-copy">
             <span class="pillar-num">03</span>
             <h2 data-i18n="p3.t">One project, a whole team</h2>
-            <p data-i18n="p3.p">Several members and their agents can work on the same project in parallel. Tasks have assignees, the board is shared, and Home summarizes progress. My Board lists the items that need you across all projects. Accounts, roles and project grants determine what each member can do.</p>
+            <p data-i18n="p3.p">Several members and their agents can work on the same project in parallel. Tasks have assignees, the board is shared, and Home pairs an Action strip with live monitors for Agent Activity, GPU jobs and Devices. My Board brings together everything that needs you across projects with an unread-only filter, while accounts, roles and project grants govern access.</p>
           </div>
           <div class="pillar-visual live-visual ark-ui" data-live="board-team"></div>
         </article>
@@ -259,12 +259,12 @@
       <div class="lines-shots">
         <figure>
           <div class="frame shot-frame">
-            <img class="only-en only-light" src="assets/img/shots/app-home-en-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: the message board grouped by research line, with reviews to accept and decisions to make in place." data-i18n-attr="alt:lines.f1.alt">
-            <img class="only-en only-dark" src="assets/img/shots/app-home-en-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: the message board grouped by research line, with reviews to accept and decisions to make in place." data-i18n-attr="alt:lines.f1.alt">
-            <img class="only-zh only-light" src="assets/img/shots/app-home-zh-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: the message board grouped by research line, with reviews to accept and decisions to make in place." data-i18n-attr="alt:lines.f1.alt">
-            <img class="only-zh only-dark" src="assets/img/shots/app-home-zh-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: the message board grouped by research line, with reviews to accept and decisions to make in place." data-i18n-attr="alt:lines.f1.alt">
+            <img class="only-en only-light" src="assets/img/shots/app-home-en-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, Agent Activity / GPU jobs / Devices monitor deck, and the message board grouped by research line." data-i18n-attr="alt:lines.f1.alt">
+            <img class="only-en only-dark" src="assets/img/shots/app-home-en-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, Agent Activity / GPU jobs / Devices monitor deck, and the message board grouped by research line." data-i18n-attr="alt:lines.f1.alt">
+            <img class="only-zh only-light" src="assets/img/shots/app-home-zh-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, Agent Activity / GPU jobs / Devices monitor deck, and the message board grouped by research line." data-i18n-attr="alt:lines.f1.alt">
+            <img class="only-zh only-dark" src="assets/img/shots/app-home-zh-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, Agent Activity / GPU jobs / Devices monitor deck, and the message board grouped by research line." data-i18n-attr="alt:lines.f1.alt">
           </div>
-          <figcaption data-i18n="lines.f1">Home groups the items that need you by research line; reviews, decisions and replies are handled directly in the list.</figcaption>
+          <figcaption data-i18n="lines.f1">Home combines the Action strip, live monitors (Agent Activity, GPU jobs, Devices) and the message board grouped by research line, so reviews, decisions and replies are handled directly in place.</figcaption>
         </figure>
         <figure>
           <div class="frame shot-frame">
@@ -327,7 +327,7 @@
       <div class="sec-head">
         <span class="eyebrow" data-i18n="feat.eyebrow">Features</span>
         <h2 data-i18n="feat.title">Everything in one workbench</h2>
-        <p data-i18n="feat.lead">Graphs, boards and timelines are views of the same records.</p>
+        <p data-i18n="feat.lead">Graphs, boards, live monitors, timelines and status-bar notifications are views of the same records.</p>
       </div>
       <div class="fgrid">
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/workbench.md" target="_blank" rel="noopener">
@@ -368,7 +368,7 @@
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/gpu.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="gpu" aria-hidden="true"></div>
           <h3 data-i18n="f.gpu.t">GPU queue</h3>
-          <p data-i18n="f.gpu.p">Discovers GPUs over SSH and shares them within configured limits.</p>
+          <p data-i18n="f.gpu.p">Discovers GPUs over SSH, tracks live queue load bars and slot heatmaps on Home, and shares GPUs within configured limits.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/resources-graph.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="resources" aria-hidden="true"></div>
@@ -378,7 +378,7 @@
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/home-overview.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="home" aria-hidden="true"></div>
           <h3 data-i18n="f.home.t">Message board</h3>
-          <p data-i18n="f.home.p">Decisions, reviews, replies and agent questions are handled on Home, grouped by line. My Board covers all projects.</p>
+          <p data-i18n="f.home.p">Action strip, live monitors (Agent Activity, GPU queue and heatmap, Devices) and line-grouped reviews on Home. My Board spans all projects with an unread-only filter, paired with a status-bar notification center.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/inbox.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="inbox" aria-hidden="true"></div>
@@ -398,7 +398,7 @@
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/desktop.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="apps" aria-hidden="true"></div>
           <h3 data-i18n="f.apps.t">Desktop and mobile</h3>
-          <p data-i18n="f.apps.p">Windows, macOS, Linux and Android, running locally or connected to a server.</p>
+          <p data-i18n="f.apps.p">Windows, macOS, Linux and Android. Desktop connects locally or attaches to a server with zero-command multi-directory remote PC access for agents.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="plugins" aria-hidden="true"></div>
@@ -426,7 +426,7 @@
       </div>
       <div class="shot on" data-shot="home" role="tabpanel">
         <div class="frame live-frame"><div class="frame-bar"><i></i><i></i><i></i></div><div class="live-pane ark-ui" data-live="home"></div></div>
-        <p class="caption" data-i18n="cap.home">Home of the PredActor demo project as rendered by ARK: key figures, agent starter prompts, and the message board grouped by research line, where reviews, decisions and replies are handled.</p>
+        <p class="caption" data-i18n="cap.home">Home of the PredActor demo project as rendered by ARK: Action strip and 14-day rhythm, live monitor deck (Agent Activity, GPU jobs, Devices), starter prompts, and the message board grouped by research line.</p>
       </div>
       <div class="shot" data-shot="map" role="tabpanel" hidden>
         <div class="frame live-frame"><div class="frame-bar"><i></i><i></i><i></i></div><div class="live-pane live-canvas ark-ui" data-live="force"></div></div>
@@ -567,7 +567,7 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
         <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/working-mode.md"><strong data-i18n="d.mode.t">Agent working mode</strong><span data-i18n="d.mode.p">Plans, progress, review and decision nodes</span></a>
         <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/external-agent.md"><strong data-i18n="d.ext.t">External agents</strong><span data-i18n="d.ext.p">Tokens, project context and media</span></a>
         <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/providers.md"><strong data-i18n="d.prov.t">Providers</strong><span data-i18n="d.prov.p">Claude Code, Codex, Gemini CLI, DSH, OpenCode, worktrees</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/desktop.md"><strong data-i18n="d.desk.t">Desktop app</strong><span data-i18n="d.desk.p">This computer and your servers in one window</span></a>
+        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/desktop.md"><strong data-i18n="d.desk.t">Desktop app</strong><span data-i18n="d.desk.p">Local workbench, remote servers and zero-command multi-directory PC access</span></a>
         <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/mobile.md"><strong data-i18n="d.mob.t">Mobile and remote</strong><span data-i18n="d.mob.p">Android app, pairing, HTTPS and tunnels</span></a>
         <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/gpu.md"><strong data-i18n="d.gpu.t">GPU servers</strong><span data-i18n="d.gpu.p">SSH probes, queue and resource policies</span></a>
         <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md"><strong data-i18n="d.all.t">All documentation</strong><span data-i18n="d.all.p">Guides, operations and development</span></a>
