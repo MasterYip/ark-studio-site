@@ -68,7 +68,7 @@
       <a href="#preview" data-i18n="nav.shots">Preview</a>
       <a href="#download" data-i18n="nav.download">Download</a>
       <a href="#self-host" data-i18n="nav.selfhost">Self-host</a>
-      <a href="#docs" data-i18n="nav.docs">Docs</a>
+      <a href="docs/" data-i18n="nav.docs">Docs</a>
       <a href="#about" data-i18n="nav.about">About</a>
     </nav>
     <div class="tools">
@@ -533,16 +533,18 @@
           <li data-i18n="sh.l3">Accounts, organization roles and per-project grants</li>
           <li data-i18n="sh.l4">Example config and a systemd user unit in every package</li>
         </ul>
-        <p><a href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/server-operations.md" data-i18n="sh.ops">Server operations guide</a></p>
+        <p><a href="docs/#server-setup" data-i18n="sh.ops">Server &amp; worker setup manual →</a></p>
       </div>
       <div>
         <div class="code">
-          <div class="code-head"><span data-i18n="sh.c1">Linux, from a release package</span><button class="copy" type="button" data-copy="c1" data-i18n="copy">Copy</button></div>
-<pre id="c1"><span class="c"># the Linux x64 archive from the latest release</span>
-tar -xzf ark-server-*-linux-amd64.tar.gz
-cd ark-server-*-linux-amd64
-./ark-server version
-./ark-server serve --root ~/ark/projects   <span class="c"># http://127.0.0.1:8890/</span></pre>
+          <div class="code-head"><span data-i18n="sh.c1">Linux one-line install (server &amp; remote worker)</span><button class="copy" type="button" data-copy="c1" data-i18n="copy">Copy</button></div>
+<pre id="c1"><span class="c"># 1) Deploy headless ark-server + systemd user service</span>
+curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh | bash -s -- \
+  --mode server --port 8890 --public-url https://ark.example.com
+
+<span class="c"># 2) Connect a remote Linux workstation / GPU box as a worker</span>
+curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh | bash -s -- \
+  --mode worker --worker-server https://ark.example.com --worker-token "$ARK_TOKEN" --worker-dir /data/workspace</pre>
         </div>
         <div class="code">
           <div class="code-head"><span data-i18n="sh.c2">From source (Go 1.27+)</span><button class="copy" type="button" data-copy="c2" data-i18n="copy">Copy</button></div>
@@ -558,19 +560,26 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
   <!-- Docs -->
   <section id="docs">
     <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow" data-i18n="docs.eyebrow">Documentation</span>
-        <h2 data-i18n="docs.title">Guides</h2>
+      <div class="docs-head">
+        <div class="sec-head">
+          <span class="eyebrow" data-i18n="docs.eyebrow">Documentation</span>
+          <h2 data-i18n="docs.title">User Manual &amp; Cookbook</h2>
+          <p data-i18n="docs.lead">Human-friendly guides packed with copy-pasteable commands, systemd configs, reverse proxies, and runnable curl/Python API recipes.</p>
+        </div>
+        <div class="docs-actions">
+          <a class="sbtn sbtn-primary" href="docs/" data-i18n="docs.open">Open User Manual</a>
+          <a class="sbtn sbtn-ghost" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md" target="_blank" rel="noopener" data-i18n="docs.repo">GitHub Repo Docs</a>
+        </div>
       </div>
       <div class="docs">
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/install.md"><strong data-i18n="d.install.t">Install</strong><span data-i18n="d.install.p">Downloads per OS, first run, data folders</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/working-mode.md"><strong data-i18n="d.mode.t">Agent working mode</strong><span data-i18n="d.mode.p">Plans, progress, review and decision nodes</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/external-agent.md"><strong data-i18n="d.ext.t">External agents</strong><span data-i18n="d.ext.p">Tokens, project context and media</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/providers.md"><strong data-i18n="d.prov.t">Providers</strong><span data-i18n="d.prov.p">Claude Code, Codex, Gemini CLI, DSH, OpenCode, worktrees</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/desktop.md"><strong data-i18n="d.desk.t">Desktop app</strong><span data-i18n="d.desk.p">Local workbench, remote servers and zero-command multi-directory PC access</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/mobile.md"><strong data-i18n="d.mob.t">Mobile and remote</strong><span data-i18n="d.mob.p">Android app, pairing, HTTPS and tunnels</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/gpu.md"><strong data-i18n="d.gpu.t">GPU servers</strong><span data-i18n="d.gpu.p">SSH probes, queue and resource policies</span></a>
-        <a class="doc" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md"><strong data-i18n="d.all.t">All documentation</strong><span data-i18n="d.all.p">Guides, operations and development</span></a>
+        <a class="doc" href="docs/#getting-started"><strong data-i18n="d.start.t">Quickstart &amp; architecture</strong><span data-i18n="d.start.p">3-minute mental model, desktop app, local server and phone pairing</span></a>
+        <a class="doc" href="docs/#server-setup"><strong data-i18n="d.server.t">Remote server setup</strong><span data-i18n="d.server.p">One-line installer, server.json, systemd linger, Caddy &amp; Nginx</span></a>
+        <a class="doc" href="docs/#remote-worker"><strong data-i18n="d.worker.t">Remote worker node</strong><span data-i18n="d.worker.p">Outbound WSS mirror, multi-directory ark-worker &amp; systemd units</span></a>
+        <a class="doc" href="docs/#agent-providers"><strong data-i18n="d.prov.t">Agent providers</strong><span data-i18n="d.prov.p">Claude Code, Codex, Gemini CLI, Cursor, DSH, OpenCode &amp; worktrees</span></a>
+        <a class="doc" href="docs/#agent-api"><strong data-i18n="d.api.t">Agent HTTP API cookbook</strong><span data-i18n="d.api.p">Runnable curl &amp; Python recipes for units, reviews, uploads &amp; updates</span></a>
+        <a class="doc" href="docs/#gpu-cluster"><strong data-i18n="d.gpu.t">GPU cluster &amp; job queue</strong><span data-i18n="d.gpu.p">Annotated gpu_servers.yaml, SSH probing, colocation &amp; wake-ups</span></a>
+        <a class="doc" href="docs/#cli-reference"><strong data-i18n="d.cli.t">CLI &amp; env reference</strong><span data-i18n="d.cli.p">Every ark-server subcommand, install.sh flag and ARK_* variable</span></a>
+        <a class="doc" href="docs/#troubleshooting"><strong data-i18n="d.faq.t">Troubleshooting &amp; FAQ</strong><span data-i18n="d.faq.p">One-line fixes for ports, WS/413, linger, PATH, PWA cache &amp; SSH</span></a>
       </div>
     </div>
   </section>
