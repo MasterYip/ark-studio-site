@@ -836,34 +836,151 @@ function resources() {
 }
 
 // ------------------------------------------------------------ mount points
-// ARK's own Home and Board markup (see tools/snapshot_ark_views.py), laid out
-// at the app's desktop width and scaled to fit; phones get ARK's mobile layout.
-const SNAP_W = 1380;
+// ARK's real rendered views (captured directly from ark-server into
+// ark/views-snapshot.js), rendered at native 1:1 crispness inside scrollable
+// preview panes with working real .sf-sticky-head sticky behavior and light
+// interactivity wired onto ARK's own real DOM controls.
 let SNAPSHOT = null;
 const snapshots = () => import("./ark/views-snapshot.js").then((m) => (SNAPSHOT = m.SNAPSHOT));
+
+function wireStickyHead(scroller, rootEl) {
+  const sync = () => {
+    const head = rootEl.querySelector(".sf-sticky-head");
+    const region = rootEl.querySelector(".sf-feed-region");
+    if (!head || !region) return;
+    const scRect = scroller.getBoundingClientRect();
+    const regRect = region.getBoundingClientRect();
+    const headRect = head.getBoundingClientRect();
+    const stuck = regRect.top < scRect.top - 1 && headRect.bottom < regRect.bottom - 2;
+    head.classList.toggle("is-stuck", stuck);
+  };
+  scroller.addEventListener("scroll", sync, { passive: true });
+  requestAnimationFrame(sync);
+  return sync;
+}
+
+function wireHomeInteractivity(wrap, scroller, getLangKey) {
+  const LKey = getLangKey();
+  // Save original captured .hw-body HTML for default variants (token-curve & queue-list)
+  const agentsCard = wrap.querySelector('.hw-card[data-widget="agents"]');
+  const gpuCard = wrap.querySelector('.hw-card[data-widget="gpu"]');
+  const origAgentsBody = agentsCard?.querySelector(".hw-body")?.outerHTML || "";
+  const origGpuBody = gpuCard?.querySelector(".hw-body")?.outerHTML || "";
+  const origFeedRegion = wrap.querySelector(".sf-feed-region")?.outerHTML || "";
+  let feedMode = "reading";
+
+  const bindFeedControls = () => {
+    const region = wrap.querySelector(".sf-feed-region");
+    if (!region) return;
+    // Reading <-> Waterfall switcher using REAL captured ARK markup
+    region.querySelectorAll("[data-sf-layout]").forEach((btn) => {
+      const target = btn.getAttribute("data-sf-layout");
+      if (target !== "reading" && target !== "waterfall") return;
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        if (target === feedMode) return;
+        const html = target === "waterfall" ? SNAPSHOT.home_waterfall?.[LKey] : origFeedRegion;
+        if (!html) return;
+        feedMode = target;
+        const tpl = document.createElement("template");
+        tpl.innerHTML = html.trim();
+        const nextRegion = tpl.content.firstElementChild;
+        if (nextRegion) {
+          region.replaceWith(nextRegion);
+          nextRegion.querySelectorAll("button, a, input, summary").forEach((b) => { b.tabIndex = -1; });
+          bindFeedControls();
+          scroller.dispatchEvent(new Event("scroll"));
+        }
+      });
+    });
+    // Channel tabs filter the REAL captured cards in place
+    const tabs = [...region.querySelectorAll("[data-sf-channel]")];
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const ch = tab.getAttribute("data-sf-channel");
+        tabs.forEach((b) => {
+          const on = b === tab;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        const cards = [...region.querySelectorAll(".sf-card, .sf-wf-card")];
+        cards.forEach((card) => {
+          const kind = (card.getAttribute("data-sf-kind") || card.textContent || "").toLowerCase();
+          let show = true;
+          if (ch === "approval") show = /approval|审批/.test(kind);
+          else if (ch === "acceptance" || ch === "review") show = /acceptance|review|验收/.test(kind);
+          else if (ch === "decision") show = /decision|决策/.test(kind);
+          card.style.display = show ? "" : "none";
+        });
+      });
+    });
+  };
+  bindFeedControls();
+
+  // Monitor Deck variant buttons (Agent Activity: list / token-curve / timeline; GPU: queue-list / gpu-curve / gpu-slots)
+  wrap.querySelectorAll(".hw-var-btn[data-widget][data-variant]").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      const widget = btn.getAttribute("data-widget");
+      const variant = btn.getAttribute("data-variant");
+      const card = btn.closest(".hw-card");
+      if (!card) return;
+      let html = "";
+      if (widget === "agents") {
+        if (variant === "token-curve") html = origAgentsBody;
+        else if (variant === "list") html = SNAPSHOT.home_agents_list?.[LKey] || "";
+        else if (variant === "timeline") html = SNAPSHOT.home_agents_timeline?.[LKey] || "";
+      } else if (widget === "gpu") {
+        if (variant === "queue-list") html = origGpuBody;
+        else if (variant === "gpu-curve") html = SNAPSHOT.home_gpu_curve?.[LKey] || "";
+        else if (variant === "gpu-slots") html = SNAPSHOT.home_gpu_slots?.[LKey] || "";
+      }
+      if (!html) return;
+      const body = card.querySelector(".hw-body");
+      if (!body) return;
+      const tpl = document.createElement("template");
+      tpl.innerHTML = html.trim();
+      const nextBody = tpl.content.firstElementChild;
+      if (nextBody) {
+        body.replaceWith(nextBody);
+        card.setAttribute("data-variant", variant);
+        card.querySelectorAll(".hw-var-btn").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-pressed", String(on));
+        });
+      }
+    });
+  });
+}
+
 async function snapshotView(el, kind) {
   if (!SNAPSHOT) await snapshots();
-  const wrap = h("div", { class: `ark-snap snap-${kind}` });
-  let lang = null, backdrop = null;
+  const snapKey = kind === "resources-snap" ? "resources" : kind;
+  const wrap = h("div", { class: `ark-snap snap-${snapKey}` });
+  let lang = null;
   const render = () => {
     if (lang === root.lang) return;
     lang = root.lang;
-    wrap.innerHTML = SNAPSHOT[kind][zh() ? "zh" : "en"];
+    const LKey = zh() ? "zh" : "en";
+    wrap.innerHTML = SNAPSHOT[snapKey]?.[LKey] || "";
     wrap.querySelectorAll("button, a, input, summary").forEach((b) => { b.tabIndex = -1; });
     const host = wrap.querySelector(".hero-graph .graph-host-inner") || wrap.querySelector(".hero-graph");
     if (host) {
-      backdrop = new ForceCanvas(host, { labels: false, fitPad: 14, arrows: false });
+      const backdrop = new ForceCanvas(host, { labels: false, fitPad: 14, arrows: false });
       const g = demoGraph(); backdrop.set(g.nodes, g.edges); backdrop.settle(300); backdrop.draw();
     }
-  };
-  const fit = () => {
-    const w = el.clientWidth, wide = window.innerWidth > 760;
-    wrap.style.width = wide ? SNAP_W + "px" : "";
-    wrap.style.zoom = wide ? String(Math.min(1, (w - 2) / SNAP_W)) : "";
+    if (snapKey === "home") {
+      wireStickyHead(el, wrap);
+      wireHomeInteractivity(wrap, el, () => (zh() ? "zh" : "en"));
+    } else if (snapKey === "myboard") {
+      const mbScroller = wrap.querySelector(".ark-mb-shell > .myboard-page");
+      if (mbScroller) wireStickyHead(mbScroller, mbScroller);
+    }
   };
   el.replaceChildren(wrap);
-  render(); fit();
-  new ResizeObserver(fit).observe(el);
+  render();
   refreshers.add(render);
 }
 
@@ -871,19 +988,22 @@ function mountDom(el, build) {
   const render = () => { el.replaceChildren(build()); };
   whenVisible(el, () => { render(); refreshers.add(() => { if (el.isConnected) render(); }); });
 }
+const SNAP_KINDS = new Set(["home", "myboard", "lines", "board", "resources-snap"]);
 document.querySelectorAll("[data-live]").forEach((el) => {
   const kind = el.getAttribute("data-live");
-  if (kind === "home" || kind === "board") whenVisible(el, () => snapshotView(el, kind));
-  else if (kind === "board-team") mountDom(el, () => board(["active", "review", "done"]));
-  else if (kind === "resources") mountDom(el, resources);
-  else if (kind === "mind") whenVisible(el, () => mindCanvas(el));
-  else if (kind === "lines") {
+  // Note: the Research Lines section uses .lines-live[data-live="lines"] for the interactive Timeline canvas,
+  // whereas #preview uses .live-pane[data-live="lines"] for the REAL captured #/research Lines+Topics UI!
+  if (kind === "lines" && el.classList.contains("lines-live")) {
     let tl = null, timer = 0;
     whenVisible(el, () => { tl = linesDemo(el); }, (on) => {
       clearTimeout(timer);
       if (on && tl) timer = setTimeout(() => tl.glide(), 900); else if (tl) tl.stopGlide();
     });
-  }
+  } else if (SNAP_KINDS.has(kind)) {
+    whenVisible(el, () => snapshotView(el, kind));
+  } else if (kind === "board-team") mountDom(el, () => board(["active", "review", "done"]));
+  else if (kind === "resources") mountDom(el, resources);
+  else if (kind === "mind") whenVisible(el, () => mindCanvas(el));
   else if (kind === "force") {
     let fc;
     whenVisible(el, () => {
@@ -895,7 +1015,7 @@ document.querySelectorAll("[data-live]").forEach((el) => {
     el._force = () => fc;
   }
 });
-// Tabs reveal hidden canvases: redraw at their real size.
+// Tabs reveal hidden panes: mount snapshots immediately if needed and redraw canvases at real size.
 document.addEventListener("ark-live-shown", (e) => {
   const f = e.detail.querySelector("[data-live=force]");
   if (f && f._force && f._force()) { const fc = f._force(); fc.resize(); fc.view = null; if (!reduceMotion()) fc.start(); }

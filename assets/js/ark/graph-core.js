@@ -1,7 +1,11 @@
-// Copied unchanged from ARK Studio ark_studio/web/js/graph-core.js (commit f8df3be).
-// ARK Studio, GNU AGPL-3.0, Copyright (c) 2026 Raymon Yip. See site/assets/js/ark/LICENSE.
+// Copied unchanged from ARK Studio ark_studio/web/js/graph-core.js (commit 434a768c).
+// ARK Studio, GNU AGPL-3.0, Copyright (c) 2026 Raymon Yip. See assets/js/ark/LICENSE.
 // Re-copy instead of editing.
 import { drawStatusIcon } from "./icons.js";
+import { displayColor, darkSoftActive } from "./dark-soft.js";
+
+// The Force and Mind renderers take the dark-mode colour transform from here.
+export { displayColor, darkSoftActive };
 
 // Public, data-free primitives shared by the Force map and entry background.
 export const TYPE_COLORS = {
@@ -11,7 +15,8 @@ export const TYPE_COLORS = {
   resource: "#4ade80", agent: "#facc15", host: "#a3a3a3", production: "#e879f9",
   outreach: "#f87171", decision: "#fcd34d", source: "#7dd3fc", note: "#cbd5e1",
 };
-export function typeColor(type) { return TYPE_COLORS[type] || "#94a3b8"; }
+// Softened in dark mode when the setting is on (dark-soft.js).
+export function typeColor(type) { return displayColor(TYPE_COLORS[type] || "#94a3b8"); }
 
 export const GRAPH_DEFAULTS = {
   repulsion: 3286.0639999999985,
@@ -45,23 +50,170 @@ export function applyExactRepulsion(nodes, strength) {
   }
 }
 
-export function stepForce(nodes, edges, byId, cfg, visibleRelations, dragged = null, repel = applyExactRepulsion) {
+// Optional "cluster by type" forces (graph setting `cluster`).  Off by
+// default; when on, two terms are added on top of the usual forces, O(n + k²)
+// per tick for k groups (no pairwise node term):
+//   same group:   F_i = a · w(n_g) · (C_g − x_i)       a = attract · ATTRACT
+//   other groups: every member of g gets the same push
+//                 P_g = Σ_h b · n_h · (C_g − C_h) / |C_g − C_h| / (|C_g − C_h|² + s_g² + s_h²)
+//                                                      b = repel · REPEL · repulsion
+// C_g is the centroid and n_g the size of a group, w(n) = min(1, (n − 1) / 3)
+// so tiny groups pull gently, s_g ≈ the radius of group g (softening).  The
+// push moves whole groups apart instead of scattering their members.  Each
+// group's push is capped, the net force and torque are removed (no drift,
+// no spin), and `ramp` (0..1) fades the terms in when the mode turns on.
+// Links within a group get a little stronger, across groups weaker.
+export const CLUSTER_TUNING = Object.freeze({
+  attract: 0.06, repel: 1.5, soft: 40, softPerNode: 8, cap: 3, linkSame: 0.2, linkCross: 0.5,
+});
+export const CLUSTER_GROUPINGS = ["type", "status", "tag"];
+
+/** The group a node belongs to for `by` ("type", "status", "tag"); null: none. */
+export function clusterKey(node, by = "type") {
+  if (by === "tag") {
+    const tags = Array.isArray(node.tags) ? node.tags : [];
+    const first = tags.find((tag) => typeof tag === "string" && tag);
+    return first || null;
+  }
+  const value = by === "status" ? node.status : node.type;
+  return value === undefined || value === null || value === "" ? null : String(value);
+}
+
+/**
+ * Centroids of the node groups: `{ gid, cx, cy, count, k }`, where gid[i]
+ * is node i's group index (−1: no group) and k the number of groups.
+ */
+export function clusterCentroids(nodes, by = "type") {
+  const n = nodes.length;
+  const gid = new Int32Array(n);
+  const index = new Map();
+  const sx = [], sy = [], count = [];
+  for (let i = 0; i < n; i++) {
+    const node = nodes[i];
+    const key = clusterKey(node, by);
+    if (key === null) { gid[i] = -1; continue; }
+    let g = index.get(key);
+    if (g === undefined) { g = sx.length; index.set(key, g); sx.push(0); sy.push(0); count.push(0); }
+    gid[i] = g; sx[g] += node.x; sy[g] += node.y; count[g]++;
+  }
+  const k = count.length;
+  const cx = new Float64Array(k), cy = new Float64Array(k);
+  for (let g = 0; g < k; g++) { cx[g] = sx[g] / count[g]; cy[g] = sy[g] / count[g]; }
+  return { gid, cx, cy, count, k, keys: [...index.keys()] };
+}
+
+const unit01 = (value, fallback) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : fallback;
+};
+
+/** Add the clustering terms to node velocities; returns the centroids (or null). */
+export function applyClusterForces(nodes, cfg, ramp = 1, tuning = CLUSTER_TUNING) {
+  const n = nodes.length;
+  if (n < 2 || !(ramp > 0)) return null;
+  const groups = clusterCentroids(nodes, cfg.cluster_by || "type");
+  const { gid, cx, cy, count, k } = groups;
+  if (!k) return groups;
+  const a = unit01(cfg.cluster_attract, 0.5) * tuning.attract * ramp;
+  const b = k > 1 ? unit01(cfg.cluster_repel, 0.5) * tuning.repel * (Number(cfg.repulsion) || 0) * ramp : 0;
+  const soft2 = new Float64Array(k);
+  for (let g = 0; g < k; g++) {
+    const s = tuning.soft + tuning.softPerNode * Math.sqrt(count[g]);
+    soft2[g] = s * s;
+  }
+  // Group-to-group push, applied to every member alike: groups move apart
+  // as units instead of each node being shoved off on its own.
+  const cap = tuning.cap * ramp, cap2 = cap * cap;
+  const gx = new Float64Array(k), gy = new Float64Array(k);
+  if (b) for (let g = 0; g < k; g++) for (let h = g + 1; h < k; h++) {
+    let dx = cx[g] - cx[h], dy = cy[g] - cy[h];
+    let d2 = dx * dx + dy * dy;
+    if (d2 < 1e-6) {
+      // Coincident centres: a fixed direction per pair keeps it deterministic.
+      const angle = (g * 31 + h) * 2.399963;
+      dx = Math.cos(angle); dy = Math.sin(angle); d2 = 1;
+    }
+    const f = b / ((d2 + soft2[g] + soft2[h]) * Math.sqrt(d2));
+    gx[g] += dx * f * count[h]; gy[g] += dy * f * count[h];
+    gx[h] -= dx * f * count[g]; gy[h] -= dy * f * count[g];
+  }
+  for (let g = 0; g < k; g++) {
+    const m2 = gx[g] * gx[g] + gy[g] * gy[g];
+    if (m2 > cap2) { const c = cap / Math.sqrt(m2); gx[g] *= c; gy[g] *= c; }
+  }
+  const fx = new Float64Array(n), fy = new Float64Array(n);
+  let sumX = 0, sumY = 0, grouped = 0;
+  for (let i = 0; i < n; i++) {
+    const g = gid[i];
+    if (g < 0) continue;
+    const node = nodes[i];
+    const w = Math.min(1, (count[g] - 1) / 3);
+    const x = a * w * (cx[g] - node.x) + gx[g], y = a * w * (cy[g] - node.y) + gy[g];
+    fx[i] = x; fy[i] = y; sumX += x; sumY += y; grouped++;
+  }
+  if (!grouped) return groups;
+  // Capped pushes are no longer equal and opposite: remove the net force
+  // and net torque so the layout neither drifts nor spins.
+  const meanX = sumX / grouped, meanY = sumY / grouped;
+  let ox = 0, oy = 0;
+  for (let i = 0; i < n; i++) if (gid[i] >= 0) { ox += nodes[i].x; oy += nodes[i].y; }
+  ox /= grouped; oy /= grouped;
+  let torque = 0, inertia = 0;
+  for (let i = 0; i < n; i++) {
+    if (gid[i] < 0) continue;
+    const rx = nodes[i].x - ox, ry = nodes[i].y - oy;
+    fx[i] -= meanX; fy[i] -= meanY;
+    torque += rx * fy[i] - ry * fx[i];
+    inertia += rx * rx + ry * ry;
+  }
+  const spin = inertia > 1e-9 ? torque / inertia : 0;
+  for (let i = 0; i < n; i++) {
+    if (gid[i] < 0) continue;
+    const rx = nodes[i].x - ox, ry = nodes[i].y - oy;
+    nodes[i].vx += fx[i] + spin * ry; nodes[i].vy += fy[i] - spin * rx;
+  }
+  return groups;
+}
+
+export function stepForce(nodes, edges, byId, cfg, visibleRelations, dragged = null, repel = applyExactRepulsion, clusterRamp = 1) {
   repel(nodes, cfg.repulsion);
   for (const a of nodes) { a.vx -= a.x * cfg.gravity; a.vy -= a.y * cfg.gravity; }
+  // Link strength per group pair (only with clustering on).
+  let same = 1, cross = 1, grouped = false;
+  if (cfg.cluster && clusterRamp > 0) {
+    const groups = applyClusterForces(nodes, cfg, clusterRamp);
+    if (groups && groups.k > 1) {
+      same = 1 + CLUSTER_TUNING.linkSame * unit01(cfg.cluster_attract, 0.5) * clusterRamp;
+      cross = 1 - CLUSTER_TUNING.linkCross * unit01(cfg.cluster_repel, 0.5) * clusterRamp;
+      grouped = true;
+      for (let i = 0; i < nodes.length; i++) nodes[i]._cluster = groups.gid[i];
+    }
+  }
   for (const edge of edges) {
     if (visibleRelations && !visibleRelations.has(edge.relation)) continue;
     const a = byId.get(edge.source), b = byId.get(edge.target);
     if (!a || !b) continue;
     const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-    const f = (d - cfg.distance) * 0.02;
+    let f = (d - cfg.distance) * 0.02;
+    if (grouped) {
+      const ga = a._cluster, gb = b._cluster;
+      if (ga >= 0 && gb >= 0) f *= ga === gb ? same : cross;
+    }
     a.vx += dx / d * f; a.vy += dy / d * f;
     b.vx -= dx / d * f; b.vy -= dy / d * f;
   }
-  for (const node of nodes) {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
     if (node === dragged) { node.vx = node.vy = 0; continue; }
-    node.vx = Math.max(-30, Math.min(30, node.vx * (1 - cfg.damping)));
-    node.vy = Math.max(-30, Math.min(30, node.vy * (1 - cfg.damping)));
-    node.x += node.vx; node.y += node.vy;
+    const vx = Number.isFinite(node.vx) ? node.vx : 0;
+    const vy = Number.isFinite(node.vy) ? node.vy : 0;
+    const damp = Number.isFinite(cfg.damping) ? 1 - cfg.damping : 0.7;
+    node.vx = Math.max(-30, Math.min(30, vx * damp));
+    node.vy = Math.max(-30, Math.min(30, vy * damp));
+    const nx = node.x + node.vx;
+    const ny = node.y + node.vy;
+    node.x = Number.isFinite(nx) ? Math.max(-1e5, Math.min(1e5, nx)) : Math.cos(i * 2.399963) * 10;
+    node.y = Number.isFinite(ny) ? Math.max(-1e5, Math.min(1e5, ny)) : Math.sin(i * 2.399963) * 10;
   }
 }
 
@@ -85,6 +237,46 @@ export function forceSettleStep(state, motion, zoom, alpha, held = false, rule =
   if (state.quiet >= rule.ticks) return "settled";
   if (!held && (state.ticks >= rule.tickCap || alpha < rule.alphaFloor)) return "cap";
   return "run";
+}
+
+// Force ticks for one animation frame.  Settling is counted in ticks, so a
+// canvas that takes 40-100 ms per frame (rasterized on the CPU) would take
+// 3-6x longer to settle than at 60 fps.  A slow frame runs the ticks it
+// missed (at most `maxTicks`), as long as the extra physics stays within
+// `budgetMs` (6 ms: a fixed cap, so the extra physics never feeds back into
+// ever slower frames); a 60 fps frame runs exactly one.  `frameMs`: time since the
+// last frame (0 for the first); `tickMs`: recent cost of one tick.
+export const FORCE_CATCHUP = Object.freeze({ frameMs: 1000 / 60, maxTicks: 4, budgetMs: 6 });
+
+export function forceTicksForFrame(frameMs, tickMs, rule = FORCE_CATCHUP) {
+  if (!(frameMs > 0) || !Number.isFinite(frameMs)) return 1;
+  const missed = Math.min(rule.maxTicks, Math.round(frameMs / rule.frameMs)) - 1;
+  if (missed <= 0) return 1;
+  const affordable = tickMs > 0 ? Math.floor(rule.budgetMs / tickMs) : missed;
+  return 1 + Math.max(0, Math.min(missed, affordable));
+}
+
+// A canvas rasterized on the CPU (WebKitGTK without a GPU canvas) pays for
+// every row a stroked path crosses, twice over at devicePixelRatio 2: the
+// thin links of a moving Force graph are the largest part of such a frame.
+// `slowCanvas` notes moving frames; after `frames` in a row over `frameMs`
+// the canvas counts as slow (it stays so).  `thinLink` then draws a 1 px link
+// as a one-device-pixel line with the alpha raised by the same factor (the
+// same amount of ink), which CPU canvases draw at a fraction of the cost.
+export const SLOW_CANVAS = Object.freeze({ frameMs: 34, frames: 6 });
+
+export function slowCanvas(state, frameMs, rule = SLOW_CANVAS) {
+  if (state.slow) return true;
+  if (!(frameMs > 0) || !Number.isFinite(frameMs)) return false;
+  state.run = frameMs > rule.frameMs ? (state.run || 0) + 1 : 0;
+  if (state.run >= rule.frames) state.slow = true;
+  return Boolean(state.slow);
+}
+
+/** Width and alpha for a link of `width` CSS px at `alpha` (see slowCanvas). */
+export function thinLink(width, alpha, dpr, slow) {
+  if (!slow || width !== 1 || !(dpr > 1.2)) return { width, alpha };
+  return { width: 1 / dpr, alpha: Math.min(1, alpha * dpr) };
 }
 
 // The Home header's decorative graph: at most `limit` nodes (the best
@@ -123,7 +315,7 @@ export function drawForceNode(ctx, node, x, y, radius, color, background) {
   }
   if (node.for_me) {
     ctx.beginPath(); ctx.arc(x, y, radius + 2.5, 0, Math.PI * 2);
-    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = displayColor("#fbbf24"); ctx.lineWidth = 2; ctx.stroke();
   }
 }
 
@@ -236,4 +428,20 @@ export function paintArrowheads(ctx, path, head, color, background, lineWidth = 
   ctx.setLineDash?.([]);
   if (direct) ctx.stroke(); else ctx.stroke(path);
   ctx.restore();
+}
+
+// What Delete / Backspace act on in a graph view: "edge" (the selected link),
+// "nodes" (the selected nodes, edit mode, Delete only), "none" (the key is
+// the graph's but does nothing) or null (not a delete key, or the user is
+// typing).  Selecting a link clears the node selection and selecting a node
+// clears the link, so the most recent selection wins.  Backspace never
+// deletes nodes; on a selected link it does, after the same confirmation.
+export function graphDeleteTarget({ key, typing = false, mode = "read", readOnly = false,
+  selectedEdge = null, nodeCount = 0, canDeleteEdge = false, canDeleteNodes = false } = {}) {
+  if (key !== "Delete" && key !== "Backspace") return null;
+  if (typing) return null;
+  if (readOnly) return "none";
+  if (selectedEdge && canDeleteEdge) return "edge";
+  if (key === "Delete" && mode === "edit" && nodeCount > 0 && canDeleteNodes) return "nodes";
+  return "none";
 }

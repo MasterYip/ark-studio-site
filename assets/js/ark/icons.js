@@ -1,5 +1,5 @@
-// Copied unchanged from ARK Studio ark_studio/web/js/icons.js (commit f8df3be).
-// ARK Studio, GNU AGPL-3.0, Copyright (c) 2026 Raymon Yip. See site/assets/js/ark/LICENSE.
+// Copied unchanged from ARK Studio ark_studio/web/js/icons.js (commit 434a768c).
+// ARK Studio, GNU AGPL-3.0, Copyright (c) 2026 Raymon Yip. See assets/js/ark/LICENSE.
 // Re-copy instead of editing.
 const NS = "http://www.w3.org/2000/svg";
 
@@ -33,6 +33,7 @@ const PATHS = {
   terminal: ["m4 17 6-6-6-6", "M12 19h8"],
   stop: ["M7 7h10v10H7z"],
   arrowLeft: ["M19 12H5", "m12 19-7-7 7-7"],
+  reply: ["m9 17-5-5 5-5", "M20 18v-2a4 4 0 0 0-4-4H4"],
   link: ["M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7", "M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"],
   trash: ["M3 6h18", "M8 6V4h8v2", "M19 6l-1 14H6L5 6", "M10 11v6", "M14 11v6"],
   external: ["M15 3h6v6", "M10 14 21 3", "M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"],
@@ -51,6 +52,7 @@ const PATHS = {
   key: ["M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z", "m11 11 9 9", "m16 16 2-2", "m18 18 2-2"],
   globe: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M2 12h20", "M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"],
   alert: ["M12 3 2 21h20L12 3Z", "M12 9v5", "M12 18h.01"],
+  activity: ["M3 12h4l3-8 4 16 3-8h4"],
   clock: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M12 6v6l4 2"],
   calendar: ["M8 2v4", "M16 2v4", "M3 10h18", "M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z"],
   user: ["M20 21a8 8 0 0 0-16 0", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
@@ -61,12 +63,17 @@ const PATHS = {
   download: ["M12 3v13", "m7 11 5 5 5-5", "M5 21h14"],
   file: ["M14 2H6a2 2 0 0 0-2 2v16h16V8l-6-6Z", "M14 2v6h6", "M8 13h8", "M8 17h5"],
   play: ["m6 3 14 9-14 9V3Z"],
+  pause: ["M7 4h3v16H7z", "M14 4h3v16h-3z"],
   layers: ["m12 2 10 5-10 5L2 7l10-5Z", "m2 12 10 5 10-5", "m2 17 10 5 10-5"],
   target: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z", "M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"],
   edit: ["M12 20h9", "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"],
   more: ["M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z", "M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z", "M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"],
   maximize: ["M8 3H3v5", "M16 3h5v5", "M21 16v5h-5", "M3 16v5h5"],
-  minimize: ["M8 8H3V3", "M16 8h5V3", "M21 16h-5v5", "M3 16h5v5"],
+  // Corners pointing inward (restore); maximize points outward.
+  minimize: ["M8 3v5H3", "M16 3v5h5", "M21 16h-5v5", "M3 16h5v5"],
+  // Tree views: fold / unfold every item (stacked boxes with minus / plus).
+  collapseAll: ["M9 9h11v11H9z", "M5 15V5h10", "M12 14.5h5"],
+  expandAll: ["M9 9h11v11H9z", "M5 15V5h10", "M12 14.5h5", "M14.5 12v5"],
   zoomIn: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z", "m21 21-4.3-4.3", "M11 8v6", "M8 11h6"],
   zoomOut: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z", "m21 21-4.3-4.3", "M8 11h6"],
   fit: ["M8 3H5a2 2 0 0 0-2 2v3", "M21 8V5a2 2 0 0 0-2-2h-3", "M3 16v3a2 2 0 0 0 2 2h3", "M16 21h3a2 2 0 0 0 2-2v-3"],
@@ -86,6 +93,7 @@ const PATHS = {
   "panel-left": ["M3 4h18v16H3z", "M9 4v16"],
   "panel-right": ["M3 4h18v16H3z", "M15 4v16"],
   "panel-bottom": ["M3 4h18v16H3z", "M3 15h18"],
+  columns: ["M3 4h18v16H3z", "M12 4v16"],
   settings: ["M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z", "M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.05A1.7 1.7 0 0 0 10.1 3.05V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.05a1.7 1.7 0 0 0 1.55 1.05H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"],
   home: ["m3 10 9-7 9 7", "M5 9v11h14V9", "M10 20v-6h4v6"],
   info: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "M12 16v-4", "M12 8h.01"],
@@ -98,6 +106,10 @@ const PATHS = {
   qr: ["M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h2v2h-2z", "M18 18h2v2h-2z", "M14 18h2v2h-2z", "M18 14h2v2h-2z"],
   smartphone: ["M7 3h10v18H7z", "M11 18h2"],
   arrowUpRight: ["M7 17 17 7", "M7 7h10v10"],
+  bell: ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"],
+  star: ["m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z"],
+  starFilled: [{ d: "m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z", fill: true }],
+  paperclip: ["m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"],
 };
 
 export function icon(name, cls = "") {
