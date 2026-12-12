@@ -148,15 +148,41 @@ function drawPulseBead(g, x, y, r, colorHex, glowRgba, alpha) {
   g.restore();
 }
 
-function drawDotGrid(g, w, h, step = 22, alpha = 0.14) {
+function drawDotGrid(g, w, h, step = 22, alpha = 0.06) {
   g.fillStyle = `rgba(148, 173, 210, ${alpha})`;
   for (let y = 18; y < h - 10; y += step) {
     for (let x = 18; x < w - 10; x += step) {
       g.beginPath();
-      g.arc(x, y, 1.05, 0, Math.PI * 2);
+      g.arc(x, y, 1.0, 0, Math.PI * 2);
       g.fill();
     }
   }
+}
+
+// Matches Pillar 01's promo-shot-player.js composite background (deep obsidian
+// vertical grade + restrained navy core + edge vignette, eliminating grey wash).
+function drawPromoStageBg(g, W, H, { dotStep = 24, dotAlpha = 0.055 } = {}) {
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#0f131b");
+  bg.addColorStop(0.55, "#0d1118");
+  bg.addColorStop(1, "#0a0d13");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+
+  const glow = g.createRadialGradient(W * 0.5, H * 0.54, 0, W * 0.5, H * 0.54, Math.max(W, H) * 0.52);
+  glow.addColorStop(0, "rgba(38, 76, 168, 0.065)");
+  glow.addColorStop(0.55, "rgba(22, 42, 92, 0.025)");
+  glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, W, H);
+
+  const vig = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.28, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+  vig.addColorStop(0, "rgba(4, 6, 10, 0)");
+  vig.addColorStop(1, "rgba(4, 6, 10, 0.44)");
+  g.fillStyle = vig;
+  g.fillRect(0, 0, W, H);
+
+  drawDotGrid(g, W, H, dotStep, dotAlpha);
 }
 
 function drawImageCover(g, img, x, y, w, h, radius = 5) {
@@ -648,26 +674,7 @@ function initMindStage(el) {
   }
 
   function drawBoardBg(W, H) {
-    const bg = g.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#0e1522");
-    bg.addColorStop(0.55, "#111a2a");
-    bg.addColorStop(1, "#0d1624");
-    g.fillStyle = bg;
-    g.fillRect(0, 0, W, H);
-
-    const g1 = g.createRadialGradient(W * 0.26, H * 0.48, 0, W * 0.26, H * 0.48, W * 0.38);
-    g1.addColorStop(0, "rgba(79, 140, 255, 0.12)");
-    g1.addColorStop(1, "rgba(79, 140, 255, 0)");
-    g.fillStyle = g1;
-    g.fillRect(0, 0, W, H);
-
-    const g2 = g.createRadialGradient(W * 0.80, H * 0.52, 0, W * 0.80, H * 0.52, W * 0.34);
-    g2.addColorStop(0, "rgba(16, 185, 129, 0.10)");
-    g2.addColorStop(1, "rgba(16, 185, 129, 0)");
-    g.fillStyle = g2;
-    g.fillRect(0, 0, W, H);
-
-    drawDotGrid(g, W, H, 22, 0.14);
+    drawPromoStageBg(g, W, H, { dotStep: 24, dotAlpha: 0.06 });
   }
 
   function drawCausalDesktop(lang, localT, alpha, staticMode) {
@@ -1673,20 +1680,8 @@ function initResourcesStage(el) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, cssW, cssH);
 
-    // Matching promo dark-slate background with soft blue aura and subtle dot-grid
-    const bg = g.createLinearGradient(0, 0, 0, cssH);
-    bg.addColorStop(0, "#080d16");
-    bg.addColorStop(1, "#0b111d");
-    g.fillStyle = bg;
-    g.fillRect(0, 0, cssW, cssH);
-
-    const glow = g.createRadialGradient(cssW * 0.5, cssH * 0.5, 0, cssW * 0.5, cssH * 0.5, cssW * 0.48);
-    glow.addColorStop(0, "rgba(59, 130, 246, 0.11)");
-    glow.addColorStop(1, "rgba(59, 130, 246, 0)");
-    g.fillStyle = glow;
-    g.fillRect(0, 0, cssW, cssH);
-
-    drawDotGrid(g, cssW, cssH, 24, 0.08);
+    // Matching Pillar 01 promo composite background (deep obsidian + vignette)
+    drawPromoStageBg(g, cssW, cssH, { dotStep: 26, dotAlpha: 0.045 });
 
     if (cssW < 640) drawMobile(lang, ts, staticMode);
     else drawDesktop(lang, ts, staticMode);

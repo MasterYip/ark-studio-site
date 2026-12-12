@@ -334,11 +334,11 @@ footer a{color:var(--sub)}
 .agents-visual.is-live .agents-fallback,.promo-2d-stage.is-live .agents-fallback{display:none}
 
 /* Pillars 02 & 03: crisp 2D promo-composition stages (promo-pillars-2d.js). */
-.promo-2d-stage{position:relative;border-color:#1e2c42;background:linear-gradient(#080d16,#0b111d);overflow:hidden}
+.promo-2d-stage{position:relative;border-color:#182132;background:linear-gradient(#0c1017,#0a0d13);overflow:hidden}
 .promo-2d-canvas-wrap{position:relative;width:100%}
 .promo-2d-canvas{display:block;width:100%;height:100%}
 .promo-board-bar{display:flex;align-items:center;gap:10px;height:38px;padding:0 14px;
-  background:rgba(18,26,40,.92);border-bottom:1px solid rgba(148,173,210,.16)}
+  background:rgba(12,16,23,.95);border-bottom:1px solid rgba(148,173,210,.12)}
 .pbb-dots{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
 .pbb-dots i{width:7px;height:7px;border-radius:99px;background:#475569;display:block}
 .pbb-crumb{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
