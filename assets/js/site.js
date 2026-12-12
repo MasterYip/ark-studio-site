@@ -1,4 +1,4 @@
-// ARK Studio product site: language, theme, screenshot tabs and release downloads.
+// ARK Studio product site: shared top nav, language, theme, screenshot tabs and release downloads.
 (function () {
   "use strict";
   var REPO = "MasterYip/ARK-Studio";
@@ -6,22 +6,30 @@
   var root = document.documentElement;
 
   var ZH = {
-    "nav.why": "为什么选 ARK",
+    "nav.why": "简介",
     "nav.lines": "研究线",
+    "tour.eyebrow": "动画导览", "tour.title": "五个场景看懂 ARK Studio",
+    "tour.lead": "研究地图逐步生长，资料从 InfoHub 导入，智能体并行工作，结果等待你审阅，GPU 任务持续运行。可在下方切换场景，也可让它自动播放。",
     "lines.eyebrow": "研究线", "lines.title": "每条研究线，一眼看清",
     "lines.lead": "研究线对应一个研究问题或一条工作主线，并可进一步划分为子线。从最初的想法到验收的结果，线上的全部节点汇集于同一视图。",
     "lines.bar": "研究 › 专题 · 时间节点图",
-    "lines.aria": "PredActor 示例的交互式时间节点图：在左侧选择研究线可仅显示其节点，横向拖动可沿时间轴浏览。",
-    "lines.cap": "时间节点图按日期排列节点，每条研究线占据一条泳道。存在关联的节点始终位于其来源节点右侧，各研究线的交汇之处因此清晰可见。示例数据取自 PredActor 演示项目。",
-    "lines.p1.t": "以标签划分研究线", "lines.p1.p": "带有 <code>branch:wbg-guidance</code> 标签的节点归入该研究线，<code>branch:paper/figures</code> 表示 paper 下的子线。智能体由某一节点派生新工作时，会沿用其研究线标签。",
+    "lines.aria": "《流浪地球 FPS》示例的交互式时间节点图：在左侧选择研究线可仅显示其节点，横向拖动可沿时间轴浏览。",
+    "lines.cap": "时间节点图按日期排列节点，每条研究线占据一条泳道。存在关联的节点始终位于其来源节点右侧，各研究线的交汇之处因此清晰可见。示例为一个日常游戏开发项目《流浪地球 FPS》：玩法、美术与发行三条研究线。",
+    "lines.p1.t": "以标签划分研究线", "lines.p1.p": "带有 <code>branch:m3-art</code> 标签的节点归入「美术」这条研究线，<code>branch:release/trailer</code> 表示 release 下的「预告片」子线。智能体由某一节点派生新工作时，会沿用其研究线标签。",
     "lines.p2.t": "专题浏览器中的研究线", "lines.p2.p": "专题浏览器以树形结构列出全部研究线，并显示其状态与最近活动时间。单击可打开一条研究线，按住 Ctrl 单击可将多条研究线合并查看。",
     "lines.p3.t": "待处理事项按研究线分组", "lines.p3.p": "首页、审阅页与总看板中的决策、验收及智能体提问均按研究线分组，并支持按研究线筛选。",
-    "lines.f1": "首页将待办条、平滑实时曲线监控（智能体活动、GPU 任务、设备信息）与支持顶部吸附的阅读流 / 瀑布流集于一屏，审批、验收与决策均可直接完成。",
-    "lines.f1.alt": "ARK 首页：待办条、近 14 天节奏图、智能体活动平滑曲线 / GPU 任务 / 设备监控面板，以及顶部吸附阅读流与瀑布流。",
-    "lines.f2": "专题页：左侧为研究线树，右侧为两条研究线合并后的时间节点图。",
-    "lines.f2.alt": "ARK 专题页：左侧为研究线树，右侧为两条研究线合并显示的时间节点图。",
+    "lines.f1": "《流浪地球 FPS》的首页：待验收、待审批与待决策卡片以瀑布流呈现，可按研究线筛选，并直接在卡片上处理。",
+    "lines.f2": "专题页：左侧为研究线树（打磨、玩法、美术及其子线），右侧为「美术」研究线的节点图。",
     "lines.p4.t": "将研究线固定为专题", "lines.p4.p": "研究线固定为专题后，将拥有独立的专题页，提供图、文档与时间线三种视图。专题持续跟随标签，新增的同标签节点会自动纳入。",
-    "hero.lead": "ARK Studio 将研究问题、证据、实验与任务组织在同一张图中。智能体在图上执行任务，每项结果均由你验收或退回。",
+    "hero.motto": "一人执舵，众智同行",
+    "hero.lead": "让 Claude Code、Codex、Gemini 等智能体并行写代码、跑实验、调度 GPU；结构化的计划、证据与待决事项实时推送到电脑和手机信息流，离席也能几秒完成审批、批注与指挥。",
+    "hero3d.aria": "ARK Studio 跨端三维交互演示：左侧电脑端展示《流浪地球 FPS》项目简单版首页，右侧手机端依次演示刷首页瀑布流、点开卡片看视频一键验收、消息中心查看并回复评论，以及离席给智能体会话发消息，双端实时同步。",
+    "hero3d.phasesAria": "工作流演示阶段",
+    "hero3d.p0": "刷首页瀑布流",
+    "hero3d.p1": "点开看视频验收",
+    "hero3d.p2": "查看并回复评论",
+    "hero3d.p3": "离席给会话发消息",
+    "hero3d.hint": "点击电脑或手机即可正面查看 · 点击其他位置恢复全景",
     "p1.t": "研究的每一步，都在图上",
     "p1.p": "一个研究想法被逐步分解为问题与论断，再落实为实验与任务，各环节在图中相互关联。多个智能体并行承担任务，并将结果作为节点写回图中。每项结果须经你验收才会计入，因此一位研究者即可统筹多个智能体的工作。",
     "p1.v.idea": "想法", "p1.v.map": "研究地图", "p1.v.impl": "实现", "p1.v.q": "问题", "p1.v.claim": "论断",
@@ -30,7 +38,8 @@
     "p2.t": "代码、机器与 GPU，统一纳入项目上下文",
     "p2.p": "代码仓库、运行环境、存储、工作站与 GPU 服务器只需在项目中登记一次。桌面端可零命令自动接入远程电脑并授权多个项目目录供智能体访问；首页监控面板与资源图实时展示各台机器与 GPU 的在线状态及使用情况。",
     "p3.t": "一个项目，一整个团队",
-    "p3.p": "多位成员及其智能体可在同一项目中并行工作：任务设有负责人，看板由团队共享，首页以顶部吸附的阅读流 / 瀑布流配合平滑实时曲线（智能体活动、GPU 任务与设备监控）实时呈现进展。总看板跨项目汇总全部待处理事项，并支持直接展开跨项目会话侧边栏；账户、角色与项目授权共同决定各成员的操作权限。",
+    "p3.p": "多位成员带着各自的智能体，在同一个项目里并行推进：每个智能体认领任务，把进展与成果写回同一张研究图；每项产出都要经你验收才算数。账户、角色与项目授权决定每位成员能做什么。",
+    "p3.v.aria": "三个智能体在同一个项目中并行推进不同任务：进度与日志实时更新，产出写回共享的研究地图，完成后进入你的验收队列。",
     "f.runs.t": "并行智能体会话",
     "f.runs.p": "支持 Claude Code、Codex、Gemini CLI、DSH 与 OpenCode，每个会话使用独立工作树；任务也可交由已打开的会话执行。",
     "f.res.t": "资源图",
@@ -40,6 +49,16 @@
     "tab.resources": "资源",
     "cap.resources": "真实 ARK 执行 › 资源视图：展示 workstation-1、ark-server、gpu-01（4× RTX 4090）与 gpu-02（2× A100 80GB）的实时显存占用、温度、功耗与 SSH 连接。",
     "nav.about": "关于",
+    "nav.product": "产品详解", "nav.home": "首页",
+    "more.eyebrow": "深入了解", "more.title": "想看更多细节？",
+    "more.lines.t": "研究线", "more.lines.p": "每条工作主线，在一张时间节点图上",
+    "more.how.t": "工作方式", "more.how.p": "从提出问题到验收结果的完整闭环",
+    "more.feat.t": "全部功能", "more.feat.p": "智能体、GPU、审阅、手机端一览",
+    "more.shots.t": "真实界面", "more.shots.p": "在浏览器里直接试用真实界面",
+    "more.sh.t": "团队自托管", "more.sh.p": "一个二进制，一条命令部署",
+    "more.docs.t": "使用手册", "more.docs.p": "部署指南与 API 示例",
+    "prod.back": "← 返回首页", "prod.title": "产品详解",
+    "prod.lead": "研究线、完整工作流程、全部功能、可交互的真实界面与团队自托管，都在这一页。",
     "mock.aria": "ARK Studio 动画导览：研究地图生长、从 InfoHub 导入资料、智能体并行工作、审阅结果、GPU 任务运行。",
     "mock.home": "首页",
     "mock.research": "研究",
@@ -84,8 +103,8 @@
     "nav.how": "工作方式", "nav.features": "功能", "nav.shots": "预览", "nav.download": "下载",
     "nav.selfhost": "自托管", "nav.docs": "文档", "theme.toggle": "切换浅色和深色主题",
     "hero.eyebrow": "Auto-Research Kit · 开源",
-    "hero.title": "一人执舵，<span class=\"accent\">众智同行</span>",
-        "hero.download": "下载", "hero.github": "在 GitHub 上查看",
+    "hero.title": "自动研究无缝运行，<span class=\"accent\">审批决策直达掌心</span>",
+    "hero.download": "下载", "hero.github": "在 GitHub 上查看",
     "hero.note": "支持 Windows、macOS、Linux 与 Android，以 <span class=\"nowrap\">GNU AGPL-3.0</span> 许可证免费开源。", "hero.all": "全部安装包",
     "hero.works": "支持的智能体", "hero.http": "以及任意 HTTP 客户端",
     "how.eyebrow": "工作方式", "how.title": "从问题到验收，一条闭环",
@@ -111,26 +130,23 @@
     "f.plug.t": "插件", "f.plug.p": "可添加自定义视图，插件在沙箱中运行。",
     "f.srv.t": "自托管服务器", "f.srv.p": "单个 Go 可执行文件，内置 SQLite，可部署于自有 HTTPS 之后。",
     "shots.eyebrow": "实时预览", "shots.title": "真实界面，在本页中运行",
-    "shots.lead": "像切换多段协同镜头一样，在 7 个真实 ARK Studio 面板之间自由切换——全部基于 ARK 真实界面、图引擎与样式在公开的 PredActor 与 RoboBench 示例项目上渲染，可滚动体验顶部吸附、切换阅读流/瀑布流与监控曲线，不连接任何服务器。",
+    "shots.lead": "像切换多段协同镜头一样，在 6 个真实 ARK Studio 面板之间自由切换——全部基于 ARK 真实界面、图引擎与样式在公开的 PredActor 与 RoboBench 示例项目上渲染，可滚动体验顶部吸附、切换阅读流/瀑布流与监控曲线，不连接任何服务器。",
     "shots.aria": "实时预览面板切换",
     "tab.home": "首页", "tab.home.sub": "吸附阅读流 · 曲线",
     "tab.myboard": "总看板", "tab.myboard.sub": "跨项目 · 会话侧栏",
-    "tab.lines": "研究线", "tab.lines.sub": "研究线树 · 专题",
-    "tab.map": "地图", "tab.map.sub": "力导向物理图",
+    "tab.lines": "研究线", "tab.lines.sub": "力导向图 · 子图切换",
     "tab.mind": "导图", "tab.mind.sub": "Mind 大纲布局",
     "tab.board": "任务", "tab.board.sub": "多状态看板",
     "tab.resources.sub": "GPU · 主机拓扑",
     "bar.home": "PredActor · #/home · 向下滚动体验顶部吸附搜索与频道栏",
     "bar.myboard": "全部项目 · #/myboard · 跨项目吸附阅读流与全部项目会话侧边栏",
-    "bar.lines": "PredActor · #/research · 研究线树与专题文档",
-    "bar.map": "PredActor · #/map · 力导向物理图",
+    "bar.lines": "PredActor · #/research · 研究线力导向图 · 选择研究线即可切换子图",
     "bar.mind": "PredActor · #/map · Mind 导图布局",
     "bar.board": "PredActor · #/execute/board · 任务看板",
     "bar.resources": "PredActor · #/execute/resources · 资源拓扑图",
     "cap.home": "真实 ARK 渲染的 PredActor 首页：待办条与近 14 天节奏图、平滑 Fritsch–Carlson 智能体曲线、GPU 队列与在线设备，以及滚动时自动吸附在顶部的阅读流 / 瀑布流频道栏。",
     "cap.myboard": "真实 ARK 总看板（PredActor + RoboBench）：跨项目顶部吸附阅读流与直接展开的「全部项目会话侧边栏」，统一查看 Claude Code、Codex、DSH 与 Gemini CLI 会话。",
-    "cap.lines": "真实 ARK 研究线与专题工作区：左侧为带节点数与子线层级的研究线树，右侧为对应研究线的结构化文档视图。",
-    "cap.map": "地图：以 ARK 的力导向布局呈现完整论证。颜色表示节点类型，图标表示状态。",
+    "cap.lines": "真实 ARK 研究线工作区：左侧为研究线树，右侧以 ARK 自身的力导向物理布局呈现所选研究线（颜色表示节点类型，图标表示状态）。点选研究线或子线、或使用「子图」菜单即可切换；「文档」以大纲形式展示同一研究线。",
     "cap.mind": "导图：同一组节点以 Mind 大纲形式排列，依次为故事线、问题、论断、实验与任务。",
     "cap.board": "执行 › 任务：PredActor 的真实多状态任务看板，负责人可以是成员，也可以是智能体。",
     "dl.eyebrow": "下载", "dl.title": "获取 ARK Studio",
@@ -177,11 +193,204 @@
     "os.android": "Android detected. The recommended build is highlighted.",
     "os.ios": "There is no iOS app yet. Open your ARK server in the phone's browser, or pick a build below.",
     "btn.windows": "Download for Windows", "btn.mac": "Download for macOS", "btn.linux": "Download for Linux", "btn.android": "Download for Android",
-    "copied": "Copied"
+    "copied": "Copied",
+    "p3.v.aria": "Three agents push different tasks of one project forward in parallel: progress and logs update live, results are written back to the shared research map and land in your review queue.",
   };
 
   function lang() { return root.lang === "zh-CN" ? "zh" : "en"; }
   function t(key) { return lang() === "zh" ? (ZH[key] || EN_JS[key] || "") : (EN_JS[key] || ""); }
+
+  // --------------------------------------------------------------- top nav
+  // One definition for every page, so the bar never changes between pages. Hrefs are identical everywhere;
+  // links that point at the page already open are scrolled in place instead of reloading it.
+  var NAV = [
+    { page: "index.html", en: "Home", zh: "首页" },
+    { page: "index.html", hash: "why", en: "Overview", zh: "简介" },
+    { page: "index.html", hash: "download", en: "Download", zh: "下载" },
+    { page: "docs/", en: "Docs", zh: "文档" },
+    { page: "index.html", hash: "about", en: "About", zh: "关于" },
+    { page: "product.html", en: "Product tour", zh: "产品详解", children: [
+      { hash: "tour", en: "Animated tour", zh: "动画导览" },
+      { hash: "lines", en: "Research lines", zh: "研究线" },
+      { hash: "how", en: "How it works", zh: "工作方式" },
+      { hash: "features", en: "Features", zh: "功能" },
+      { hash: "preview", en: "Live preview", zh: "实时预览" },
+      { hash: "self-host", en: "Self-host", zh: "自托管" }
+    ] }
+  ];
+  var NAV_UI = {
+    en: { menu: "Menu", open: "Open navigation menu", close: "Close navigation menu", sub: "Show product tour sections" },
+    zh: { menu: "菜单", open: "打开导航菜单", close: "关闭导航菜单", sub: "展开产品详解各部分" }
+  };
+  var currentPage = document.body && document.body.dataset.page === "product" ? "product.html" : "index.html";
+  var navEl = document.getElementById("site-nav");
+  var topbar = navEl ? navEl.closest(".topbar") : null;
+  var navToggle = null;
+  var navLinks = [];
+
+  function navHref(page, hash) { return page + (hash ? "#" + hash : ""); }
+  function navLink(item, page, cls) {
+    var a = document.createElement("a");
+    a.href = navHref(page, item.hash);
+    a.className = cls;
+    a.dataset.page = page;
+    a.dataset.hash = item.hash || "";
+    a.dataset.en = item.en;
+    a.dataset.zh = item.zh;
+    a.textContent = item.en;
+    navLinks.push(a);
+    return a;
+  }
+  function buildNav() {
+    if (!navEl) return;
+    navEl.textContent = "";
+    NAV.forEach(function (item) {
+      if (!item.children) { navEl.appendChild(navLink(item, item.page, "nav-link")); return; }
+      var group = document.createElement("div");
+      group.className = "nav-group";
+      var head = document.createElement("div");
+      head.className = "nav-group-head";
+      head.appendChild(navLink(item, item.page, "nav-link"));
+      var caret = document.createElement("button");
+      caret.type = "button";
+      caret.className = "nav-caret";
+      caret.setAttribute("aria-expanded", "false");
+      caret.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      caret.addEventListener("click", function () {
+        var open = !group.classList.contains("open");
+        group.classList.toggle("open", open);
+        caret.setAttribute("aria-expanded", String(open));
+      });
+      head.appendChild(caret);
+      group.appendChild(head);
+      var sub = document.createElement("div");
+      sub.className = "nav-sub";
+      item.children.forEach(function (c) { sub.appendChild(navLink(c, item.page, "nav-sublink")); });
+      group.appendChild(sub);
+      group.addEventListener("focusout", function (e) {
+        if (!group.contains(e.relatedTarget)) { group.classList.remove("open"); caret.setAttribute("aria-expanded", "false"); }
+      });
+      navEl.appendChild(group);
+    });
+
+    navToggle = document.createElement("button");
+    navToggle.type = "button";
+    navToggle.className = "icon-btn nav-toggle";
+    navToggle.setAttribute("aria-controls", "site-nav");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path class="bars" d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path class="cross" d="M5 5l10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+    navToggle.addEventListener("click", function () { setMenu(!topbar.classList.contains("nav-open")); });
+    var tools = topbar.querySelector(".tools");
+    tools.appendChild(navToggle);
+
+    navEl.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a) return;
+      setMenu(false);
+      if (a.dataset.page !== currentPage || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      e.preventDefault();
+      var target = a.dataset.hash ? document.getElementById(a.dataset.hash) : null;
+      if (target) target.scrollIntoView({ block: "start" });
+      else window.scrollTo({ top: 0 });
+      history.replaceState(null, "", a.dataset.hash ? "#" + a.dataset.hash : location.pathname + location.search);
+      a.blur();
+    });
+    var brand = topbar.querySelector(".brand");
+    if (brand && currentPage === "index.html") {
+      brand.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+        e.preventDefault();
+        setMenu(false);
+        window.scrollTo({ top: 0 });
+        history.replaceState(null, "", location.pathname + location.search);
+      });
+    }
+    document.addEventListener("click", function (e) {
+      if (topbar.classList.contains("nav-open") && !topbar.contains(e.target)) setMenu(false);
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+    window.addEventListener("resize", function () { if (window.innerWidth > 1024) setMenu(false); });
+    window.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("resize", scheduleSpy);
+    window.addEventListener("hashchange", scheduleSpy);
+  }
+  function setMenu(open) {
+    if (!topbar || !navToggle) return;
+    topbar.classList.toggle("nav-open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", NAV_UI[lang()][open ? "close" : "open"]);
+  }
+  function renderNavLang() {
+    var l = lang();
+    navLinks.forEach(function (a) { a.textContent = a.dataset[l]; });
+    if (navEl) {
+      navEl.setAttribute("aria-label", l === "zh" ? "主导航" : "Main");
+      var caret = navEl.querySelector(".nav-caret");
+      if (caret) caret.setAttribute("aria-label", NAV_UI[l].sub);
+    }
+    if (navToggle) navToggle.setAttribute("aria-label", NAV_UI[l][topbar.classList.contains("nav-open") ? "close" : "open"]);
+  }
+
+  // Active state: the section under the bar on this page, else the page itself.
+  var spyQueued = false;
+  function scheduleSpy() {
+    if (spyQueued) return;
+    spyQueued = true;
+    requestAnimationFrame(function () { spyQueued = false; updateActive(); });
+  }
+  function updateActive() {
+    var here = navLinks.filter(function (a) { return a.dataset.page === currentPage; });
+    var line = (topbar ? topbar.offsetHeight : 60) + 24;
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+    var section = "";
+    here.forEach(function (a) {
+      var el = a.dataset.hash && document.getElementById(a.dataset.hash);
+      if (el && el.getBoundingClientRect().top <= line) section = a.dataset.hash;
+    });
+    if (atBottom) {
+      var last = here.filter(function (a) { return a.dataset.hash && document.getElementById(a.dataset.hash); }).pop();
+      if (last && document.getElementById(last.dataset.hash).getBoundingClientRect().top < window.innerHeight) section = last.dataset.hash;
+    }
+    navLinks.forEach(function (a) {
+      var onPage = a.dataset.page === currentPage;
+      var active = onPage && a.dataset.hash === section;
+      a.classList.toggle("is-active", active);
+      if (onPage && !a.dataset.hash) a.setAttribute("aria-current", "page");
+      else if (active) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    });
+    // The product tour entry stays marked on every product section.
+    var group = navEl && navEl.querySelector(".nav-group");
+    if (group) group.classList.toggle("is-current", currentPage === "product.html");
+  }
+  buildNav();
+
+  // Arriving on page.html#section: the browser jumps before late content (3D stage, media) settles its height,
+  // which can leave the section far below the bar. Re-align until the layout settles or the user scrolls.
+  (function keepHashAligned() {
+    var id = location.hash.slice(1);
+    var target = id && document.getElementById(id);
+    if (!target) return;
+    var stop = false;
+    var halt = function () { stop = true; };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) {
+      window.addEventListener(ev, halt, { passive: true, once: true, capture: true });
+    });
+    function align() {
+      if (stop) return;
+      var pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      if (Math.abs(target.getBoundingClientRect().top - pad) > 4) {
+        var prev = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        target.scrollIntoView({ block: "start" });
+        root.style.scrollBehavior = prev;
+      }
+    }
+    var ro = window.ResizeObserver ? new ResizeObserver(align) : null;
+    if (ro) ro.observe(document.body);
+    window.addEventListener("load", align);
+    setTimeout(function () { stop = true; if (ro) ro.disconnect(); }, 4000);
+  })();
 
   // ---------------------------------------------------------------- language
   var english = new Map();
@@ -209,7 +418,10 @@
     document.querySelectorAll("[data-lang]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === l));
     });
-    document.title = l === "zh" ? "ARK Studio · 面向研究者与智能体的研究工作台" : "ARK Studio · Research workbench for people and agents";
+    if (document.body && document.body.dataset.page === "product") document.title = l === "zh" ? "产品详解 · ARK Studio" : "Product tour · ARK Studio";
+    else document.title = l === "zh" ? "ARK Studio · 面向研究者与智能体的研究工作台" : "ARK Studio · Research workbench for people and agents";
+    renderNavLang();
+    updateActive();
     renderOs();
   }
   document.querySelectorAll("[data-lang]").forEach(function (b) {
@@ -359,9 +571,10 @@
       return c && Date.now() - c.at < 3600e3 ? c.release : null;
     } catch (e) { return null; }
   }
+  var isLocalPreview = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
   var hit = cached();
   if (hit) apply(hit);
-  else if (window.fetch) {
+  else if (window.fetch && !isLocalPreview) {
     fetch(API, { headers: { Accept: "application/vnd.github+json" } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {

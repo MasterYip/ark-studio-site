@@ -30,7 +30,7 @@
   })();
 </script>
 </head>
-<body>
+<body data-page="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
@@ -56,21 +56,11 @@
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="ARK Studio">
+    <a class="brand" href="index.html" aria-label="ARK Studio">
       <img class="only-light" src="assets/img/ark-lockup-loading.svg" alt="ARK Studio" width="141" height="30">
       <img class="only-dark" src="assets/img/ark-lockup-loading-dark.svg" alt="ARK Studio" width="141" height="30">
     </a>
-    <nav class="nav" aria-label="Sections">
-      <a href="#why" data-i18n="nav.why">Why ARK</a>
-      <a href="#lines" data-i18n="nav.lines">Research lines</a>
-      <a href="#how" data-i18n="nav.how">How it works</a>
-      <a href="#features" data-i18n="nav.features">Features</a>
-      <a href="#preview" data-i18n="nav.shots">Preview</a>
-      <a href="#download" data-i18n="nav.download">Download</a>
-      <a href="#self-host" data-i18n="nav.selfhost">Self-host</a>
-      <a href="docs/" data-i18n="nav.docs">Docs</a>
-      <a href="#about" data-i18n="nav.about">About</a>
-    </nav>
+    <nav class="nav" id="site-nav" aria-label="Main"></nav>
     <div class="tools">
       <div class="seg" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">EN</button>
@@ -92,9 +82,9 @@
       <div class="hero-copy">
         <img class="hero-logo only-light" src="assets/img/ark-lockup-loading.svg" alt="ARK Studio" width="296" height="64">
         <img class="hero-logo only-dark" src="assets/img/ark-lockup-loading-dark.svg" alt="ARK Studio" width="296" height="64">
-        <span class="eyebrow" data-i18n="hero.eyebrow">Auto-Research Kit · open source</span>
-        <h1 data-i18n="hero.title">One researcher.<br><span class="accent">A whole team of agents.</span></h1>
-        <p class="lead" data-i18n="hero.lead">ARK Studio organizes questions, evidence, experiments and tasks in a single graph. Agents carry out the work on that graph, and you accept or send back every result.</p>
+        <p class="hero-motto" data-i18n="hero.motto">One researcher. A whole team of agents.</p>
+        <h1 data-i18n="hero.title">Research on autopilot, <span class="accent">decisions in your palm</span></h1>
+        <p class="lead" data-i18n="hero.lead">Agents run code, experiments, and GPU jobs in parallel — streaming structured plans, evidence, and decisions to your desktop and phone so you can approve, comment, or steer in seconds.</p>
         <div class="cta">
           <a class="sbtn sbtn-primary" id="hero-download" href="#download">
             <svg><use href="#i-download"/></svg><span id="hero-download-label" data-i18n="hero.download">Download</span>
@@ -102,65 +92,25 @@
           <a class="sbtn sbtn-ghost" href="https://github.com/MasterYip/ARK-Studio"><svg><use href="#i-code"/></svg><span data-i18n="hero.github">View on GitHub</span></a>
         </div>
         <p class="cta-note"><span data-i18n="hero.note">Windows, macOS, Linux and Android. Free and open source under the <span class="nowrap">GNU AGPL-3.0</span>.</span> <a href="#download" data-i18n="hero.all">All downloads</a></p>
-        <div class="agents-row">
-          <span data-i18n="hero.works">Works with</span>
-          <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Gemini CLI</span><span class="chip">Cursor Agent</span><span class="chip">DSH</span><span class="chip">OpenCode</span>
-          <span class="chip" data-i18n="hero.http">and any HTTP client</span>
+      </div>
+
+      <div class="hero-stage-wrap">
+        <div class="hero-3d-stage" id="hero-3d-stage" role="img" aria-label="Interactive 3D view of ARK Studio running on desktop and phone: browse the waterfall feed, open a card to watch Wandering Earth FPS video and accept on phone, view and reply to comments, and message a live agent session while desktop stays in sync." data-i18n-attr="aria-label:hero3d.aria"></div>
+        <div class="hero-stage-bar">
+          <div class="hero-phases" role="group" aria-label="Workflow steps" data-i18n-attr="aria-label:hero3d.phasesAria">
+            <button type="button" class="hero-phase-btn" aria-pressed="true" data-phase="0"><i>01</i><span data-i18n="hero3d.p0">Browse feed</span></button>
+            <button type="button" class="hero-phase-btn" aria-pressed="false" data-phase="1"><i>02</i><span data-i18n="hero3d.p1">Review &amp; accept</span></button>
+            <button type="button" class="hero-phase-btn" aria-pressed="false" data-phase="2"><i>03</i><span data-i18n="hero3d.p2">View &amp; reply</span></button>
+            <button type="button" class="hero-phase-btn" aria-pressed="false" data-phase="3"><i>04</i><span data-i18n="hero3d.p3">Message agent</span></button>
+          </div>
+          <span class="hero-tilt-hint" data-i18n="hero3d.hint">Click the desktop or phone to view it head-on · click anywhere else to zoom back out</span>
         </div>
       </div>
 
-      <div class="mock-wrap">
-      <div class="frame mock" id="mock" role="img" aria-label="Animated tour of ARK Studio: the research map grows, sources are imported from InfoHub, agents work in parallel, results are reviewed, and GPU jobs run." data-i18n-attr="aria-label:mock.aria">
-        <div class="mock-top" aria-hidden="true">
-          <svg class="mock-mark" viewBox="0 0 100 100"><path d="M50 8 L95 86 H58 L50 62 Z" fill="#2563eb"/><path d="M50 8 L5 86 H42 L50 62 Z" fill="#1d4ed8"/></svg>
-          <span class="mock-proj"><i></i><span data-i18n="mock.project">PredActor</span></span>
-          <span class="mock-tab" data-tab="home" data-i18n="mock.home">Home</span>
-          <span class="mock-tab" data-tab="research" data-i18n="mock.research">Research</span>
-          <span class="mock-tab on" data-tab="map" data-i18n="mock.map">Map</span>
-          <span class="mock-tab" data-tab="execute" data-i18n="mock.execute">Execute</span>
-          <span class="mock-tab hide-sm" data-tab="output" data-i18n="mock.output">Output</span>
-          <span class="mock-sp"></span>
-          <span class="mock-live"><i></i><span data-i18n="mock.live">4 agents running</span></span>
-        </div>
-        <div class="mock-scenes">
-        <div class="mock-body scene-pane on" aria-hidden="true">
-          <div class="mock-map">
-            <div class="mock-map-canvas"></div>
-            <div class="mock-legend"><span style="--c:#38bdf8" data-i18n="mock.t.q">Question</span><span style="--c:#a78bfa" data-i18n="mock.t.c">Claim</span><span style="--c:#34d399" data-i18n="mock.t.e">Evidence</span><span style="--c:#2dd4bf" data-i18n="mock.t.p">Related work</span><span style="--c:#c084fc" data-i18n="mock.t.x">Experiment</span><span style="--c:#60a5fa" data-i18n="mock.t.k">Task</span></div>
-            <div class="mock-needs ark-ui"></div>
-          </div>
-          <div class="mock-side">
-            <div class="ms-head"><span data-i18n="mock.tasks">Tasks</span><span class="ms-count"><b id="mock-active">0</b> <span data-i18n="mock.active">active</span></span></div>
-            <div class="ms-list">
-              <div class="ms-task" id="mt1" data-state="queued">
-                <div class="mt-row"><span class="mt-uid">T-0012</span><span class="mt-st"><i class="s-queued" data-i18n="mock.st.queued">Queued</i><i class="s-active" data-i18n="mock.st.active">Active</i><i class="s-review" data-i18n="mock.st.review">Review</i><i class="s-done" data-i18n="mock.st.done">Done</i></span></div>
-                <div class="mt-title" data-i18n="mock.task1">Run the 390 Q1 terminal cells</div>
-                <div class="mt-foot"><span class="mt-ag a1">A1</span><span class="mt-bar"><i></i></span></div>
-              </div>
-              <div class="ms-task" id="mt2" data-state="queued">
-                <div class="mt-row"><span class="mt-uid">T-0013</span><span class="mt-st"><i class="s-queued" data-i18n="mock.st.queued">Queued</i><i class="s-active" data-i18n="mock.st.active">Active</i><i class="s-review" data-i18n="mock.st.review">Review</i><i class="s-done" data-i18n="mock.st.done">Done</i></span></div>
-                <div class="mt-title" data-i18n="mock.task2">Run the Q4 WBG ablation</div>
-                <div class="mt-foot"><span class="mt-ag a2">A2</span><span class="mt-bar"><i></i></span></div>
-              </div>
-              <div class="ms-task" id="mt3" data-state="queued">
-                <div class="mt-row"><span class="mt-uid">T-0014</span><span class="mt-st"><i class="s-queued" data-i18n="mock.st.queued">Queued</i><i class="s-active" data-i18n="mock.st.active">Active</i><i class="s-review" data-i18n="mock.st.review">Review</i><i class="s-done" data-i18n="mock.st.done">Done</i></span></div>
-                <div class="mt-title" data-i18n="mock.task3">Build the paper figure suite v3</div>
-                <div class="mt-foot"><span class="mt-ag a1">A1</span><span class="mt-bar"><i></i></span></div>
-              </div>
-            </div>
-            <div class="ms-gpu">
-              <div class="ms-gpu-h"><span>gpu-server-1</span><span>4 × GPU</span></div>
-              <div class="ms-gpus"><i id="g0"></i><i id="g1"></i><i class="busy"></i><i></i></div>
-            </div>
-          </div>
-        </div>
-        <div class="scene-pane scene-ih" aria-hidden="true"></div>
-        <div class="scene-pane scene-agents" aria-hidden="true"></div>
-        <div class="scene-pane scene-review" aria-hidden="true"></div>
-        <div class="scene-pane scene-res" aria-hidden="true"></div>
-        </div>
-      </div>
-      <div class="scene-nav" role="group" aria-label="Scenes" data-i18n-attr="aria-label:mock.examples"></div>
+      <div class="agents-row">
+        <span data-i18n="hero.works">Works with</span>
+        <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Gemini CLI</span><span class="chip">Cursor Agent</span><span class="chip">DSH</span><span class="chip">OpenCode</span>
+        <span class="chip" data-i18n="hero.http">and any HTTP client</span>
       </div>
     </div>
   </div>
@@ -169,9 +119,27 @@
   <section id="why" class="pillars-sec">
     <div class="wrap">
       <div class="pillars">
-        <article class="pillar" id="pillar-research">
+        <article class="pillar pillar-wide" id="pillar-team">
           <div class="pillar-copy">
             <span class="pillar-num">01</span>
+            <h2 data-i18n="p3.t">One project, a whole team</h2>
+            <p data-i18n="p3.p">Several members and their agents push the same project forward in parallel. Each agent claims tasks and writes its progress and results back to one shared research map, and every result counts only once you accept it. Accounts, roles and project grants decide what each member can do.</p>
+          </div>
+          <div class="pillar-visual agents-visual" id="agents-3d-stage" role="img"
+               aria-label="Three agents push different tasks of one project forward in parallel: progress and logs update live, results are written back to the shared research map and land in your review queue."
+               data-i18n-attr="aria-label:p3.v.aria">
+            <!-- The promo film's multi-agent shot (assets/js/promo-shot-player.js, assets/promo/); this list is only the no-WebGL fallback. -->
+            <ul class="agents-fallback">
+              <li><b style="--c:#d97757">Claude Code</b> T-0142 · 72%</li>
+              <li><b style="--c:#8b5cf6">Codex</b> T-0143 · 100%</li>
+              <li><b style="--c:#0ea5e9">Gemini CLI</b> T-0144 · 41%</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="pillar" id="pillar-research">
+          <div class="pillar-copy">
+            <span class="pillar-num">02</span>
             <h2 data-i18n="p1.t">Every step of the research, on one graph</h2>
             <p data-i18n="p1.p">A research idea is broken down into questions and claims, then into experiments and tasks, all linked in one graph. Agents take on tasks in parallel and write their results back as nodes. A result counts only after you accept it, so a single researcher can direct the work of several agents.</p>
           </div>
@@ -218,283 +186,30 @@
 
         <article class="pillar" id="pillar-resources">
           <div class="pillar-copy">
-            <span class="pillar-num">02</span>
+            <span class="pillar-num">03</span>
             <h2 data-i18n="p2.t">Code, machines and GPUs in one project context</h2>
             <p data-i18n="p2.p">Repositories, environments, storage, workstations and GPU servers are registered once per project. Desktop devices auto-attach with zero commands and can expose multiple project directories to agents; the Home monitor deck and Resources graph show which machines and GPUs are online and who is using them.</p>
           </div>
           <div class="pillar-visual live-visual ark-ui" data-live="resources"></div>
         </article>
-
-        <article class="pillar" id="pillar-team">
-          <div class="pillar-copy">
-            <span class="pillar-num">03</span>
-            <h2 data-i18n="p3.t">One project, a whole team</h2>
-            <p data-i18n="p3.p">Several members and their agents can work on the same project in parallel. Tasks have assignees, the board is shared, and Home pairs a sticky Reading &amp; Waterfall feed with smooth runtime curves for Agent Activity, GPU jobs and Devices. My Board brings together everything that needs you across projects alongside an all-projects Sessions sidebar, while accounts, roles and project grants govern access.</p>
-          </div>
-          <div class="pillar-visual live-visual ark-ui" data-live="board-team"></div>
-        </article>
       </div>
     </div>
   </section>
 
-  <!-- Research lines and the Timeline graph -->
-  <section id="lines" class="lines-sec">
-    <div class="wrap">
-      <div class="sec-head center">
-        <span class="eyebrow" data-i18n="lines.eyebrow">Research lines</span>
-        <h2 data-i18n="lines.title">Every line of work, at a glance</h2>
-        <p data-i18n="lines.lead">A research line corresponds to one research question or line of work and can be divided into sub-lines. All of its nodes, from the first idea to the accepted result, are gathered in one view.</p>
-      </div>
-      <div class="frame lines-frame">
-        <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="lines.bar">Research › Topics · Timeline graph</span></div>
-        <div class="lines-live ark-ui" data-live="lines" role="group" aria-label="Interactive Timeline graph of the PredActor sample: pick a line on the left to see only its nodes; drag the graph sideways to move through time." data-i18n-attr="aria-label:lines.aria"></div>
-      </div>
-      <p class="caption" data-i18n="lines.cap">The Timeline graph arranges nodes by date, with one lane per research line. Linked nodes are always placed to the right of their sources, which makes the points where lines meet visible. Sample data from the PredActor demo project.</p>
-      <ul class="lines-points">
-        <li><svg aria-hidden="true"><use href="#i-tag"/></svg><h3 data-i18n="lines.p1.t">Lines are defined by tags</h3><p data-i18n="lines.p1.p">A node tagged <code>branch:wbg-guidance</code> belongs to that line; <code>branch:paper/figures</code> denotes a sub-line of paper. When an agent derives new work from a node, it carries the line tag over.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-layers"/></svg><h3 data-i18n="lines.p2.t">Lines in the topic explorer</h3><p data-i18n="lines.p2.p">The topic explorer lists all research lines as a tree with their status and last activity. Click a line to open it, or Ctrl+click several lines to view them together.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-inbox"/></svg><h3 data-i18n="lines.p3.t">Needs you, grouped by line</h3><p data-i18n="lines.p3.p">On Home, Review and My Board, decisions, reviews and agent questions are grouped by research line and can be filtered by line.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-pin"/></svg><h3 data-i18n="lines.p4.t">Pin a line as a topic</h3><p data-i18n="lines.p4.p">A pinned line gets its own topic page with graph, document and timeline views. The topic continues to follow the tag, so newly tagged nodes are included automatically.</p></li>
-      </ul>
-      <div class="lines-shots">
-        <figure>
-          <div class="frame shot-frame">
-            <img class="only-en only-light" src="assets/img/shots/app-home-en-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, smooth Agent Activity curves, GPU jobs, Devices monitor deck, and the sticky Reading &amp; Waterfall feed." data-i18n-attr="alt:lines.f1.alt">
-            <img class="only-en only-dark" src="assets/img/shots/app-home-en-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, smooth Agent Activity curves, GPU jobs, Devices monitor deck, and the sticky Reading &amp; Waterfall feed." data-i18n-attr="alt:lines.f1.alt">
-            <img class="only-zh only-light" src="assets/img/shots/app-home-zh-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, smooth Agent Activity curves, GPU jobs, Devices monitor deck, and the sticky Reading &amp; Waterfall feed." data-i18n-attr="alt:lines.f1.alt">
-            <img class="only-zh only-dark" src="assets/img/shots/app-home-zh-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Home: Action strip, 14-day rhythm, smooth Agent Activity curves, GPU jobs, Devices monitor deck, and the sticky Reading &amp; Waterfall feed." data-i18n-attr="alt:lines.f1.alt">
-          </div>
-          <figcaption data-i18n="lines.f1">Home combines the Action strip, smooth runtime curves (Agent Activity, GPU jobs, Devices) and a sticky Reading &amp; Waterfall feed, so approvals, reviews and decisions are handled directly in place.</figcaption>
-        </figure>
-        <figure>
-          <div class="frame shot-frame">
-            <img class="only-en only-light" src="assets/img/shots/app-lines-en-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Topics: the Lines tree in the topic explorer and two lines combined in the Timeline graph." data-i18n-attr="alt:lines.f2.alt">
-            <img class="only-en only-dark" src="assets/img/shots/app-lines-en-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Topics: the Lines tree in the topic explorer and two lines combined in the Timeline graph." data-i18n-attr="alt:lines.f2.alt">
-            <img class="only-zh only-light" src="assets/img/shots/app-lines-zh-light.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Topics: the Lines tree in the topic explorer and two lines combined in the Timeline graph." data-i18n-attr="alt:lines.f2.alt">
-            <img class="only-zh only-dark" src="assets/img/shots/app-lines-zh-dark.webp" width="1200" height="750" loading="lazy" decoding="async" alt="ARK Topics: the Lines tree in the topic explorer and two lines combined in the Timeline graph." data-i18n-attr="alt:lines.f2.alt">
-          </div>
-          <figcaption data-i18n="lines.f2">Topics page: the line tree on the left, and two combined lines in the Timeline graph on the right.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- How it works -->
-  <section id="how" class="alt">
-    <div class="wrap">
-      <div class="sec-head center">
-        <span class="eyebrow" data-i18n="how.eyebrow">How it works</span>
-        <h2 data-i18n="how.title">One loop from question to accepted result</h2>
-        <p data-i18n="how.lead">Agents carry out the work and record each step; you set the direction.</p>
-      </div>
-      <ol class="steps">
-        <li class="step">
-          <h3 data-i18n="how.s1.t">Capture</h3>
-          <p data-i18n="how.s1.p">Questions, ideas and papers are recorded as nodes with their sources.</p>
-          <div class="who"><span class="h" data-i18n="who.you">You</span><span class="a" data-i18n="who.agent">Agent</span></div>
-        </li>
-        <li class="step">
-          <h3 data-i18n="how.s2.t">Plan</h3>
-          <p data-i18n="how.s2.p">Before starting, the agent writes its plan into the task node.</p>
-          <div class="who"><span class="a" data-i18n="who.agent">Agent</span></div>
-        </li>
-        <li class="step">
-          <h3 data-i18n="how.s3.t">Evidence</h3>
-          <p data-i18n="how.s3.p">Sources are linked to claims, so claims that still lack evidence are easy to identify.</p>
-          <div class="who"><span class="a" data-i18n="who.agent">Agent</span><span class="h" data-i18n="who.you">You</span></div>
-        </li>
-        <li class="step">
-          <h3 data-i18n="how.s4.t">Execute</h3>
-          <p data-i18n="how.s4.p">Agents run in sessions, each with its own permissions, worktree and GPUs.</p>
-          <div class="who"><span class="a" data-i18n="who.agent">Agent</span></div>
-        </li>
-        <li class="step">
-          <h3 data-i18n="how.s5.t">Review &amp; accept</h3>
-          <p data-i18n="how.s5.p">Results, decisions and agent questions are collected on Home for you to act on.</p>
-          <div class="who"><span class="h" data-i18n="who.you">You</span></div>
-        </li>
-      </ol>
-      <div class="loop-note">
-        <svg width="20" height="20" style="flex:0 0 auto;color:var(--accent)"><use href="#i-bot"/></svg>
-        <span data-i18n="how.note"><strong>Designed for long-running agents.</strong> Home provides two starter prompts: one configures the environment, the other assembles a research team.</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Features -->
-  <section id="features">
+  <!-- Learn more: one-line entry points to the detail page -->
+  <section id="more" class="more-sec">
     <div class="wrap">
       <div class="sec-head">
-        <span class="eyebrow" data-i18n="feat.eyebrow">Features</span>
-        <h2 data-i18n="feat.title">Everything in one workbench</h2>
-        <p data-i18n="feat.lead">Graphs, boards, live monitors, timelines and status-bar notifications are views of the same records.</p>
+        <span class="eyebrow" data-i18n="more.eyebrow">Go deeper</span>
+        <h2 data-i18n="more.title">Want the details?</h2>
       </div>
-      <div class="fgrid">
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/workbench.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="map" aria-hidden="true"></div>
-          <h3 data-i18n="f.map.t">Research map</h3>
-          <p data-i18n="f.map.p">The same graph in four layouts: Force, Mind, node graph and Timeline.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/topics.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="topic" aria-hidden="true"></div>
-          <h3 data-i18n="f.topic.t">Topics</h3>
-          <p data-i18n="f.topic.p">A curated subgraph for one storyline or experiment.</p>
-        </a>
-        <a class="fcard" href="#lines">
-          <div class="fthumb" data-thumb="lines" aria-hidden="true"></div>
-          <h3 data-i18n="f.lines.t">Research lines</h3>
-          <p data-i18n="f.lines.p">Groups the nodes of one research question or line of work, including sub-lines.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/appearance.md#timeline-graph" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="timeline" aria-hidden="true"></div>
-          <h3 data-i18n="f.time.t">Timeline graph</h3>
-          <p data-i18n="f.time.p">Nodes arranged by date, one lane per research line.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/working-mode.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="api" aria-hidden="true"></div>
-          <h3 data-i18n="f.agent.t">Agent API</h3>
-          <p data-i18n="f.agent.p">Agents read the project context and write results back using scoped tokens.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/providers.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="sessions" aria-hidden="true"></div>
-          <h3 data-i18n="f.runs.t">Parallel agent sessions</h3>
-          <p data-i18n="f.runs.p">Claude Code, Codex, Gemini CLI, DSH and OpenCode, each in its own worktree. Tasks can also be handed to a session that is already open.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/multi-user-setup.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="setup" aria-hidden="true"></div>
-          <h3 data-i18n="f.setup.t">Project setup</h3>
-          <p data-i18n="f.setup.p">Repositories, environments and storage, registered once per project.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/gpu.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="gpu" aria-hidden="true"></div>
-          <h3 data-i18n="f.gpu.t">GPU queue</h3>
-          <p data-i18n="f.gpu.p">Discovers GPUs over SSH, tracks live queue load bars and slot heatmaps on Home, and shares GPUs within configured limits.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/resources-graph.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="resources" aria-hidden="true"></div>
-          <h3 data-i18n="f.res.t">Resources graph</h3>
-          <p data-i18n="f.res.p">Shows which machines are online and who is using them.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/home-overview.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="home" aria-hidden="true"></div>
-          <h3 data-i18n="f.home.t">Home &amp; My Board</h3>
-          <p data-i18n="f.home.p">Sticky Reading &amp; Waterfall feed, smooth Agent Activity curves, segmented swimlanes, GPU queue and Devices on Home. My Board spans all projects with an integrated all-projects Sessions sidebar.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/inbox.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="inbox" aria-hidden="true"></div>
-          <h3 data-i18n="f.inbox.t">Inbox</h3>
-          <p data-i18n="f.inbox.p">Receives items pushed from scripts and other tools; the Assistant proposes a project, line and agent for each.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/accounts-and-access.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="access" aria-hidden="true"></div>
-          <h3 data-i18n="f.acc.t">Accounts and roles</h3>
-          <p data-i18n="f.acc.p">Organization roles, project grants and private credentials.</p>
-        </a>
-        <a class="fcard" href="#self-host">
-          <div class="fthumb" data-thumb="server" aria-hidden="true"></div>
-          <h3 data-i18n="f.srv.t">Self-hosted server</h3>
-          <p data-i18n="f.srv.p">A single Go binary with SQLite, deployed behind your own HTTPS.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/desktop.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="apps" aria-hidden="true"></div>
-          <h3 data-i18n="f.apps.t">Desktop and mobile</h3>
-          <p data-i18n="f.apps.p">Windows, macOS, Linux and Android. Desktop connects locally or attaches to a server with zero-command multi-directory remote PC access for agents.</p>
-        </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md" target="_blank" rel="noopener">
-          <div class="fthumb" data-thumb="plugins" aria-hidden="true"></div>
-          <h3 data-i18n="f.plug.t">Plugins</h3>
-          <p data-i18n="f.plug.p">Add custom views; plugins run in a sandbox.</p>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Live preview -->
-  <section id="preview" class="alt">
-    <div class="wrap">
-      <div class="sec-head center">
-        <span class="eyebrow" data-i18n="shots.eyebrow">Live preview</span>
-        <h2 data-i18n="shots.title">The real interface, running in this page</h2>
-        <p data-i18n="shots.lead">Switch between seven real ARK Studio panels rendered from ARK's own UI, map engine and styles on the public PredActor &amp; RoboBench demo projects. Scroll, switch Reading/Waterfall, toggle monitor curves, or explore the graph — nothing connects to a server.</p>
-      </div>
-      <div class="pv-strip" role="tablist" aria-label="Live preview panels" data-i18n-attr="aria-label:shots.aria">
-        <button type="button" class="pv-scene" role="tab" aria-selected="true" data-shot="home">
-          <span class="pv-num">01</span>
-          <span class="pv-meta"><b data-i18n="tab.home">Home</b><small data-i18n="tab.home.sub">Sticky feed · Curves</small></span>
-        </button>
-        <button type="button" class="pv-scene" role="tab" aria-selected="false" data-shot="myboard">
-          <span class="pv-num">02</span>
-          <span class="pv-meta"><b data-i18n="tab.myboard">My Board</b><small data-i18n="tab.myboard.sub">All projects · Sessions</small></span>
-        </button>
-        <button type="button" class="pv-scene" role="tab" aria-selected="false" data-shot="lines">
-          <span class="pv-num">03</span>
-          <span class="pv-meta"><b data-i18n="tab.lines">Lines</b><small data-i18n="tab.lines.sub">Line tree · Topics</small></span>
-        </button>
-        <button type="button" class="pv-scene" role="tab" aria-selected="false" data-shot="map">
-          <span class="pv-num">04</span>
-          <span class="pv-meta"><b data-i18n="tab.map">Map</b><small data-i18n="tab.map.sub">Force physics</small></span>
-        </button>
-        <button type="button" class="pv-scene" role="tab" aria-selected="false" data-shot="mind">
-          <span class="pv-num">05</span>
-          <span class="pv-meta"><b data-i18n="tab.mind">Mind</b><small data-i18n="tab.mind.sub">Outline layout</small></span>
-        </button>
-        <button type="button" class="pv-scene" role="tab" aria-selected="false" data-shot="board">
-          <span class="pv-num">06</span>
-          <span class="pv-meta"><b data-i18n="tab.board">Tasks</b><small data-i18n="tab.board.sub">Kanban board</small></span>
-        </button>
-        <button type="button" class="pv-scene" role="tab" aria-selected="false" data-shot="resources">
-          <span class="pv-num">07</span>
-          <span class="pv-meta"><b data-i18n="tab.resources">Resources</b><small data-i18n="tab.resources.sub">GPUs · Hosts</small></span>
-        </button>
-      </div>
-      <div class="shot on" data-shot="home" role="tabpanel">
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.home">PredActor · #/home · Scroll to try the sticky feed header</span></div>
-          <div class="live-pane live-snap-scroll ark-ui" data-live="home"></div>
-        </div>
-        <p class="caption" data-i18n="cap.home">Real ARK Home rendered for PredActor: Action strip, 14-day rhythm, smooth Fritsch–Carlson agent curves, GPU queue &amp; online devices, plus the sticky Reading &amp; Waterfall feed header that pins while scrolling the feed and releases below it.</p>
-      </div>
-      <div class="shot" data-shot="myboard" role="tabpanel" hidden>
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.myboard">All projects · #/myboard · Cross-project feed &amp; Sessions sidebar</span></div>
-          <div class="live-pane live-snap-fixed ark-ui" data-live="myboard"></div>
-        </div>
-        <p class="caption" data-i18n="cap.myboard">Real ARK My Board across PredActor and RoboBench: cross-project sticky feed paired with the open All-Projects Sessions Sidebar for Claude Code, Codex, DSH and Gemini CLI sessions.</p>
-      </div>
-      <div class="shot" data-shot="lines" role="tabpanel" hidden>
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.lines">PredActor · #/research · Research Lines &amp; Topics</span></div>
-          <div class="live-pane live-snap-fixed ark-ui" data-live="lines"></div>
-        </div>
-        <p class="caption" data-i18n="cap.lines">Real ARK Research Lines &amp; Topics workspace: hierarchical line tree on the left with node counts and sub-lines, paired with the line's structured document view on the right.</p>
-      </div>
-      <div class="shot" data-shot="map" role="tabpanel" hidden>
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.map">PredActor · #/map · Force physics</span></div>
-          <div class="live-pane live-canvas ark-ui" data-live="force"></div>
-        </div>
-        <p class="caption" data-i18n="cap.map">Map: the complete argument as a force graph, laid out by ARK's own physics. Colour indicates the node type and the icon its status.</p>
-      </div>
-      <div class="shot" data-shot="mind" role="tabpanel" hidden>
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.mind">PredActor · #/map · Mind layout</span></div>
-          <div class="live-pane live-canvas ark-ui" data-live="mind"></div>
-        </div>
-        <p class="caption" data-i18n="cap.mind">Mind layout: the same nodes as an outline from story to questions, claims, experiments and tasks.</p>
-      </div>
-      <div class="shot" data-shot="board" role="tabpanel" hidden>
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.board">PredActor · #/execute/board · Tasks</span></div>
-          <div class="live-pane live-snap-scroll ark-ui" data-live="board"></div>
-        </div>
-        <p class="caption" data-i18n="cap.board">Execute › Tasks: PredActor's real Kanban board by status, assigned to members or agents.</p>
-      </div>
-      <div class="shot" data-shot="resources" role="tabpanel" hidden>
-        <div class="frame live-frame">
-          <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="bar.resources">PredActor · #/execute/resources · Resources graph</span></div>
-          <div class="live-pane live-snap-scroll ark-ui" data-live="resources-snap"></div>
-        </div>
-        <p class="caption" data-i18n="cap.resources">Real ARK Execute › Resources view: workstation-1, ark-server, gpu-01 (4× RTX 4090) and gpu-02 (2× A100 80GB) with live GPU occupancy, temperature, power and SSH links.</p>
+      <div class="more-grid">
+        <a class="more-card" href="product.html#lines"><svg><use href="#i-map"/></svg><strong data-i18n="more.lines.t">Research lines</strong><span data-i18n="more.lines.p">Every line of work on one timeline graph</span></a>
+        <a class="more-card" href="product.html#how"><svg><use href="#i-layers"/></svg><strong data-i18n="more.how.t">How it works</strong><span data-i18n="more.how.p">From question to accepted result</span></a>
+        <a class="more-card" href="product.html#features"><svg><use href="#i-bot"/></svg><strong data-i18n="more.feat.t">All features</strong><span data-i18n="more.feat.p">Agents, GPUs, reviews, phone app</span></a>
+        <a class="more-card" href="product.html#preview"><svg><use href="#i-monitor"/></svg><strong data-i18n="more.shots.t">Live interface</strong><span data-i18n="more.shots.p">Try the real UI in your browser</span></a>
+        <a class="more-card" href="product.html#self-host"><svg><use href="#i-server"/></svg><strong data-i18n="more.sh.t">Self-host for your team</strong><span data-i18n="more.sh.p">One binary, one command</span></a>
+        <a class="more-card" href="docs/"><svg><use href="#i-terminal"/></svg><strong data-i18n="more.docs.t">User manual</strong><span data-i18n="more.docs.p">Setup guides and API recipes</span></a>
       </div>
     </div>
   </section>
@@ -571,70 +286,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Self-host -->
-  <section id="self-host" class="alt">
-    <div class="wrap selfhost">
-      <div>
-        <span class="eyebrow" data-i18n="sh.eyebrow">Self-host the server</span>
-        <h2 data-i18n="sh.title">One binary for your team</h2>
-        <p class="sub" data-i18n="sh.lead">Run <code>ark-server</code> on a workstation or a GPU box. Browsers, the desktop app and the Android app all connect to it.</p>
-        <ul>
-          <li data-i18n="sh.l1">Single Go binary, no runtime to install</li>
-          <li data-i18n="sh.l2">Binds to loopback by default; public mode requires sign-in</li>
-          <li data-i18n="sh.l3">Accounts, organization roles and per-project grants</li>
-          <li data-i18n="sh.l4">Example config and a systemd user unit in every package</li>
-        </ul>
-        <p><a href="docs/#server-setup" data-i18n="sh.ops">Server &amp; worker setup manual →</a></p>
-      </div>
-      <div>
-        <div class="code">
-          <div class="code-head"><span data-i18n="sh.c1">Linux one-line install (server &amp; remote worker)</span><button class="copy" type="button" data-copy="c1" data-i18n="copy">Copy</button></div>
-<pre id="c1"><span class="c"># 1) Deploy headless ark-server + systemd user service</span>
-curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh | bash -s -- \
-  --mode server --port 8890 --public-url https://ark.example.com
-
-<span class="c"># 2) Connect a remote Linux workstation / GPU box as a worker</span>
-curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh | bash -s -- \
-  --mode worker --worker-server https://ark.example.com --worker-token "$ARK_TOKEN" --worker-dir /data/workspace</pre>
-        </div>
-        <div class="code">
-          <div class="code-head"><span data-i18n="sh.c2">From source (Go 1.27+)</span><button class="copy" type="button" data-copy="c2" data-i18n="copy">Copy</button></div>
-<pre id="c2">git clone https://github.com/MasterYip/ARK-Studio.git
-cd ARK-Studio/ark_studio/server
-go generate ./... &amp;&amp; go build ./cmd/ark-server
-./ark-server serve --port 8890</pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Docs -->
-  <section id="docs">
-    <div class="wrap">
-      <div class="docs-head">
-        <div class="sec-head">
-          <span class="eyebrow" data-i18n="docs.eyebrow">Documentation</span>
-          <h2 data-i18n="docs.title">User Manual &amp; Cookbook</h2>
-          <p data-i18n="docs.lead">Human-friendly guides packed with copy-pasteable commands, systemd configs, reverse proxies, and runnable curl/Python API recipes.</p>
-        </div>
-        <div class="docs-actions">
-          <a class="sbtn sbtn-primary" href="docs/" data-i18n="docs.open">Open User Manual</a>
-          <a class="sbtn sbtn-ghost" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md" target="_blank" rel="noopener" data-i18n="docs.repo">GitHub Repo Docs</a>
-        </div>
-      </div>
-      <div class="docs">
-        <a class="doc" href="docs/#getting-started"><strong data-i18n="d.start.t">Quickstart &amp; architecture</strong><span data-i18n="d.start.p">3-minute mental model, desktop app, local server and phone pairing</span></a>
-        <a class="doc" href="docs/#server-setup"><strong data-i18n="d.server.t">Remote server setup</strong><span data-i18n="d.server.p">One-line installer, server.json, systemd linger, Caddy &amp; Nginx</span></a>
-        <a class="doc" href="docs/#remote-worker"><strong data-i18n="d.worker.t">Remote worker node</strong><span data-i18n="d.worker.p">Outbound WSS mirror, multi-directory ark-worker &amp; systemd units</span></a>
-        <a class="doc" href="docs/#agent-providers"><strong data-i18n="d.prov.t">Agent providers</strong><span data-i18n="d.prov.p">Claude Code, Codex, Gemini CLI, Cursor, DSH, OpenCode &amp; worktrees</span></a>
-        <a class="doc" href="docs/#agent-api"><strong data-i18n="d.api.t">Agent HTTP API cookbook</strong><span data-i18n="d.api.p">Runnable curl &amp; Python recipes for units, reviews, uploads &amp; updates</span></a>
-        <a class="doc" href="docs/#gpu-cluster"><strong data-i18n="d.gpu.t">GPU cluster &amp; job queue</strong><span data-i18n="d.gpu.p">Annotated gpu_servers.yaml, SSH probing, colocation &amp; wake-ups</span></a>
-        <a class="doc" href="docs/#cli-reference"><strong data-i18n="d.cli.t">CLI &amp; env reference</strong><span data-i18n="d.cli.p">Every ark-server subcommand, install.sh flag and ARK_* variable</span></a>
-        <a class="doc" href="docs/#troubleshooting"><strong data-i18n="d.faq.t">Troubleshooting &amp; FAQ</strong><span data-i18n="d.faq.p">One-line fixes for ports, WS/413, linger, PATH, PWA cache &amp; SSH</span></a>
-      </div>
-    </div>
-  </section>
   <!-- About -->
   <section id="about" class="alt">
     <div class="wrap about">
@@ -686,6 +337,9 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
 </footer>
 
 <script src="assets/js/site.js" defer></script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
+<script type="module" src="assets/js/hero-3d-stage.js"></script>
+<script type="module" src="assets/js/promo-shot-player.js"></script>
 <script type="module" src="assets/js/ark-live.js"></script>
 </body>
 </html>

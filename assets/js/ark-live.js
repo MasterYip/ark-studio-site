@@ -391,26 +391,26 @@ function mindCanvas(host) {
 // GraphView._drawTimelineLanes. The list on the left works like the Lines
 // section of the topic explorer: click a line for its own view, Ctrl/Cmd or
 // Shift+click several for a combined view. Drag (or scroll sideways) to pan.
-// id, type, status, line, start date, title (PredActor wording, English as in the demo)
+// id, type, status, line, start date, [English, 中文] title — an everyday game-dev sample (《流浪地球 FPS》, as in the promo)
 const TL = [
-  ["Q-0001", "question", "done", "fair-benchmark", "2026-09-26", "Can one policy be both predictable and deployable?"],
-  ["C-0001", "claim", "review", "fair-benchmark", "2026-09-28", "PRDP improves push survival at matched budget"],
-  ["X-0001", "experiment", "done", "fair-benchmark", "2026-10-01", "Q1 · capability-matched fair benchmark"],
-  ["T-0011", "task", "done", "fair-benchmark", "2026-10-02", "Run the 390 Q1 terminal cells"],
-  ["E-0001", "evidence", "done", "fair-benchmark", "2026-10-05", "Q1 fair benchmark — 390/390 cells"],
-  ["X-0004", "experiment", "active", "fair-benchmark/dagger-rerun", "2026-10-13", "Q2 · DAgger checkpoint-matched rerun"],
-  ["A-0002", "artifact", "done", "fair-benchmark/dagger-rerun", "2026-10-19", "Q2 negative-result memo"],
-  ["T-0015", "task", "blocked", "fair-benchmark/dagger-rerun", "2026-10-24", "Rerun DAgger with matched checkpoints"],
-  ["Q-0002", "question", "open", "wbg-guidance", "2026-11-02", "What does whole-body guidance actually buy?"],
-  ["C-0002", "claim", "active", "wbg-guidance", "2026-11-06", "WBG guidance helps only when the tracker is stable"],
-  ["X-0002", "experiment", "active", "wbg-guidance", "2026-11-08", "Q4 · WBG guidance ablation"],
-  ["T-0013", "task", "active", "wbg-guidance", "2026-11-11", "Run the Q4 WBG ablation on gpu-server-1"],
-  ["S-0001", "story", "active", "paper", "2026-11-11", "PredActor — the paper as a graph"],
-  ["I-0001", "idea", "inbox", null, "2026-11-23", "Event-triggered replanning beats fixed chunking"],
-  ["E-0002", "evidence", "review", "wbg-guidance", "2026-11-24", "Q4 WBG pilot — partial"],
-  ["P-0001", "production", "active", "paper/figures", "2026-11-26", "Figure suite v3"],
-  ["T-0012", "task", "review", "paper/figures", "2026-11-27", "Build the paper figure suite v3"],
-  ["T-0016", "task", "review", "paper", "2026-11-29", "Draft the PredActor introduction"],
+  ["Q-0001", "question", "done", "gameplay", "2026-09-26", ["Is the elevator-defense loop fun for 20 minutes?", "太空电梯防守玩法能撑住 20 分钟吗？"]],
+  ["C-0001", "claim", "review", "gameplay", "2026-09-28", ["90-second breathers between waves keep players in", "每波之间留 90 秒喘息，玩家更愿意玩下去"]],
+  ["X-0001", "experiment", "done", "gameplay", "2026-10-01", ["M1 · greybox playtest with 12 players", "M1 · 灰盒关卡试玩（12 名玩家）"]],
+  ["T-0011", "task", "done", "gameplay", "2026-10-02", ["Run 36 playtest sessions and log retention", "跑完 36 场试玩并记录留存"]],
+  ["E-0001", "evidence", "done", "gameplay", "2026-10-05", ["M1 playtest — 36/36 sessions", "M1 试玩结果 — 36/36 场"]],
+  ["X-0004", "experiment", "active", "gameplay/enemy-ai", "2026-10-13", ["M2 · retune the flanking enemy AI", "M2 · 重调敌人包抄 AI"]],
+  ["A-0002", "artifact", "done", "gameplay/enemy-ai", "2026-10-19", ["Memo: flanking AI is too punishing", "备忘：包抄 AI 压迫感过强"]],
+  ["T-0015", "task", "blocked", "gameplay/enemy-ai", "2026-10-24", ["Retune the AI once the navmesh is fixed", "导航网格修好后重调 AI"]],
+  ["Q-0002", "question", "open", "m3-art", "2026-11-02", ["What should the Gabon elevator base look like at dusk?", "黄昏下的加蓬电梯基地该长什么样？"]],
+  ["C-0002", "claim", "active", "m3-art", "2026-11-06", ["Clean high-tech reads better than gritty in combat", "战斗中干净高科技风比粗粝风更易辨识"]],
+  ["X-0002", "experiment", "active", "m3-art", "2026-11-08", ["M3 · art direction A/B at 60 fps", "M3 · 美术方向 60fps A/B 对比"]],
+  ["T-0013", "task", "active", "m3-art", "2026-11-11", ["Render the greybox/final wipe on gpu-server-1", "在 gpu-server-1 渲染灰盒/成品对比视频"]],
+  ["S-0001", "story", "active", "release", "2026-11-11", ["Wandering Earth FPS — from greybox to launch", "流浪地球 FPS：从灰盒到上线"]],
+  ["I-0001", "idea", "inbox", null, "2026-11-23", ["Export the blizzard cutscene at 60 fps too", "暴雪过场也切 60fps 导出"]],
+  ["E-0002", "evidence", "review", "m3-art", "2026-11-24", ["M3 round 2 — engines rebuilt, awaiting review", "M3 第 2 轮：发动机已重做，待验收"]],
+  ["P-0001", "production", "active", "release/trailer", "2026-11-26", ["Launch trailer v3", "上线预告片 v3"]],
+  ["T-0012", "task", "review", "release/trailer", "2026-11-27", ["Cut the 60-second launch trailer", "剪辑 60 秒上线预告片"]],
+  ["T-0016", "task", "review", "release", "2026-11-29", ["Write the store page copy", "撰写商店页文案"]],
 ];
 // Links in shown direction (the target comes later).
 const TL_LINKS = [
@@ -476,7 +476,7 @@ class TimelineCanvas {
     const picked = this.picked;
     const rows = TL.filter((r) => !picked.length || picked.some((line) => inLine({ line: r[3] }, line)));
     const ids = new Set(rows.map((r) => r[0]));
-    const nodes = rows.map(([id, type, status, line, date, title]) => ({ id, type, status, line, title, start_at: date,
+    const nodes = rows.map(([id, type, status, line, date, title]) => ({ id, type, status, line, title: Array.isArray(title) ? L(...title) : title, start_at: date,
       tags: line ? ["branch:" + line] : [], w: TL_CARD.w, h: TL_CARD.h }));
     const edges = TL_LINKS.filter(([a, b]) => ids.has(a) && ids.has(b)).map(([source, target, relation]) => ({ source, target, relation }));
     const res = timelineLayout(nodes, edges, { lines: picked.length > 1 ? picked : null, colGap: 34, rowGap: 12, lanePad: 30, laneBottom: 14 });
@@ -966,6 +966,7 @@ async function snapshotView(el, kind) {
     const LKey = zh() ? "zh" : "en";
     wrap.innerHTML = SNAPSHOT[snapKey]?.[LKey] || "";
     wrap.querySelectorAll("button, a, input, summary").forEach((b) => { b.tabIndex = -1; });
+    if (snapKey === "lines") linesGraph(el, wrap);
     const host = wrap.querySelector(".hero-graph .graph-host-inner") || wrap.querySelector(".hero-graph");
     if (host) {
       const backdrop = new ForceCanvas(host, { labels: false, fitPad: 14, arrows: false });
@@ -982,6 +983,130 @@ async function snapshotView(el, kind) {
   el.replaceChildren(wrap);
   render();
   refreshers.add(render);
+}
+
+// ------------------------------------- Live preview: Research lines as a graph
+// The Lines panel opens on the graph view, as ARK's topic page can: the
+// selected research line drawn with the Force renderer (ARK physics, node
+// painter, arrowheads). The line tree on the left, or the sub-graph menu in
+// the toolbar, switches the sub-graph; "Only this line" drops its sub-lines;
+// Document shows the captured outline. The simulation stops once it settles,
+// off screen and in hidden tabs, so an idle panel costs nothing.
+// Lines over the demo nodes: own nodes per line; a line also shows its sub-lines.
+const LINE_OWN = {
+  "fair-benchmark": ["Q-0001", "M-0001", "C-0001", "E-0001", "R-0001", "X-0001", "T-0011", "D-0001"],
+  "fair-benchmark/dagger-rerun": ["C-0003", "R-0002", "X-0004", "T-0015", "A-0002"],
+  paper: ["S-0001", "I-0001", "M-0001", "C-0001", "E-0001"],
+  "paper/figures": ["T-0012", "A-0001", "P-0001"],
+  "wbg-guidance": ["Q-0002", "C-0002", "E-0002", "R-0003", "X-0002", "X-0003", "T-0013", "T-0014"],
+};
+const LINE_KEYS = Object.keys(LINE_OWN);
+function lineIds(key, exact) {
+  if (key === "*") return null;
+  const ids = new Set(LINE_OWN[key] || []);
+  if (!exact) for (const k of LINE_KEYS) if (k.startsWith(key + "/")) LINE_OWN[k].forEach((id) => ids.add(id));
+  return ids;
+}
+function lineSubgraph(key, exact) {
+  const g = demoGraph(), ids = lineIds(key, exact);
+  if (!ids) return g;
+  const nodes = g.nodes.filter((n) => ids.has(n.id));
+  const edges = g.edges.filter((e) => ids.has(e.source) && ids.has(e.target));
+  for (const n of nodes) n.degree = edges.filter((e) => e.source === n.id || e.target === n.id).length;
+  return { nodes, edges };
+}
+const LINES_UI = {
+  graph: ["Graph", "图"], doc: ["Document", "文档"], timeline: ["Timeline", "时间线"],
+  sub: ["Sub-graph", "子图"], all: ["All lines", "全部研究线"],
+  count: (n, e) => (zh() ? `${n} 个节点 · ${e} 条连接` : `${n} nodes · ${e} links`),
+  tlTip: ["The Timeline graph of research lines is shown in the Research lines section above", "研究线的时间节点图见本页上方「研究线」一节"],
+};
+function linesGraph(el, wrap) {
+  const st = el._lines || (el._lines = { key: "fair-benchmark", exact: false, view: "graph", fc: null, host: null });
+  const main = wrap.querySelector(".topic-main");
+  const toolbar = wrap.querySelector(".topic-toolbar");
+  const article = wrap.querySelector(".topic-article-wrap");
+  if (!main || !toolbar || !article) return;
+  // One canvas for the life of the panel; a language switch re-renders the
+  // captured markup around it and the same host is moved into the new DOM.
+  if (!st.host) {
+    st.host = h("div", { class: "topic-graph-host", role: "img" });
+    st.fc = new ForceCanvas(st.host, { labels: true, labelCollide: true, fitPad: 34 });
+    // A line holds a dozen nodes, not the whole map: longer links give its labels room.
+    st.fc.cfg = { ...GRAPH_DEFAULTS, repulsion: GRAPH_DEFAULTS.repulsion * 3, gravity: GRAPH_DEFAULTS.gravity * 0.7, distance: 60 };
+    st.host.addEventListener("resize", () => { st.fc.resize(); st.fc.view = null; st.fc.draw(); });
+  }
+  toolbar.after(st.host);
+  const toggle = toolbar.querySelectorAll(".view-toggle button");
+  const [bGraph, bDoc, bTl] = toggle;
+  // Sub-graph menu (touch friendly; mirrors the tree on the left).
+  const sel = h("select", { class: "input topic-sub-select", "aria-label": L(...LINES_UI.sub) },
+    h("option", { value: "*" }, L(...LINES_UI.all)),
+    ...LINE_KEYS.map((k) => h("option", { value: k }, k.includes("/") ? " " + k.split("/").pop() : k)));
+  const subWrap = h("label", { class: "topic-sub" }, h("span", null, L(...LINES_UI.sub)), sel);
+  toolbar.querySelector(".view-toggle").after(subWrap);
+  const count = toolbar.querySelector(".count");
+  const title = wrap.querySelector(".topic-title");
+  const uid = wrap.querySelector(".topic-title-row .uid");
+  const exactBox = wrap.querySelector(".topic-line-exact input");
+  const rows = [...wrap.querySelectorAll("[data-line-row]")];
+  // Tree counts follow the demo sub-graphs, so tree, menu and graph agree.
+  for (const r of rows) {
+    const k = r.getAttribute("data-line-row"), n = lineIds(k, false)?.size;
+    const c = r.querySelector(".topic-ex-count");
+    if (c && n) c.textContent = String(n);
+    if (n) r.title = (r.title || "").replace(/·\s*\d+\s*(个节点|nodes?)/, zh() ? `· ${n} 个节点` : `· ${n} nodes`);
+  }
+  const titles = () => new Map(demoGraph().nodes.map((n) => [n.id, n.title]));
+  function apply(animate) {
+    const g = lineSubgraph(st.key, st.exact);
+    // Keep positions of nodes that stay, so switching lines reads as a change, not a reload.
+    const prev = new Map(st.fc.nodes.map((n) => [n.id, n]));
+    for (const n of g.nodes) { const p = prev.get(n.id); if (p) { n.x = p.x; n.y = p.y; } }
+    st.fc.set(g.nodes, g.edges); st.fc.view = null;
+    st.fc.minLabelDegree = g.nodes.length > 14 ? 3 : 0;
+    if (!animate || reduceMotion()) { st.fc.settle(); st.fc.draw(); }
+    st.host.setAttribute("aria-label", (zh() ? "研究线力导向图：" : "Force graph of research line: ") + (st.key === "*" ? L(...LINES_UI.all) : st.key));
+    count && (count.textContent = LINES_UI.count(g.nodes.length, g.edges.length));
+    if (title) title.textContent = st.key === "*" ? L(...LINES_UI.all) : st.key;
+    if (uid) uid.textContent = st.key === "*" ? "branch:*" : "branch:" + st.key;
+    rows.forEach((r) => { const on = r.getAttribute("data-line-row") === st.key; r.classList.toggle("on", on); r.setAttribute("aria-selected", String(on)); });
+    sel.value = st.key;
+    if (exactBox) { exactBox.checked = st.exact; exactBox.disabled = st.key === "*"; }
+  }
+  function setView(v) {
+    st.view = v;
+    bGraph?.classList.toggle("on", v === "graph"); bDoc?.classList.toggle("on", v === "doc");
+    st.host.hidden = v !== "graph"; article.hidden = v !== "doc";
+    if (v === "graph") { st.fc.resize(); st.fc.view = null; if (!reduceMotion()) st.fc.start(); else st.fc.draw(); }
+    else st.fc.stop();
+  }
+  // Controls become real buttons again (the capture disables them).
+  [bGraph, bDoc, bTl, sel, exactBox, ...rows].forEach((b) => b && (b.tabIndex = 0));
+  [[bGraph, LINES_UI.graph], [bDoc, LINES_UI.doc], [bTl, LINES_UI.timeline]].forEach(([b, t]) => b && b.setAttribute("aria-label", L(...t)));
+  bGraph?.setAttribute("aria-pressed", "true");
+  bGraph?.addEventListener("click", () => setView("graph"));
+  bDoc?.addEventListener("click", () => setView("doc"));
+  if (bTl) { bTl.title = L(...LINES_UI.tlTip); bTl.addEventListener("click", () => document.getElementById("lines")?.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" })); }
+  sel.addEventListener("change", () => { st.key = sel.value; apply(true); if (st.view !== "graph") setView("graph"); else st.fc.start(); });
+  exactBox?.addEventListener("change", () => { st.exact = exactBox.checked; apply(true); st.fc.start(); });
+  rows.forEach((r) => r.addEventListener("click", (ev) => { ev.preventDefault(); st.key = r.getAttribute("data-line-row"); apply(true); if (st.view !== "graph") setView("graph"); else st.fc.start(); }));
+  // Same node titles in the new language, same layout.
+  st.fc.nodes.forEach((n) => { n.title = titles().get(n.id) || n.title; });
+  // The first line is laid out up front (a dozen nodes, well under a millisecond), so the panel
+  // opens on a settled graph and only switching lines animates.
+  apply(false);
+  setView(st.view);
+  // Only animate while the panel is actually showing.
+  if (el.closest("[hidden]")) st.fc.stop();
+}
+{
+  document.addEventListener("ark-live-shown", (e) => {
+    const p = e.detail.querySelector('.live-pane[data-live="lines"]');
+    if (p && p._lines && p._lines.view === "graph") { const fc = p._lines.fc; fc.resize(); fc.view = null; if (!reduceMotion()) fc.start(); }
+    // Leaving the panel stops its simulation.
+    document.querySelectorAll('.live-pane[data-live="lines"]').forEach((q) => { if (q._lines && q.closest("[hidden]")) q._lines.fc.stop(); });
+  });
 }
 
 function mountDom(el, build) {
