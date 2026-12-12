@@ -558,7 +558,8 @@ function getPalette(dark) {
 }
 
 // ------------------------------------------------------------------ media loader (live <video> + instant JPEG posters)
-function createMediaBank(hostEl, onMediaReady) {
+function createMediaBank(hostEl, onMediaReady, { videos = true } = {}) {
+  let held = false; // static stage (lite tier): never (re)start playback
   const wrap = document.createElement("div");
   wrap.setAttribute("aria-hidden", "true");
   wrap.style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;opacity:0.001;pointer-events:none;left:0;top:0;";
@@ -587,6 +588,8 @@ function createMediaBank(hostEl, onMediaReady) {
     v.setAttribute("autoplay", "");
     v.width = 640;
     v.height = 360;
+    // lite tier: no video download at all; the player shows the greybox/final stills instead.
+    if (!videos) { v.autoplay = false; v.removeAttribute("autoplay"); v.preload = "none"; wrap.appendChild(v); return v; }
 
     const srcWebm = document.createElement("source");
     srcWebm.src = `assets/media/${baseName}.webm`;
@@ -599,7 +602,7 @@ function createMediaBank(hostEl, onMediaReady) {
     wrap.appendChild(v);
 
     const tryPlay = () => {
-      if (v.paused) {
+      if (v.paused && !held) {
         const p = v.play();
         if (p && typeof p.catch === "function") p.catch(() => {});
       }
@@ -629,6 +632,7 @@ function createMediaBank(hostEl, onMediaReady) {
 
   // Resume autoplay on first interaction if browser policy blocked initial autoplay
   const unlock = () => {
+    if (!videos || held) return;
     [vidFinal, vidGrey].forEach((v) => {
       if (v.paused) {
         const p = v.play();
@@ -638,7 +642,8 @@ function createMediaBank(hostEl, onMediaReady) {
   };
   window.addEventListener("pointerdown", unlock, { once: true, passive: true });
 
-  return {
+  const bank = {
+    hold(on) { held = on; if (on) [vidFinal, vidGrey].forEach((v) => { if (!v.paused) v.pause(); }); },
     imgApproach,
     imgWipe,
     imgApproachGrey,
@@ -647,6 +652,7 @@ function createMediaBank(hostEl, onMediaReady) {
     vidFinal,
     vidGrey,
     syncVideos() {
+      if (!videos || held) return;
       if (vidFinal.readyState >= 2 && vidGrey.readyState >= 2) {
         if (vidFinal.paused) vidFinal.play().catch(() => {});
         if (vidGrey.paused) vidGrey.play().catch(() => {});
@@ -657,6 +663,7 @@ function createMediaBank(hostEl, onMediaReady) {
       }
     },
   };
+  return bank;
 }
 
 // ------------------------------------------------------------------ 2D canvas shape & vector icon helpers
@@ -775,15 +782,59 @@ function drawRoundedThumb(ctx, img, x, y, w, h, r, borderCol = null, borderW = 1
   }
 }
 
-// Live Wandering Earth FPS greybox <-> final wipe video player (shared by Desktop & Phone F-0003)
-// Rectangles (canvas px) whose pixels change with time alone while the rest of the screen holds still:
-// the playing wipe video, the live-session dot, the composer caret. Collected while painting.
-let timeRects = null;
-const markTimeRect = (x, y, w, h) => { if (timeRects) timeRects.push([x, y, w, h]); };
+// ---- Time layer (v11 perf) ----
+// A few parts of a screen change with time alone while everything else holds still: the playing wipe video,
+// the live-session dot, the composer caret. While a full paint is being recorded (timeOps !== null) each such
+// part snapshots the pixels under it and keeps its painter (timeOp); things drawn later that may cover it
+// (hover tint, touch indicators) keep theirs too (postOp). A later frame can then repaint only those parts,
+// in the same order with the same transforms, onto the cached static pixels: the result is the full repaint.
+let timeOps = null;
+let postOps = null;
+let underPool = null;
+function grabUnder(src, x, y, w, h, idx) {
+  let c = underPool && underPool[idx];
+  if (!c || c.width !== w || c.height !== h) {
+    c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    if (underPool) underPool[idx] = c;
+  }
+  const g = c.getContext("2d");
+  g.clearRect(0, 0, w, h);
+  g.drawImage(src, x, y, w, h, 0, 0, w, h);
+  return c;
+}
+// 2D state a replayed painter may rely on without setting it itself.
+const OP_STATE = ["globalAlpha", "globalCompositeOperation", "font", "textAlign", "textBaseline", "lineWidth", "fillStyle", "strokeStyle", "lineCap", "lineJoin"];
+const grabState = (ctx) => OP_STATE.map((k) => ctx[k]);
+function putState(ctx, st) { OP_STATE.forEach((k, i) => { ctx[k] = st[i]; }); }
+function timeOp(ctx, x, y, w, h, t, draw) {
+  if (timeOps) {
+    const m = ctx.getTransform();
+    // device-px rectangle (+1 px for the border stroke / antialiasing that spill past the logical box; any wider
+    // and it would cut into neighbours painted later, which a replay does not redraw)
+    const x0 = Math.floor(m.a * x + m.e) - 1, y0 = Math.floor(m.d * y + m.f) - 1;
+    const x1 = Math.ceil(m.a * (x + w) + m.e) + 1, y1 = Math.ceil(m.d * (y + h) + m.f) + 1;
+    const cv = ctx.canvas;
+    const r = [Math.max(0, x0), Math.max(0, y0), Math.min(cv.width, x1), Math.min(cv.height, y1)];
+    const ok = m.b === 0 && m.c === 0 && r[2] > r[0] && r[3] > r[1];
+    const op = { ctx, m, draw, state: grabState(ctx), mark: postOps ? postOps.length : 0, ok, x: r[0], y: r[1], w: r[2] - r[0], h: r[3] - r[1] };
+    if (ok) op.under = grabUnder(cv, op.x, op.y, op.w, op.h, timeOps.length);
+    timeOps.push(op);
+  }
+  draw(ctx, t);
+}
+function postOp(ctx, draw) {
+  if (postOps) postOps.push({ ctx, m: ctx.getTransform(), state: grabState(ctx), draw });
+  draw(ctx);
+}
 
+// Live Wandering Earth FPS greybox <-> final wipe video player (shared by Desktop & Phone F-0003)
 function drawWipeVideoPlayer(ctx, media, x, y, w, h, r, t, T, opts = {}) {
+  timeOp(ctx, x, y, w, h, t, (c, tt) => drawWipeVideoPlayerNow(c, media, x, y, w, h, r, tt, T, opts));
+}
+
+function drawWipeVideoPlayerNow(ctx, media, x, y, w, h, r, t, T, opts = {}) {
   const { compact = false, badgeRight = "1 / 3", dark = false } = opts;
-  markTimeRect(x, y, w, h);
   ctx.save();
   rrect(ctx, x, y, w, h, r);
   ctx.clip();
@@ -1324,6 +1375,9 @@ function icoImage(ctx, cx, cy, r, color, lw = 2.0) {
 
 // Soft translucent promo-video touch indicator + expanding tap ripple
 function drawTouchIndicator(ctx, x, y, vis, pressK, rippleK, color) {
+  if ((rippleK > 0 && rippleK < 1) || vis > 0.02) postOp(ctx, (c) => drawTouchIndicatorNow(c, x, y, vis, pressK, rippleK, color));
+}
+function drawTouchIndicatorNow(ctx, x, y, vis, pressK, rippleK, color) {
   if (rippleK > 0 && rippleK < 1) {
     ctx.save();
     ctx.beginPath();
@@ -1491,7 +1545,6 @@ function paintDesktop(ctx, W, H, t, st, hoverPt, media, hitsOut) {
   const hits = [];
   deskHitCollect = hits;
   const T = isZh() ? COPY.zh : COPY.en;
-  const pulse = 0.5 + 0.5 * Math.sin(t * 3.4);
 
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = C.bg;
@@ -1638,12 +1691,14 @@ function paintDesktop(ctx, W, H, t, st, hoverPt, media, hitsOut) {
 
   // Active session selector: M3-美术渲染 · Claude Code ▾
   fillRRect(ctx, LEFT_X + 16, ly, LEFT_W - 32, 40, 9, C.surface, st.deskSyncChatK > 0.2 ? C.accent : C.border, st.deskSyncChatK > 0.2 ? 1.8 : 1.3);
-  ctx.beginPath(); ctx.arc(LEFT_X + 34, ly + 20, 5, 0, Math.PI * 2);
-  markTimeRect(LEFT_X + 27, ly + 13, 14, 14);
-  ctx.fillStyle = C.green;
-  ctx.globalAlpha = 0.55 + 0.45 * pulse;
-  ctx.fill();
-  ctx.globalAlpha = 1;
+  const dotY = ly;
+  timeOp(ctx, LEFT_X + 27, dotY + 13, 14, 14, t, (c, tt) => {
+    c.beginPath(); c.arc(LEFT_X + 34, dotY + 20, 5, 0, Math.PI * 2);
+    c.fillStyle = C.green;
+    c.globalAlpha = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(tt * 3.4));
+    c.fill();
+    c.globalAlpha = 1;
+  });
   ctx.fillStyle = C.ink;
   ctx.font = `650 15px ${FONT}`;
   ctx.fillText(T.sessSelect, LEFT_X + 47, ly + 20.5);
@@ -2183,15 +2238,26 @@ function paintDesktop(ctx, W, H, t, st, hoverPt, media, hitsOut) {
 
   // ---- Web-UI hover: innermost (smallest) element under the pointer gets a hover state ----
   deskHitCollect = null;
+  const hov = pickDeskHover(hits, hoverPt, W, H);
+  if (hov) postOp(ctx, (c) => drawDeskHover(c, hov, dark));
+  if (hitsOut) { hitsOut.region = hov; hitsOut.count = hits.length; hitsOut.all = hits; }
+}
+
+// Innermost (smallest) hit region under the pointer; the hover picture depends only on this region.
+function pickDeskHover(hits, hoverPt, W, H) {
   let hov = null;
-  if (hoverPt) {
+  if (hoverPt && hits) {
     for (const h of hits) {
       if (hoverPt.x < h.x || hoverPt.x > h.x + h.w || hoverPt.y < h.y || hoverPt.y > h.y + h.h) continue;
       if (h.w * h.h > W * H * 0.32) continue; // whole panels are not hover targets
       if (!hov || h.w * h.h < hov.w * hov.h) hov = h;
     }
   }
-  if (hov) {
+  return hov;
+}
+
+function drawDeskHover(ctx, hov, dark) {
+  {
     const big = hov.w * hov.h > 60000; // cards: soft border emphasis + faint tint; buttons/rows: clear tint
     ctx.save();
     rrect(ctx, hov.x, hov.y, hov.w, hov.h, hov.r);
@@ -2207,7 +2273,6 @@ function paintDesktop(ctx, W, H, t, st, hoverPt, media, hitsOut) {
     }
     ctx.restore();
   }
-  if (hitsOut) { hitsOut.region = hov; hitsOut.count = hits.length; hitsOut.all = hits; }
 }
 
 // ------------------------------------------------------------------ Phone Full-Screen Native Android Painters (680 x 1400)
@@ -3152,11 +3217,12 @@ function paintPhoneChat(ctx, W, H, t, st, C, T, dark, media) {
     ctx.font = `600 23.5px ${FONT}`;
     ctx.fillText(typedStr, 46, compY + 46);
     const tw = ctx.measureText(typedStr).width;
-    markTimeRect(46 + tw + 2, compY + 28, 8, 36);
-    if (Math.sin(t * 9) > -0.25) {
-      ctx.fillStyle = C.accent;
-      ctx.fillRect(46 + tw + 4, compY + 30, 3.2, 32);
-    }
+    timeOp(ctx, 46 + tw + 2, compY + 28, 8, 36, t, (c, tt) => {
+      if (Math.sin(tt * 9) > -0.25) {
+        c.fillStyle = C.accent;
+        c.fillRect(46 + tw + 4, compY + 30, 3.2, 32);
+      }
+    });
   } else {
     ctx.fillStyle = C.mute;
     ctx.font = `550 22.5px ${FONT}`;
@@ -3232,9 +3298,9 @@ function paintPhone(ctx, W, H, t, st, hoverK, media, bufs) {
     ctx.clearRect(0, 0, W, H);
     ctx.save();
     ctx.globalAlpha = 1 - k * 0.35;
-    ctx.drawImage(bufs.canA, -W * 0.24 * k, 0);
+    ctx.drawImage(bufs.canA, -W * 0.24 * k, 0, W, H);
     ctx.globalAlpha = clamp01(k * 1.15);
-    ctx.drawImage(bufs.canB, W * (1 - k), 0);
+    ctx.drawImage(bufs.canB, W * (1 - k), 0, W, H);
     ctx.restore();
   } else {
     paintByKey(ctx, st.phoneScreen);
@@ -3259,7 +3325,20 @@ const UI_FRAG = `
   uniform float glowK;
   uniform vec3 glowColor;
   uniform float lodBias;
+  // Up to two small "patch" textures cut from the same canvas (same texel density), each covering one
+  // time-varying part (video / live dot / caret) plus a static margin. Between full repaints only these are
+  // uploaded, so the big screen texture and its mipmaps stay untouched. rect = (u0, v0, u1, v1).
+  uniform sampler2D patch0;
+  uniform sampler2D patch1;
+  uniform vec4 patchRect0;
+  uniform vec4 patchRect1;
   varying vec2 vUv;
+  vec4 patchMix(vec4 c, sampler2D tx, vec4 r) {
+    vec2 q = (vUv - r.xy) / (r.zw - r.xy);
+    vec4 p = texture2D(tx, q, lodBias);
+    float inside = step(0.0, q.x) * step(q.x, 1.0) * step(0.0, q.y) * step(q.y, 1.0);
+    return mix(c, p, inside);
+  }
   float rbox(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
@@ -3270,6 +3349,8 @@ const UI_FRAG = `
     float aa = fwidth(d);
     float a = 1.0 - smoothstep(-aa, aa, d);
     vec4 c = texture2D(map, vUv, lodBias);
+    c = patchMix(c, patch0, patchRect0);
+    c = patchMix(c, patch1, patchRect1);
     vec3 col = c.rgb;
     float edge = 1.0 - smoothstep(0.0, borderW + aa, abs(d + borderW * 0.5));
     vec3 edgeCol = mix(border, glowColor, glowK);
@@ -3344,6 +3425,9 @@ function makeGlowDotTex() {
   return new THREE.CanvasTexture(c);
 }
 
+const NO_PATCH_TEX = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+NO_PATCH_TEX.needsUpdate = true;
+
 function buildScreenPlane(tex, w, h, radius, borderHex, borderW) {
   const mat = new THREE.ShaderMaterial({
     uniforms: {
@@ -3355,6 +3439,10 @@ function buildScreenPlane(tex, w, h, radius, borderHex, borderW) {
       glowK: { value: 0 },
       glowColor: { value: new THREE.Color("#60a5fa") },
       lodBias: { value: -0.72 },
+      patch0: { value: NO_PATCH_TEX },
+      patch1: { value: NO_PATCH_TEX },
+      patchRect0: { value: new THREE.Vector4(2, 2, 3, 3) },
+      patchRect1: { value: new THREE.Vector4(2, 2, 3, 3) },
     },
     vertexShader: UI_VERT,
     fragmentShader: UI_FRAG,
@@ -3540,48 +3628,77 @@ function mountFallback(stageEl, deskCanvas, phoneCanvas, phaseBtns, media) {
 }
 
 // ------------------------------------------------------------------ Main init
+
+// ---- Quality tiers (v11 perf) ----
+// ?q=high|balanced|fast|lite picks one; ?q=auto (default) starts at balanced and adapts from measured frame times.
+//   pr       max device-pixel ratio of the WebGL canvas      aaMaxPr  MSAA only while the used ratio <= this
+//   canvas   screen-canvas scale (1 = 1800x1125 / 680x1400)  screenFps / renderFps  screen repaint / camera cadence
+//   lights   "full" (5 lights) or "lean" (3, fill+rim folded into key/hemi)       pulses  sync-arc sprites
+//   live     false = static stage: no video, no clock; renders only on input (focus glide, phase, theme)
+const TIERS = {
+  high: { pr: 2, aaMaxPr: 99, canvas: 1, screenFps: 30, renderFps: 60, lights: "full", pulses: 5, aniso: 8, live: true },
+  balanced: { pr: 1.5, aaMaxPr: 1.49, canvas: 0.8, screenFps: 24, renderFps: 60, lights: "full", pulses: 5, aniso: 8, live: true },
+  fast: { pr: 1, aaMaxPr: 0, canvas: 0.66, screenFps: 20, renderFps: 30, lights: "lean", pulses: 2, aniso: 4, live: true },
+  lite: { pr: 1.5, aaMaxPr: 1.49, canvas: 1, screenFps: 0, renderFps: 60, lights: "full", pulses: 5, aniso: 8, live: false },
+};
+const TIER_ORDER = ["high", "balanced", "fast", "lite"];
+
 function initHero3DStage() {
   const stageEl = document.getElementById("hero-3d-stage");
   if (!stageEl) return;
   const phaseBtns = [...document.querySelectorAll(".hero-phase-btn")];
 
+  const params = new URLSearchParams(location.search);
+  const qParam = (params.get("q") || "auto").toLowerCase();
+  const autoMode = !TIERS[qParam];
+  const saveData = !!(navigator.connection && navigator.connection.saveData) ||
+    !!(window.matchMedia && matchMedia("(prefers-reduced-data: reduce)").matches);
+  let tierName = autoMode ? (saveData ? "lite" : "balanced") : qParam;
+  let T = TIERS[tierName];
+  const prOf = (t) => Math.min(window.devicePixelRatio || 1, t.pr);
+  const aaOf = (t) => prOf(t) <= t.aaMaxPr;
+
+  // QA (?herocheck=1) reads the screen canvases back every frame and compares them with a scratch canvas; all of
+  // them then use the CPU rasterizer (GPU and CPU canvases antialias arcs slightly differently).
+  const herocheck = /[?&]herocheck=1/.test(location.search);
+  const CTX_OPTS = herocheck ? { willReadFrequently: true } : undefined;
+
   const deskCanvas = document.createElement("canvas");
   deskCanvas.width = DESK_W; deskCanvas.height = DESK_H;
-  const deskCtx = deskCanvas.getContext("2d");
+  const deskCtx = deskCanvas.getContext("2d", CTX_OPTS);
 
   const phoneCanvas = document.createElement("canvas");
   phoneCanvas.width = PHONE_W; phoneCanvas.height = PHONE_H;
-  const phoneCtx = phoneCanvas.getContext("2d");
+  const phoneCtx = phoneCanvas.getContext("2d", CTX_OPTS);
 
   // Offscreen scratch buffers for silky native horizontal slide transitions between Phone screens
   const canA = document.createElement("canvas");
   canA.width = PHONE_W; canA.height = PHONE_H;
   const canB = document.createElement("canvas");
   canB.width = PHONE_W; canB.height = PHONE_H;
-  const phoneBufs = { canA, ctxA: canA.getContext("2d"), canB, ctxB: canB.getContext("2d") };
+  const phoneBufs = { canA, ctxA: canA.getContext("2d", CTX_OPTS), canB, ctxB: canB.getContext("2d", CTX_OPTS) };
 
   let forceDirty = true;
-  const media = createMediaBank(stageEl, () => { forceDirty = true; });
+  const media = createMediaBank(stageEl, () => { forceDirty = true; }, { videos: T.live });
 
-  const webglCanvas = document.createElement("canvas");
-  webglCanvas.className = "hero-3d-canvas";
-  let renderer;
+  function makeRenderer(aa) {
+    const cv = document.createElement("canvas");
+    cv.className = "hero-3d-canvas";
+    const r = new THREE.WebGLRenderer({ canvas: cv, antialias: aa, alpha: true, powerPreference: "high-performance" });
+    r.outputColorSpace = THREE.SRGBColorSpace;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.05;
+    return r;
+  }
+  let renderer, rendererAA = aaOf(T);
   try {
-    renderer = new THREE.WebGLRenderer({
-      canvas: webglCanvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
+    renderer = makeRenderer(rendererAA);
   } catch (e) {
     mountFallback(stageEl, deskCanvas, phoneCanvas, phaseBtns, media);
     return;
   }
-  stageEl.appendChild(webglCanvas);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  stageEl.appendChild(renderer.domElement);
+  renderer.setPixelRatio(prOf(T));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 16 / 9, 0.1, 100);
@@ -3600,7 +3717,7 @@ function initHero3DStage() {
   const makeTex = (c) => {
     const tx = new THREE.CanvasTexture(c);
     tx.colorSpace = THREE.SRGBColorSpace;
-    tx.anisotropy = maxAniso;
+    tx.anisotropy = Math.min(maxAniso, T.aniso);
     tx.generateMipmaps = true;
     tx.minFilter = THREE.LinearMipmapLinearFilter;
     tx.magFilter = THREE.LinearFilter;
@@ -3659,6 +3776,7 @@ function initHero3DStage() {
     const rect = stageEl.getBoundingClientRect();
     const w = Math.max(1, Math.round(rect.width));
     const h = Math.max(1, Math.round(rect.height));
+    renderer.setPixelRatio(prOf(T));
     renderer.setSize(w, h, false);
     const aspect = w / h;
     camera.aspect = aspect;
@@ -3695,9 +3813,8 @@ function initHero3DStage() {
     }
     desk.group.scale.setScalar(pose.deskScale);
     phone.group.scale.setScalar(pose.phoneScale);
+    forceRender = true;
   }
-  resize();
-  window.addEventListener("resize", resize);
 
   function syncTheme() {
     const dark = isDark();
@@ -3763,8 +3880,17 @@ function initHero3DStage() {
       fillLight.color.setHex(0xdce6f7); fillLight.intensity = 0.82;
       rimLight.color.setHex(0xc2d8ff); rimLight.intensity = 1.45;
     }
+    // "lean" lights: drop the fill and rim directional lights (two fewer per-fragment light loops on every lit
+    // material) and fold their energy into the key light and the hemisphere so the overall exposure holds.
+    const lean = T.lights === "lean";
+    fillLight.visible = !lean;
+    rimLight.visible = !lean;
+    if (lean) {
+      keyLight.intensity += fillLight.intensity * 0.85;
+      hemiLight.intensity += rimLight.intensity * 0.12;
+    }
+    forceRender = true;
   }
-  syncTheme();
 
   // Pointer parallax & raycast hover state
   const raycaster = new THREE.Raycaster();
@@ -3798,6 +3924,7 @@ function initHero3DStage() {
     pointer.inside = true;
     forcedHoverDevice = undefined;
     ndc.set(pointer.nx, -pointer.ny);
+    pointerMoved = true;
   }
   function onPointerLeave(e) {
     if (e && !isFinePointer(e)) return;
@@ -3810,6 +3937,7 @@ function initHero3DStage() {
     deskHoverPt = null;
     stageEl.style.cursor = "";
     ndc.set(99, 99);
+    forceRender = true;
   }
   stageEl.addEventListener("pointermove", onPointerMove, { passive: true });
   stageEl.addEventListener("pointerleave", onPointerLeave, { passive: true });
@@ -3855,21 +3983,26 @@ function initHero3DStage() {
 
   // Start right in Phase 01 with live video playing and crisp greybox/final wipe visible
   let simTime = 1.8;
-  let lastWall = performance.now();
+  let timeHeld = false;            // QA: setTime(sec, { hold: true }) freezes the clock (loop keeps running)
+  let lastTick = performance.now();
+  let lastRenderWall = performance.now();
   let lastPaintWall = 0;
+  let lastRenderAt = 0;
   let visible = true;
+  let forceRender = true;
+  let pointerMoved = false;
+  let settling = true;
 
-  // ---- Texture uploads (the main cost of this hero; see v9 perf notes) ----
-  // Both screens used to be repainted and re-uploaded whole (1800x1125 + 680x1400 RGBA, ~12 MB) 30 times a
-  // second. Now each frame computes a signature of everything the painters read except time itself. If it
-  // is unchanged since the last full upload, only the rectangles that change with time (the playing video,
-  // the live dot, the caret) are uploaded with texSubImage2D, and a screen with none is not uploaded at all.
-  // Texture size, filtering and mipmaps are unchanged, so the picture is identical.
-  const gl = renderer.getContext();
+  // ---- Screens: cached static layer + time layer (v11) ----
+  // A full paint runs the painters once and records the time-varying parts (timeOp/postOp, see "Time layer").
+  // While the screen's signature (everything the painters read except the clock) is unchanged, a frame only
+  // replays those parts onto the cached pixels (exactly what the full paint would produce, checked by
+  // ?herocheck=1) and uploads them as small "patch" textures that the screen shader lays over the big texture.
+  // The big texture and its mipmaps are uploaded only after a full paint.
   const q3 = (v) => (typeof v === "number" ? Math.round(v * 1000) : v);
   // An image can become drawable a frame before its load event fires; readiness is part of the picture.
   const sigImgs = [media.imgApproach, media.imgWipe, media.imgApproachGrey, media.imgEngine, ...Object.values(media.feedImgs)];
-  // (Video readiness is not included: videos are drawn only inside the player, which is uploaded every frame.)
+  // (Video readiness is not included: videos are drawn only inside the player, a time op replayed every frame.)
   const mediaReady = () => sigImgs.map((im) => (isDrawable(im) ? 1 : 0)).join("");
   // Timeline fields each painter reads (paintDesktop reads only these six; see computeTimeline).
   const DESK_KEYS = ["deskSyncAcceptK", "deskSyncChatK", "deskSyncReplyK", "pendingCount", "phase", "syncPulseDir"];
@@ -3880,59 +4013,163 @@ function initHero3DStage() {
     // paintPhone picks its cross-slide branch from raw/ct; the branch itself is part of the picture.
     if (which === "phone") parts.push(st.inFeed && st.raw >= 3.55 ? 1 : 0, st.ct >= 5.82 && st.ct <= 6.22 ? 1 : 0, st.ct >= 7.78 && st.ct <= 8.18 ? 1 : 0,
       st.ct >= 11.80 && st.ct <= 12.20 ? 1 : 0, st.ct >= 17.68 ? 1 : 0);
+    // the hovered web-UI region (not the exact pointer position) is part of the desktop picture
+    else { const h = deskHitInfo.region; parts.push(h ? `${h.x},${h.y},${h.w},${h.h}` : "-"); }
     return parts.join(",");
   }
-  const scratch = new Map();
+  const mkPatch = () => ({ c: null, ctx: null, tex: null, w: 0, h: 0 });
+  const screens = {
+    desk: { name: "desk", W: DESK_W, H: DESK_H, canvas: deskCanvas, ctx: deskCtx, tex: deskTex, mesh: desk.screen, ops: [], posts: [], pool: [], partialOk: false, sig: "", patches: [mkPatch(), mkPatch()] },
+    phone: { name: "phone", W: PHONE_W, H: PHONE_H, canvas: phoneCanvas, ctx: phoneCtx, tex: phoneTex, mesh: phone.screen, ops: [], posts: [], pool: [], partialOk: false, sig: "", patches: [mkPatch(), mkPatch()] },
+  };
   const upStats = { full: 0, partial: 0, skipped: 0, bytes: 0 };
-  function uploadRects(tex, canvas, rects) {
-    const props = renderer.properties.get(tex);
-    if (!props.__webglTexture || props.__version !== tex.version) { tex.needsUpdate = true; upStats.full++; upStats.bytes += canvas.width * canvas.height * 4; return; }
-    if (!rects.length) { upStats.skipped++; return; }
-    renderer.state.activeTexture(gl.TEXTURE0);
-    renderer.state.bindTexture(gl.TEXTURE_2D, props.__webglTexture);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, tex.flipY);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, tex.premultiplyAlpha);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, tex.unpackAlignment);
-    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, tex.colorSpace === THREE.NoColorSpace ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL);
-    const W = canvas.width, H = canvas.height;
-    for (const [rx, ry, rw, rh] of rects) {
-      const x = Math.max(0, Math.floor(rx) - 1), y = Math.max(0, Math.floor(ry) - 1);
-      const w = Math.min(W, Math.ceil(rx + rw) + 1) - x, h = Math.min(H, Math.ceil(ry + rh) + 1) - y;
-      if (w <= 0 || h <= 0) continue;
-      const key = w + "x" + h;
-      let sc = scratch.get(key);
-      if (!sc) { const c = document.createElement("canvas"); c.width = w; c.height = h; sc = { c, ctx: c.getContext("2d") }; scratch.set(key, sc); }
-      sc.ctx.clearRect(0, 0, w, h);
-      sc.ctx.drawImage(canvas, x, y, w, h, 0, 0, w, h);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, x, tex.flipY ? H - y - h : y, gl.RGBA, gl.UNSIGNED_BYTE, sc.c);
-      upStats.bytes += w * h * 4;
+  const perf = { renders: 0, paintFull: 0, paintPartial: 0, paintMs: 0, frameMs: 0, t0: performance.now() };
+
+  function paintFull(s, st, ctx = s.ctx, record = true, hoverPt = deskHoverPt) {
+    const sx = ctx.canvas.width / s.W, sy = ctx.canvas.height / s.H;
+    ctx.setTransform(sx, 0, 0, sy, 0, 0);
+    if (record) { timeOps = []; postOps = []; underPool = s.pool; }
+    try {
+      if (s.name === "desk") paintDesktop(ctx, s.W, s.H, simTime, st, hoverPt, media, record ? deskHitInfo : null);
+      else {
+        const bufs = record ? phoneBufs : qaBufs;
+        bufs.ctxA.setTransform(sx, 0, 0, sy, 0, 0);
+        bufs.ctxB.setTransform(sx, 0, 0, sy, 0, 0);
+        paintPhone(ctx, s.W, s.H, simTime, st, 0, media, bufs);
+      }
+    } finally {
+      if (record) { s.ops = timeOps; s.posts = postOps; }
+      timeOps = null; postOps = null; underPool = null;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
     }
-    if (tex.generateMipmaps) gl.generateMipmap(gl.TEXTURE_2D);
-    upStats.partial++;
+    if (!record) return;
+    const disjoint = s.ops.every((a, i) => s.ops.every((b, j) => j <= i || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+    s.partialOk = disjoint && s.ops.every((o) => o.ok && o.ctx === ctx);
   }
-  const lastSig = { desk: "", phone: "" };
-  let deskRects = [], phoneRects = [];
-  // QA (?herocheck=1): after every partial upload, verify that no pixel outside the uploaded rectangles
-  // differs from the last full upload, i.e. the texture equals the canvas exactly.
-  const herocheck = /[?&]herocheck=1/.test(location.search);
-  const ref = { desk: null, phone: null, bad: 0, checked: 0, boxes: [], why: {} };
-  function verify(name, canvas, rects) {
-    const c = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
-    const now = c.getImageData(0, 0, W, H).data;
-    if (!ref[name] || !rects) { ref[name] = now; return; }
-    const inR = (x, y) => rects.some(([rx, ry, rw, rh]) => x >= Math.floor(rx) - 1 && x < Math.ceil(rx + rw) + 1 && y >= Math.floor(ry) - 1 && y < Math.ceil(ry + rh) + 1);
-    const old = ref[name];
-    let box = null;
-    for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
-      const i = (y * W + x) * 4;
-      if ((old[i] !== now[i] || old[i + 1] !== now[i + 1] || old[i + 2] !== now[i + 2] || old[i + 3] !== now[i + 3]) && !inR(x, y)) {
-        ref.bad++;
+  function replay(s) {
+    const ctx = s.ctx;
+    for (const o of s.ops) {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.beginPath(); ctx.rect(o.x, o.y, o.w, o.h); ctx.clip();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(o.x, o.y, o.w, o.h);
+      ctx.drawImage(o.under, o.x, o.y);
+      putState(ctx, o.state); ctx.setTransform(o.m);
+      o.draw(ctx, simTime);
+      for (let i = o.mark; i < s.posts.length; i++) {
+        const p = s.posts[i];
+        putState(ctx, p.state); ctx.setTransform(p.m);
+        p.draw(ctx);
+      }
+      ctx.restore();
+    }
+  }
+  const HIDDEN_RECT = [2, 2, 3, 3];
+  function hidePatches(s) { const u = s.mesh.material.uniforms; u.patchRect0.value.set(...HIDDEN_RECT); u.patchRect1.value.set(...HIDDEN_RECT); }
+  function uploadPatches(s) {
+    const u = s.mesh.material.uniforms, W = s.canvas.width, H = s.canvas.height;
+    let rects = s.ops.map((o) => [o.x, o.y, o.x + o.w, o.y + o.h]);
+    if (rects.length > 2) rects = [rects[0], rects.slice(1).reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])])];
+    rects.forEach((r, i) => {
+      // static margin + edges snapped to 8 texels (in GL/flipY space) so the patch's mip levels 0..3 line up
+      // with the big texture's; the margin pixels equal the big texture's, so the seam is invisible.
+      const M = 4;
+      const x0 = Math.max(0, Math.floor((r[0] - M) / 8) * 8), x1 = Math.min(W, Math.ceil((r[2] + M) / 8) * 8);
+      const g0 = Math.max(0, Math.floor((H - r[3] - M) / 8) * 8), g1 = Math.min(H, Math.ceil((H - r[1] + M) / 8) * 8);
+      const y0 = H - g1, pw = x1 - x0, ph = g1 - g0;
+      const P = s.patches[i];
+      if (!P.c || P.w !== pw || P.h !== ph) {
+        if (P.tex) P.tex.dispose();
+        P.c = document.createElement("canvas"); P.c.width = pw; P.c.height = ph;
+        P.ctx = P.c.getContext("2d"); P.tex = makeTex(P.c); P.w = pw; P.h = ph;
+        u["patch" + i].value = P.tex;
+      }
+      P.ctx.clearRect(0, 0, pw, ph);
+      P.ctx.drawImage(s.canvas, x0, y0, pw, ph, 0, 0, pw, ph);
+      P.tex.needsUpdate = true;
+      u["patchRect" + i].value.set(x0 / W, g0 / H, x1 / W, g1 / H);
+      upStats.bytes += pw * ph * 4;
+    });
+    if (rects.length < 2) u.patchRect1.value.set(...HIDDEN_RECT);
+    if (rects.length < 1) u.patchRect0.value.set(...HIDDEN_RECT);
+  }
+  function setCanvasScale(k) {
+    for (const s of Object.values(screens)) {
+      const w = Math.round(s.W * k), h = Math.round(s.H * k);
+      if (s.canvas.width === w && s.canvas.height === h) continue;
+      s.canvas.width = w; s.canvas.height = h;
+      s.ops = []; s.posts = []; s.pool = []; s.partialOk = false; s.sig = "";
+      s.tex.dispose();
+      s.tex.needsUpdate = true;
+      hidePatches(s);
+      if (s.name === "phone") { canA.width = canB.width = w; canA.height = canB.height = h; }
+    }
+    for (const s of Object.values(screens)) {
+      s.tex.anisotropy = Math.min(maxAniso, T.aniso);
+      for (const P of s.patches) if (P.tex) { P.tex.anisotropy = s.tex.anisotropy; }
+    }
+  }
+
+  // QA (?herocheck=1): after every replayed (partial) frame, read the canvas back, run the full painters into the
+  // same canvas and compare every pixel: the cached-static + time-layer path must equal a full repaint exactly.
+  // (Same canvas on purpose: a different canvas may rasterize arcs a hair differently, which is not our concern.)
+  const ref = { bad: 0, checked: 0, boxes: [], why: {} };
+  const qaBufs = herocheck ? { canA: document.createElement("canvas"), canB: document.createElement("canvas") } : null;
+  if (qaBufs) { qaBufs.ctxA = qaBufs.canA.getContext("2d", CTX_OPTS); qaBufs.ctxB = qaBufs.canB.getContext("2d", CTX_OPTS); }
+  function verify(s, st) {
+    const W = s.canvas.width, H = s.canvas.height;
+    if (qaBufs) { qaBufs.canA.width = qaBufs.canB.width = phoneBufs.canA.width; qaBufs.canA.height = qaBufs.canB.height = phoneBufs.canA.height; }
+    const a = s.ctx.getImageData(0, 0, W, H).data;
+    paintFull(s, st, s.ctx, false, deskHoverPt);
+    const b = s.ctx.getImageData(0, 0, W, H).data;
+    let box = null, n = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2] || a[i + 3] !== b[i + 3]) {
+        n++;
+        const x = (i >> 2) % W, y = ((i >> 2) / W) | 0;
         box = box ? [Math.min(box[0], x), Math.min(box[1], y), Math.max(box[2], x), Math.max(box[3], y)] : [x, y, x, y];
       }
     }
-    if (box && ref.boxes.length < 40) ref.boxes.push({ name, t: +simTime.toFixed(2), box });
-    ref.checked++;
+    ref.bad += n; ref.checked++;
+    if (box && ref.boxes.length < 40) ref.boxes.push({ name: s.name, t: +simTime.toFixed(2), n, box });
   }
+
+  function paintScreens(st) {
+    const t0 = performance.now();
+    for (const s of Object.values(screens)) {
+      const sig = frameSig(s.name, st);
+      const full = forceDirty || sig !== s.sig || !s.partialOk;
+      if (herocheck && full && s.sig) {
+        const keys = ["theme", "lang", "media", ...sigKeys(s.name, st), ...(s.name === "phone" ? ["w0", "w1", "w2", "w3", "w4"] : ["hover"])];
+        const A = s.sig.split(","), B = sig.split(",");
+        keys.forEach((k, i) => { if (A[i] !== B[i]) ref.why[s.name + "." + k] = (ref.why[s.name + "." + k] || 0) + 1; });
+        if (forceDirty) ref.why[s.name + ".forceDirty"] = (ref.why[s.name + ".forceDirty"] || 0) + 1;
+        else if (!s.partialOk && sig === s.sig) ref.why[s.name + ".notReplayable"] = (ref.why[s.name + ".notReplayable"] || 0) + 1;
+      }
+      s.sig = sig;
+      if (full) {
+        paintFull(s, st);
+        // after a full paint frameSig's hover part may change (hits re-collected); keep the fresh one
+        s.sig = frameSig(s.name, st);
+        s.tex.needsUpdate = true;
+        hidePatches(s);
+        upStats.full++; upStats.bytes += s.canvas.width * s.canvas.height * 4;
+        perf.paintFull++;
+      } else if (s.ops.length) {
+        replay(s);
+        uploadPatches(s);
+        upStats.partial++;
+        perf.paintPartial++;
+        if (herocheck) verify(s, st);
+      } else {
+        upStats.skipped++;
+      }
+    }
+    forceDirty = false;
+    perf.paintMs += performance.now() - t0;
+  }
+
   let activePhaseIdx = -1;
   let lastPhoneScreen = "detail";
 
@@ -3954,14 +4191,16 @@ function initHero3DStage() {
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
-      if (visible) lastWall = performance.now();
+      if (visible) { lastTick = performance.now(); forceRender = true; }
       else pauseVideos();
     }, { threshold: 0.05 }).observe(stageEl);
   }
   // Nothing on screen shows the videos while the hero is scrolled away or the tab is hidden, so stop
   // decoding them; syncVideos() resumes both (and re-aligns them) on the next rendered frame.
   function pauseVideos() { [media.vidFinal, media.vidGrey].forEach((v) => { if (!v.paused) v.pause(); }); }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseVideos(); else lastWall = performance.now(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseVideos(); else { lastTick = performance.now(); forceRender = true; }
+  });
 
   function updatePhasePills(phaseIdx) {
     if (phaseIdx === activePhaseIdx) return;
@@ -3971,15 +4210,21 @@ function initHero3DStage() {
 
   const rayTargets = [phone.screen, phone.body, desk.screen, desk.body];
 
+  function focusMoving() {
+    if (focus.want !== focus.active) return true;
+    const target = focus.active ? 1 : 0;
+    return Math.abs(focus.k - target) > 0.0015;
+  }
+
   function renderFrame(now, immediate = false) {
-    const dt = Math.min(0.05, Math.max(0, (now - lastWall) / 1000));
-    lastWall = now;
+    const f0 = performance.now();
+    const dt = Math.min(0.1, Math.max(0, (now - lastRenderWall) / 1000));
+    lastRenderWall = now;
+    lastRenderAt = now;
+    const live = T.live;
+    const usePointer = pointer.inside && live;
 
-    if (!reduceMotion() && !immediate) {
-      simTime = (simTime + dt) % CYCLE;
-    }
-
-    media.syncVideos();
+    if (live) media.syncVideos();
 
     let nextDeskPt = null;
     if (forcedHoverDevice !== undefined) {
@@ -3988,18 +4233,18 @@ function initHero3DStage() {
       raycaster.setFromCamera(ndc, camera);
       const hits = raycaster.intersectObjects(rayTargets, false);
       hoveredDevice = hits.length ? hits[0].object.userData.device : null;
-      if (hits.length && hits[0].object === desk.screen && hits[0].uv) {
+      if (live && hits.length && hits[0].object === desk.screen && hits[0].uv) {
         nextDeskPt = { x: hits[0].uv.x * DESK_W, y: (1 - hits[0].uv.y) * DESK_H };
       }
     } else {
       hoveredDevice = null;
     }
     if (forcedDeskHoverPt !== undefined) nextDeskPt = forcedDeskHoverPt;
-    if (!!nextDeskPt !== !!deskHoverPt ||
-        (nextDeskPt && (Math.abs(nextDeskPt.x - deskHoverPt.x) > 1 || Math.abs(nextDeskPt.y - deskHoverPt.y) > 1))) {
-      forceDirty = true;
-    }
     deskHoverPt = nextDeskPt;
+    // The painted hover state depends only on which web-UI region is under the pointer; regions are collected
+    // by the last full desktop paint, so a pointer move inside one region costs no repaint.
+    const nextRegion = pickDeskHover(deskHitInfo.all, deskHoverPt, DESK_W, DESK_H);
+    if (nextRegion !== deskHitInfo.region) { deskHitInfo.region = nextRegion; }
 
     let fTarget;
     if (focus.want !== focus.active) { fTarget = 0; if (focus.k < 0.03) { focus.active = focus.want; } }
@@ -4009,12 +4254,16 @@ function initHero3DStage() {
 
     const k = immediate ? 1 : 1 - Math.exp(-dt * 7.5);
     const tilt = 1 - fE; // parallax tilt fades out while zoomed into a device
-    const targetYaw = (pointer.inside ? pointer.nx * 0.125 : Math.sin(simTime * 0.42) * 0.020) * tilt;
-    const targetPitch = (pointer.inside ? pointer.ny * 0.068 : Math.cos(simTime * 0.35) * 0.011) * tilt;
+    const targetYaw = (usePointer ? pointer.nx * 0.125 : Math.sin(simTime * 0.42) * 0.020) * tilt;
+    const targetPitch = (usePointer ? pointer.ny * 0.068 : Math.cos(simTime * 0.35) * 0.011) * tilt;
+    const targetCamX = usePointer ? pointer.nx * 0.36 * tilt : 0, targetCamY = usePointer ? -pointer.ny * 0.18 * tilt : 0;
     smooth.yaw = lerp(smooth.yaw, targetYaw, k);
     smooth.pitch = lerp(smooth.pitch, targetPitch, k);
-    smooth.camX = lerp(smooth.camX, pointer.inside ? pointer.nx * 0.36 * tilt : 0, k);
-    smooth.camY = lerp(smooth.camY, pointer.inside ? -pointer.ny * 0.18 * tilt : 0, k);
+    smooth.camX = lerp(smooth.camX, targetCamX, k);
+    smooth.camY = lerp(smooth.camY, targetCamY, k);
+    // (the idle drift keeps yaw/pitch ~1e-3 behind their moving targets; that is not "settling")
+    settling = Math.abs(smooth.yaw - targetYaw) > 3e-3 || Math.abs(smooth.pitch - targetPitch) > 3e-3 ||
+      Math.abs(smooth.camX - targetCamX) > 3e-3 || Math.abs(smooth.camY - targetCamY) > 3e-3;
 
     rig.rotation.y = smooth.yaw;
     rig.rotation.x = smooth.pitch;
@@ -4060,7 +4309,7 @@ function initHero3DStage() {
     arcMat.opacity = darkNow ? (0.34 + 0.44 * burst) : (0.36 + 0.44 * burst);
     arcMat.color.setHex(burst ? (darkNow ? 0x10b981 : 0x059669) : (darkNow ? 0x3b82f6 : 0x2563eb));
     pulses.forEach((sp, i) => {
-      if (!syncArc.visible) { sp.visible = false; return; }
+      if (!syncArc.visible || i >= T.pulses) { sp.visible = false; return; }
       sp.visible = true;
       const desiredBlend = darkNow ? THREE.AdditiveBlending : THREE.NormalBlending;
       if (sp.material.blending !== desiredBlend) {
@@ -4068,7 +4317,8 @@ function initHero3DStage() {
         sp.material.needsUpdate = true;
       }
       const speed = burst ? 0.78 : 0.32;
-      const raw = ((simTime * speed + i * 0.21) % 1 + 1) % 1;
+      // fewer pulses (fast tier): two, spread half an arc apart
+      const raw = ((simTime * speed + i * (T.pulses >= 5 ? 0.21 : 0.5)) % 1 + 1) % 1;
       const u = st.syncPulseDir < 0 ? 1 - raw : raw;
       syncCurve.getPoint(u, sp.position);
       sp.material.color.setHex(burst ? (darkNow ? 0x34d399 : 0x10b981) : (darkNow ? 0x60a5fa : 0x3b82f6));
@@ -4076,57 +4326,153 @@ function initHero3DStage() {
       sp.scale.setScalar(burst ? 0.36 : 0.26);
     });
 
-    // Repaint 2D CanvasTextures at ~30fps (captures smooth live video frames + UI state)
-    if (forceDirty || now - lastPaintWall >= 32) {
-      lastPaintWall = now;
-      const sigD = frameSig("desk", st), sigP = frameSig("phone", st);
-      const fullD = forceDirty || sigD !== lastSig.desk, fullP = forceDirty || sigP !== lastSig.phone;
-      if (herocheck) for (const [w, sg, f] of [["desk", sigD, fullD], ["phone", sigP, fullP]]) {
-        if (!f || !lastSig[w]) continue;
-        const keys = ["theme", "lang", "media", ...sigKeys(w, st), "w0", "w1", "w2", "w3", "w4"];
-        const A = lastSig[w].split(","), B = sg.split(",");
-        keys.forEach((k, i) => { if (A[i] !== B[i]) ref.why[w + "." + k] = (ref.why[w + "." + k] || 0) + 1; });
-        if (forceDirty) ref.why[w + ".forceDirty"] = (ref.why[w + ".forceDirty"] || 0) + 1;
-      }
-      forceDirty = false;
-      lastSig.desk = sigD; lastSig.phone = sigP;
-      // Desktop: always has the playing video, so it is repainted (cheap) and its moving parts uploaded.
-      timeRects = [];
-      paintDesktop(deskCtx, deskCanvas.width, deskCanvas.height, simTime, st, deskHoverPt, media, deskHitInfo);
-      deskRects = timeRects;
-      // Phone: repainted only on a full frame or when its screen has moving parts (video, caret).
-      if (fullP || phoneRects.length) {
-        timeRects = [];
-        paintPhone(phoneCtx, phoneCanvas.width, phoneCanvas.height, simTime, st, 0, media, phoneBufs);
-        phoneRects = timeRects;
-      }
-      timeRects = null;
-      for (const [name, full, tex, canvas, rects] of [["desk", fullD, deskTex, deskCanvas, deskRects], ["phone", fullP, phoneTex, phoneCanvas, phoneRects]]) {
-        if (full) { tex.needsUpdate = true; upStats.full++; upStats.bytes += canvas.width * canvas.height * 4; }
-        else uploadRects(tex, canvas, rects);
-        if (herocheck) verify(name, canvas, full ? null : rects);
-      }
+    // Screens repaint at the tier's cadence (lite: only when something forced it)
+    const paintInterval = T.screenFps ? 1000 / T.screenFps : Infinity;
+    if (forceDirty || (live && now - lastPaintWall >= paintInterval - 4)) {
+      lastPaintWall = (!isFinite(paintInterval) || now - lastPaintWall > paintInterval * 2) ? now : lastPaintWall + paintInterval;
+      paintScreens(st);
     }
 
     const wantCursor = deskHitInfo.region || hoveredDevice ? "pointer" : "";
     if (stageEl.style.cursor !== wantCursor) stageEl.style.cursor = wantCursor;
 
     renderer.render(scene, camera);
+    forceRender = false;
+    perf.renders++;
+    perf.frameMs += performance.now() - f0;
   }
 
-  if (reduceMotion()) simTime = 2.4;
-  renderFrame(performance.now(), true);
+  // ---- Tier switching ----
+  function recreateRenderer(aa) {
+    let next;
+    try { next = makeRenderer(aa); } catch (e) { return; }
+    const old = renderer;
+    old.domElement.replaceWith(next.domElement);
+    renderer = next;
+    rendererAA = aa;
+    old.dispose();
+    try { old.forceContextLoss(); } catch (_) {}
+    for (const s of Object.values(screens)) { s.tex.needsUpdate = true; for (const P of s.patches) if (P.tex) P.tex.needsUpdate = true; }
+  }
+  function applyTier(name, why = "") {
+    if (!TIERS[name] || name === tierName) return;
+    const wasLive = T.live;
+    tierName = name; T = TIERS[name];
+    stageEl.dataset.tier = name;
+    if (aaOf(T) !== rendererAA) recreateRenderer(aaOf(T));
+    setCanvasScale(T.canvas);
+    syncTheme();
+    resize();
+    if (!T.live) media.hold(true);
+    else if (!wasLive) media.hold(false);
+    forceDirty = true;
+    auto.log.push({ t: +((performance.now() - auto.t0) / 1000).toFixed(1), tier: name, why });
+    auto.resetWindow(performance.now());
+    renderFrame(performance.now(), true);
+  }
 
+  // ---- Auto tier (?q=auto, the default) ----
+  // Samples the interval between animation frames (what the visitor feels: main thread + GPU keeping up with
+  // vsync) in ~2 s windows, skipping the first 0.6 s after start / a switch (shader compiles, first uploads).
+  //   p90 > 20 ms  -> one tier down (fast -> lite only if p90 > 50 ms: below that fast is still better than a poster)
+  //   p90 < 17.5 ms and renderFrame p90 < 4 ms, never stepped down -> one step up (balanced -> high), at most once
+  // After a step down it never steps up again, so it cannot oscillate; a settled tier only steps down again after
+  // three consecutive windows with p90 > 28 ms (a sustained change, e.g. the machine got busy).
+  const auto = {
+    t0: performance.now(), log: [], deltas: [], work: [], winStart: 0, warmUntil: 0, downs: 0, ups: 0, settled: false, bad: 0, lastP90: 0,
+    resetWindow(now) { this.deltas.length = 0; this.work.length = 0; this.winStart = now; this.warmUntil = now + 600; },
+  };
+  auto.resetWindow(performance.now());
+  const p90 = (a) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * 0.9))]; };
+  function autoStep(now) {
+    if (!autoMode || !T.live) return;
+    if (now - auto.winStart < 2000 || auto.deltas.length < 8) return;
+    const pd = p90(auto.deltas), pw = p90(auto.work);
+    auto.lastP90 = pd;
+    const i = TIER_ORDER.indexOf(tierName);
+    auto.resetWindow(now);
+    auto.warmUntil = now; // a window boundary without a switch needs no warm-up
+    if (!auto.settled) {
+      if (pd > 20 && (tierName !== "fast" || pd > 50)) { auto.downs++; applyTier(TIER_ORDER[i + 1], `p90 ${pd.toFixed(1)} ms`); return; }
+      if (pd > 20) { auto.settled = true; auto.log.push({ t: +((now - auto.t0) / 1000).toFixed(1), tier: tierName, why: `settled (p90 ${pd.toFixed(1)} ms; lite needs > 50)` }); return; }
+      if (pd < 17.5 && pw < 4 && !auto.downs && !auto.ups && i > 0) { auto.ups++; applyTier(TIER_ORDER[i - 1], `p90 ${pd.toFixed(1)} ms, work ${pw.toFixed(1)} ms`); return; }
+      auto.settled = true;
+      auto.log.push({ t: +((now - auto.t0) / 1000).toFixed(1), tier: tierName, why: `settled (p90 ${pd.toFixed(1)} ms)` });
+      return;
+    }
+    auto.bad = pd > 28 ? auto.bad + 1 : 0;
+    if (auto.bad >= 3 && tierName !== "fast") { auto.bad = 0; auto.downs++; applyTier(TIER_ORDER[i + 1], `sustained p90 ${pd.toFixed(1)} ms`); }
+  }
+
+  // ---- ?fps=1 overlay ----
+  let overlay = null;
+  const ov = { frames: 0, renders: 0, work: 0, t: performance.now(), deltas: [] };
+  if (/[?&]fps=1/.test(location.search)) {
+    overlay = document.createElement("div");
+    overlay.className = "hero-fps-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.style.cssText = "position:absolute;left:8px;top:8px;z-index:5;pointer-events:none;font:600 11px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;" +
+      "color:#e2e8f0;background:rgba(15,23,42,0.78);padding:6px 8px;border-radius:8px;white-space:pre;";
+    stageEl.appendChild(overlay);
+  }
+  function updateOverlay(now) {
+    if (!overlay || now - ov.t < 500) return;
+    const secs = (now - ov.t) / 1000;
+    const pr = renderer.getPixelRatio(), size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    overlay.textContent =
+      `q=${autoMode ? "auto → " : ""}${tierName}  ${Math.round(ov.frames / secs)} fps (rAF)  ${Math.round(ov.renders / secs)} renders/s\n` +
+      `frame p90 ${p90(ov.deltas).toFixed(1)} ms  work ${(ov.work / Math.max(1, ov.renders)).toFixed(1)} ms/render\n` +
+      `${size.x}×${size.y} @${pr}x ${rendererAA ? "MSAA" : "no-AA"}  screen ${deskCanvas.width}×${deskCanvas.height} @${T.screenFps || 0}fps`;
+    ov.frames = 0; ov.renders = 0; ov.work = 0; ov.deltas.length = 0; ov.t = now;
+  }
+
+  // ---- Main loop: render only when something changed ----
+  // While the pointer is over the stage, the focus glide runs or the camera is still settling, the scene renders
+  // at the tier's camera rate. Otherwise the only motion is the slow idle drift, the phone float, the sync pulses
+  // and the screens, so it renders together with the screen repaints (30/24/20 fps). lite renders on input only.
+  let lastRafNow = 0;
   function loop(now) {
     requestAnimationFrame(loop);
-    if (!visible || document.hidden) return;
-    renderFrame(now, false);
+    const rafDelta = lastRafNow ? now - lastRafNow : 0;
+    lastRafNow = now;
+    if (!visible || document.hidden) { lastTick = now; return; }
+    const dt = Math.min(0.05, Math.max(0, (now - lastTick) / 1000));
+    lastTick = now;
+    if (T.live && !timeHeld && !reduceMotion()) simTime = (simTime + dt) % CYCLE;
+
+    const busy = (T.live && pointerMoved) || focusMoving() || settling;
+    pointerMoved = false;
+    const renderInterval = 1000 / T.renderFps;
+    const paintInterval = T.screenFps ? 1000 / T.screenFps : Infinity;
+    const due = forceRender || forceDirty ||
+      (busy ? now - lastRenderAt >= renderInterval - 4 : (T.live && now - lastPaintWall >= paintInterval - 4));
+    let w = 0;
+    if (due) { const w0 = performance.now(); renderFrame(now, false); w = performance.now() - w0; ov.renders++; ov.work += w; }
+    ov.frames++;
+    if (rafDelta) {
+      ov.deltas.push(rafDelta);
+      if (now >= auto.warmUntil) { auto.deltas.push(rafDelta); if (due) auto.work.push(w); }
+    }
+    autoStep(now);
+    updateOverlay(now);
   }
+
+  // first paint/render
+  stageEl.dataset.tier = tierName;
+  setCanvasScale(T.canvas);
+  syncTheme();
+  resize();
+  window.addEventListener("resize", resize);
+  if (!T.live) media.hold(true);
+  if (reduceMotion()) simTime = 2.4;
+  if (!T.live) simTime = 2.4;
+  renderFrame(performance.now(), true);
   requestAnimationFrame(loop);
 
   window.__arkHeroStage = {
-    setTime(sec) {
+    setTime(sec, opts = {}) {
       simTime = ((sec % CYCLE) + CYCLE) % CYCLE;
+      timeHeld = !!opts.hold;
       forceDirty = true;
       renderFrame(performance.now(), true);
     },
@@ -4176,35 +4522,30 @@ function initHero3DStage() {
     snapshotScreens() {
       return { desk: deskCanvas.toDataURL("image/png"), phone: phoneCanvas.toDataURL("image/png") };
     },
-    // QA: upload volume over one 22s cycle at the 30 Hz paint cadence, old (whole textures every paint)
-    // vs now (signature + time rectangles). Uses the same signatures and the rectangles of the last paint.
-    cycleUploadModel() {
-      const fullB = { desk: DESK_W * DESK_H * 4, phone: phoneCanvas.width * phoneCanvas.height * 4 };
-      const area = (rs) => rs.reduce((a, r) => a + (Math.ceil(r[2]) + 2) * (Math.ceil(r[3]) + 2) * 4, 0);
-      const prev = { desk: "", phone: "" }; const n = Math.round(CYCLE * 30);
-      const qa = { c: document.createElement("canvas") }; qa.c.width = phoneCanvas.width; qa.c.height = phoneCanvas.height; qa.ctx = qa.c.getContext("2d");
-      const out = { paints: n, oldMB: 0, newMB: 0, full: { desk: 0, phone: 0 }, partial: { desk: 0, phone: 0 }, none: { phone: 0 } };
-      for (let i = 0; i < n; i++) {
-        const st = computeTimeline(i / 30);
-        for (const w of ["desk", "phone"]) {
-          out.oldMB += fullB[w];
-          const sg = frameSig(w, st);
-          if (sg !== prev[w]) { out.full[w]++; out.newMB += fullB[w]; }
-          else {
-            let rs = deskRects;
-            if (w === "phone") { timeRects = []; paintPhone(qa.ctx, qa.c.width, qa.c.height, i / 30, st, 0, media, phoneBufs); rs = timeRects; timeRects = null; }
-            if (rs.length) { out.partial[w]++; out.newMB += area(rs); } else out.none.phone++;
-          }
-          prev[w] = sg;
-        }
-      }
-      out.oldMB = +(out.oldMB / 1048576).toFixed(0); out.newMB = +(out.newMB / 1048576).toFixed(0);
-      out.oldMBps = +(out.oldMB / CYCLE).toFixed(1); out.newMBps = +(out.newMB / CYCLE).toFixed(1);
-      return out;
-    },
     // QA: texture upload counters and the ?herocheck=1 verification result.
     getUploadStats() {
       return { ...upStats, mb: +(upStats.bytes / 1048576).toFixed(1), checkFrames: ref.checked, checkBadPixels: ref.bad, badBoxes: ref.boxes, fullBecause: ref.why };
+    },
+    // QA/perf: tier, auto decisions and per-frame cost counters since the last resetPerf().
+    getTier() {
+      return { tier: tierName, auto: autoMode, settled: auto.settled, lastP90: +auto.lastP90.toFixed(1), log: auto.log.slice(), pixelRatio: renderer.getPixelRatio(), msaa: rendererAA, canvas: [deskCanvas.width, deskCanvas.height, phoneCanvas.width, phoneCanvas.height] };
+    },
+    setTier(name) { applyTier(name, "manual"); },
+    getPerf() {
+      const secs = (performance.now() - perf.t0) / 1000;
+      const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+      const info = renderer.info.render;
+      return {
+        secs: +secs.toFixed(2), renders: perf.renders, rendersPerSec: +(perf.renders / secs).toFixed(1),
+        paintFull: perf.paintFull, paintPartial: perf.paintPartial, paintMs: +perf.paintMs.toFixed(1),
+        frameMs: +perf.frameMs.toFixed(1), frameMsPerRender: +(perf.frameMs / Math.max(1, perf.renders)).toFixed(2),
+        uploadMB: +(upStats.bytes / 1048576).toFixed(1), drawCalls: info.calls, triangles: info.triangles,
+        pixels: size.x * size.y, buffer: [size.x, size.y], msaa: rendererAA, tier: tierName,
+      };
+    },
+    resetPerf() {
+      perf.renders = 0; perf.paintFull = 0; perf.paintPartial = 0; perf.paintMs = 0; perf.frameMs = 0; perf.t0 = performance.now();
+      upStats.full = upStats.partial = upStats.skipped = upStats.bytes = 0;
     },
     getCamera() {
       return {
@@ -4228,6 +4569,7 @@ function initHero3DStage() {
         yaw: smooth.yaw,
         pitch: smooth.pitch,
         webgl: true,
+        tier: tierName,
         lang: root.lang,
         theme: root.getAttribute("data-theme"),
         deskColorHex: "#" + desk.bodyMat.color.getHexString(),
