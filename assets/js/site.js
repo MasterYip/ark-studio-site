@@ -105,13 +105,15 @@
     "hero.title": "自动研究无缝运行，<span class=\"accent\">审批决策直达掌心</span>",
     "hero.download": "下载", "hero.github": "在 GitHub 上查看",
     "hero.note": "支持 Windows、macOS、Linux 与 Android，以 <span class=\"nowrap\">GNU AGPL-3.0</span> 许可证免费开源。", "hero.all": "全部安装包",
+    "hero.preview": "在线试玩真实界面 →",
+    "hero.androidNote": "手机端为配套客户端，需先在电脑或服务器运行 ARK Studio 后扫码配对",
     "hero.works": "支持的智能体", "hero.http": "以及任意 HTTP 客户端",
     "how.eyebrow": "工作方式", "how.title": "从问题到验收，一条闭环",
     "how.lead": "智能体承担具体执行，并完整记录工作过程；研究方向由你把握。",
     "how.s1.t": "记录", "how.s1.p": "问题、想法与论文以节点形式记录，并附带来源。",
     "how.s2.t": "计划", "how.s2.p": "智能体在开始执行前，先将计划写入任务节点。",
-    "how.s3.t": "证据", "how.s3.p": "资料与论断相互关联，尚缺证据支撑的论断在图中清晰可辨。",
-    "how.s4.t": "执行", "how.s4.p": "智能体在会话中运行，每个会话具有独立的权限、工作树与 GPU 资源。",
+    "how.s3.t": "执行", "how.s3.p": "智能体在会话中运行，每个会话具有独立的权限、工作树与 GPU 资源。",
+    "how.s4.t": "证据", "how.s4.p": "资料与论断相互关联，尚缺证据支撑的论断在图中清晰可辨。",
     "how.s5.t": "审阅与验收", "how.s5.p": "结果、决策与智能体提问汇集于首页，由你逐项处理。",
     "who.you": "你", "who.agent": "智能体",
     "how.note": "<strong>面向长时间运行的智能体。</strong>首页提供两段启动提示词：一段用于配置环境，另一段用于组建研究团队。",
@@ -151,11 +153,12 @@
     "dl.eyebrow": "下载", "dl.title": "获取 ARK Studio",
     "dl.lead": "桌面应用在本机运行 ARK，并可连接你的服务器。无需安装 Python，无需注册账户，也无需预先配置模型密钥。",
     "dl.detecting": "请选择与你的系统对应的版本。", "dl.rec": "适合你的系统",
-    "dl.win.req": "Windows 10 或 11，x64", "dl.win.setup": "安装程序", "dl.win.msi": "MSI，适用于 IT 批量部署", "dl.win.zip": "便携版",
+    "dl.win.req": "Windows 10 或 11，x64", "dl.win.setup": "安装程序", "dl.win.msi": "MSI 批量部署", "dl.win.zip": "便携版",
     "dl.mac.req": "macOS 10.15 或更高版本", "dl.mac.arm": "Apple 芯片", "dl.mac.intel": "Intel 芯片",
     "dl.linux.req": "Ubuntu 22.04+、Debian 12+，x64", "dl.linux.deb": "Ubuntu / Debian", "dl.linux.appimage": "其他发行版",
     "dl.and.req": "Android 8 及以上版本，需连接 ARK 服务器", "dl.and.app": "ARK Studio 应用",
     "dl.srv.t": "ark-server 服务端",
+    "dl.srv.note": "个人本机使用桌面版即可；团队共享或云服务器部署请选此项",
     "dl.notes": "发布说明", "dl.sums": "SHA256 校验和", "dl.all": "全部版本",
     "dl.unsigned": "安装包暂未进行代码签名：首次运行说明",
     "sh.eyebrow": "自托管服务器", "sh.title": "一个可执行文件，服务整个团队",
@@ -228,6 +231,21 @@
   var topbar = navEl ? navEl.closest(".topbar") : null;
   var navToggle = null;
   var navLinks = [];
+  var navDropdownScrollY = null;
+
+  function closeNavGroups(suppressHover) {
+    if (!navEl) return;
+    navEl.querySelectorAll(".nav-group").forEach(function (g) {
+      g.classList.remove("open");
+      if (suppressHover) g.classList.add("force-closed");
+      var c = g.querySelector(".nav-caret");
+      if (c) c.setAttribute("aria-expanded", "false");
+    });
+    if (document.activeElement && navEl.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+    navDropdownScrollY = null;
+  }
 
   function navHref(page, hash) { return page + (hash ? "#" + hash : ""); }
   function navLink(item, page, cls) {
@@ -257,10 +275,22 @@
       caret.className = "nav-caret";
       caret.setAttribute("aria-expanded", "false");
       caret.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      caret.addEventListener("click", function () {
+      caret.addEventListener("click", function (e) {
+        e.stopPropagation();
         var open = !group.classList.contains("open");
         group.classList.toggle("open", open);
         caret.setAttribute("aria-expanded", String(open));
+        if (open) {
+          group.classList.remove("force-closed");
+          navDropdownScrollY = window.scrollY;
+        } else {
+          group.classList.add("force-closed");
+          caret.blur();
+          if (document.activeElement && group.contains(document.activeElement)) {
+            document.activeElement.blur();
+          }
+          navDropdownScrollY = null;
+        }
       });
       head.appendChild(caret);
       group.appendChild(head);
@@ -268,8 +298,18 @@
       sub.className = "nav-sub";
       item.children.forEach(function (c) { sub.appendChild(navLink(c, item.page, "nav-sublink")); });
       group.appendChild(sub);
+      group.addEventListener("mouseleave", function () {
+        group.classList.remove("force-closed");
+      });
+      group.addEventListener("focusin", function () {
+        if (navDropdownScrollY === null) navDropdownScrollY = window.scrollY;
+      });
       group.addEventListener("focusout", function (e) {
-        if (!group.contains(e.relatedTarget)) { group.classList.remove("open"); caret.setAttribute("aria-expanded", "false"); }
+        if (!group.contains(e.relatedTarget)) {
+          group.classList.remove("open");
+          caret.setAttribute("aria-expanded", "false");
+          navDropdownScrollY = null;
+        }
       });
       navEl.appendChild(group);
     });
@@ -288,6 +328,7 @@
       var a = e.target.closest("a");
       if (!a) return;
       setMenu(false);
+      closeNavGroups(true);
       if (a.dataset.page !== currentPage || e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
       e.preventDefault();
       var target = a.dataset.hash ? document.getElementById(a.dataset.hash) : null;
@@ -302,16 +343,32 @@
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
         e.preventDefault();
         setMenu(false);
+        closeNavGroups(true);
         window.scrollTo({ top: 0 });
         history.replaceState(null, "", location.pathname + location.search);
       });
     }
     document.addEventListener("click", function (e) {
       if (topbar.classList.contains("nav-open") && !topbar.contains(e.target)) setMenu(false);
+      if (navEl && (!e.target || !e.target.closest || !e.target.closest(".nav-group"))) closeNavGroups(false);
     });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { setMenu(false); closeNavGroups(true); }
+    });
     window.addEventListener("resize", function () { if (window.innerWidth > 1024) setMenu(false); });
-    window.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("scroll", function () {
+      if (navEl) {
+        var activeGroup = navEl.querySelector(".nav-group.open") ||
+          (document.activeElement && document.activeElement.closest && document.activeElement.closest(".nav-group"));
+        if (activeGroup) {
+          if (navDropdownScrollY === null) navDropdownScrollY = window.scrollY;
+          if (Math.abs(window.scrollY - navDropdownScrollY) > 20) closeNavGroups(true);
+        } else {
+          navDropdownScrollY = null;
+        }
+      }
+      scheduleSpy();
+    }, { passive: true });
     window.addEventListener("resize", scheduleSpy);
     window.addEventListener("hashchange", scheduleSpy);
   }
@@ -506,6 +563,8 @@
       var link = document.querySelector('a[data-asset="' + key + '"]');
       hero.href = link && link.dataset.resolved ? link.href : "#download";
     }
+    var androidNote = document.getElementById("hero-android-note");
+    if (androidNote) androidNote.hidden = os !== "android";
   }
   if (os) {
     var card = document.querySelector('.dl[data-os="' + os + '"]');

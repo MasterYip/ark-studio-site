@@ -13,7 +13,10 @@ const FRAMES_URL = new URL("assets/clips-v7/frames.json", document.baseURI).href
 
 const root = document.documentElement;
 const DPR_CAP = 1.75;
-const DISSOLVE = 0.6;          // main.js: shot dissolve in/out against the background
+const DISSOLVE = 0.35;         // soft cross-fade at the active loop seam
+const LOOP_START = 2.6;        // skip the sparse single-circle intro (t < 2.6)
+const LOOP_END = 10.6;         // end while the multi-agent graph is still full
+const LOOP_INIT_T = 3.2;       // start inside the active multi-agent state at full opacity
 const STILL_T = 7.4;           // reduced motion: the map grown, a card enlarged
 const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const pageLang = () => (root.lang === "zh-CN" ? "zh" : "en");
@@ -189,8 +192,9 @@ async function initPlayer(el) {
     return p;
   }
 
-  let t = 0, last = performance.now(), visible = false, raf = 0, drawing = false, frameNo = 0;
-  async function draw(at) {
+  const LOOP_DUR = Math.max(1, Math.min(D, LOOP_END) - LOOP_START);
+  let t = LOOP_INIT_T, last = performance.now(), visible = false, raf = 0, drawing = false, frameNo = 0;
+  async function draw(at, manual = false) {
     if (drawing) return;
     drawing = true;
     try {
@@ -204,7 +208,8 @@ async function initPlayer(el) {
       renderer.render(b.scene, b.camera);
       renderer.setRenderTarget(null);
       u.tA.value = rt.texture; u.dA.value = rt.depthTexture;
-      u.wA.value = reduceMotion() ? 1 : Math.min(range(at, 0, DISSOLVE), 1 - range(at, D - DISSOLVE, D));
+      const seam = Math.min(range(at, LOOP_START, LOOP_START + DISSOLVE), 1 - range(at, LOOP_END - DISSOLVE, LOOP_END));
+      u.wA.value = (reduceMotion() || manual) ? 1 : (0.28 + 0.72 * seam);
       u.camA.value.set(b.camera.near, b.camera.far, out.focus ?? 10, out.aperture ?? 0);
       u.frame.value = frameNo++ % 997;
       renderer.render(quadScene, quadCam);
@@ -217,7 +222,7 @@ async function initPlayer(el) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     if (!drawing) {
-      t = (t + dt) % D;
+      t = LOOP_START + (((t - LOOP_START + dt) % LOOP_DUR) + LOOP_DUR) % LOOP_DUR;
       draw(t).catch(() => {});
     }
     if (running()) raf = requestAnimationFrame(frame);
@@ -254,7 +259,8 @@ async function initPlayer(el) {
   // QA hooks (site-preview Playwright checks)
   window.__arkPromoShot = {
     duration: D,
-    async setTime(sec) { t = ((sec % D) + D) % D; while (drawing) await new Promise((r) => setTimeout(r, 10)); await draw(t); },
+    loopRange: [LOOP_START, LOOP_END],
+    async setTime(sec) { t = ((sec % D) + D) % D; while (drawing) await new Promise((r) => setTimeout(r, 10)); await draw(t, true); },
     state() { return { t, lang: builtLang, visible, running: !!raf, dpr: renderer.getPixelRatio(), size: [cvs.width, cvs.height], aspect: built && built.camera.aspect, fov: built && built.camera.fov }; },
   };
 }

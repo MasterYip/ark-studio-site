@@ -204,14 +204,14 @@
           <div class="who"><span class="a" data-i18n="who.agent">Agent</span></div>
         </li>
         <li class="step">
-          <h3 data-i18n="how.s3.t">Evidence</h3>
-          <p data-i18n="how.s3.p">Sources are linked to claims, so claims that still lack evidence are easy to identify.</p>
-          <div class="who"><span class="a" data-i18n="who.agent">Agent</span><span class="h" data-i18n="who.you">You</span></div>
+          <h3 data-i18n="how.s3.t">Execute</h3>
+          <p data-i18n="how.s3.p">Agents run in sessions, each with its own permissions, worktree and GPUs.</p>
+          <div class="who"><span class="a" data-i18n="who.agent">Agent</span></div>
         </li>
         <li class="step">
-          <h3 data-i18n="how.s4.t">Execute</h3>
-          <p data-i18n="how.s4.p">Agents run in sessions, each with its own permissions, worktree and GPUs.</p>
-          <div class="who"><span class="a" data-i18n="who.agent">Agent</span></div>
+          <h3 data-i18n="how.s4.t">Evidence</h3>
+          <p data-i18n="how.s4.p">Sources are linked to claims, so claims that still lack evidence are easy to identify.</p>
+          <div class="who"><span class="a" data-i18n="who.agent">Agent</span><span class="h" data-i18n="who.you">You</span></div>
         </li>
         <li class="step">
           <h3 data-i18n="how.s5.t">Review &amp; accept</h3>
@@ -409,12 +409,17 @@
         <div class="code">
           <div class="code-head"><span data-i18n="sh.c1">Linux one-line install (server &amp; remote worker)</span><button class="copy" type="button" data-copy="c1" data-i18n="copy">Copy</button></div>
 <pre id="c1"><span class="c"># 1) Deploy headless ark-server + systemd user service</span>
-curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh | bash -s -- \
-  --mode server --port 8890 --public-url https://ark.example.com
+curl -fsSL \
+  https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh \
+  | bash -s -- --mode server --port 8890 \
+    --public-url https://ark.example.com
 
 <span class="c"># 2) Connect a remote Linux workstation / GPU box as a worker</span>
-curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh | bash -s -- \
-  --mode worker --worker-server https://ark.example.com --worker-token "$ARK_TOKEN" --worker-dir /data/workspace</pre>
+curl -fsSL \
+  https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/install.sh \
+  | bash -s -- --mode worker \
+    --worker-server https://ark.example.com \
+    --worker-token "$ARK_TOKEN" --worker-dir /data/workspace</pre>
         </div>
         <div class="code">
           <div class="code-head"><span data-i18n="sh.c2">From source (Go 1.27+)</span><button class="copy" type="button" data-copy="c2" data-i18n="copy">Copy</button></div>

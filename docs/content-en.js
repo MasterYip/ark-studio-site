@@ -1,4 +1,4 @@
-// ARK Studio User Manual — English Content (v2.1.15+)
+// ARK Studio User Manual — English Content (v2.3.10)
 
 const ARCH_SVG_EN = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ARK Studio architecture diagram">
   <defs>
@@ -117,9 +117,43 @@ export const CONTENT_EN = {
       id: "getting-started",
       shortTitle: "Quickstart & Architecture",
       title: "Quickstart & Architecture",
-      subtitle: "Build a 3-minute mental model of ARK Studio—from a single laptop workbench to a multi-user headless server with remote workers and GPU clusters.",
-      tags: ["v2.1.15+", "Zero-Python", "Single Go Binary", "SQLite"],
+      subtitle: "Go from zero to reviewing results on desktop and phone in 5 minutes, then explore team servers, remote workers, and GPU queues.",
+      tags: ["v2.3.10", "Zero-Python", "Single Go Binary", "SQLite"],
       sections: [
+        {
+          id: "quickstart-5min",
+          title: "5-Minute Quickstart",
+          blocks: [
+            {
+              type: "p",
+              text: "New to ARK Studio? You do not need a server or CLI setup to start — run the full workflow locally in 3 steps:"
+            },
+            {
+              type: "cards",
+              columns: 3,
+              items: [
+                {
+                  kicker: "① Download Desktop App",
+                  title: "Install & launch, zero deps →",
+                  desc: "Grab the Windows, macOS, or Linux desktop build (v2.3.10). Bundles its own local server — no Python or account required.",
+                  href: "../index.html#download"
+                },
+                {
+                  kicker: "② Built-in Review Flow",
+                  title: "Explore demo & accept cards →",
+                  desc: "First launch opens a ready-made sample project with the Research Map, Timeline graph, and Needs-you review queue (or try live in browser).",
+                  href: "../product.html#preview"
+                },
+                {
+                  kicker: "③ Pair Phone via QR",
+                  title: "Review & steer from your palm →",
+                  desc: "Open **Settings → Mobile / Pair phone** on desktop to show a QR code, then scan with the Android companion app or phone browser.",
+                  href: "#getting-started/first-three-minutes"
+                }
+              ]
+            }
+          ]
+        },
         {
           id: "mental-model",
           title: "The 3-Minute Mental Model",
@@ -289,7 +323,7 @@ curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/inst
                   label: "Release .tar.gz / .deb",
                   lang: "bash",
                   code: `# --- Option A: Linux .tar.gz archive ---
-VER="2.1.15"
+VER="2.3.10"
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/ark-server-\${VER}-linux-amd64.tar.gz"
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/SHA256SUMS.txt"
 sha256sum -c SHA256SUMS.txt --ignore-missing

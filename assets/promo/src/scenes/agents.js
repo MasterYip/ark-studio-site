@@ -265,6 +265,7 @@ export default {
         const live = globalThis.__promoCamera && globalThis.__promoCamera.agents;
         const k = live ? live(t) : override ? sampleKeys(override, t) : null;
         let look, R;
+        const baseFov = k ? (k.fov ?? FILM_FOV) : FILM_FOV;
         if (k) {
           applyCamera(cam, k);
           look = v3(...k.target);
@@ -273,8 +274,18 @@ export default {
           const c = filmCamera(t);
           look = c.look;
           R = c.dist;
-          if (cam.fov !== FILM_FOV) { cam.fov = FILM_FOV; cam.updateProjectionMatrix(); }
           aim(cam, c.pos, look);
+        }
+        // Preserve horizontal framing on narrow/square containers (e.g. 390px mobile 1:1) so edge labels never clip.
+        const refAspect = 1.72;
+        let targetFov = baseFov;
+        if (cam.aspect && cam.aspect < refAspect) {
+          const halfHRef = Math.tan((baseFov * Math.PI) / 360) * refAspect;
+          targetFov = Math.min(60, (2 * Math.atan(halfHRef / Math.max(0.75, cam.aspect)) * 180) / Math.PI);
+        }
+        if (Math.abs(cam.fov - targetFov) > 0.05) {
+          cam.fov = targetFov;
+          cam.updateProjectionMatrix();
         }
         cam.updateMatrixWorld();
         const P = G.nodes.map((_, i) => posOf(i, t));
@@ -332,7 +343,8 @@ export default {
         // label by how much it overlaps a higher-priority label or another node
         const right = v3(1, 0, 0).applyQuaternion(cam.quaternion), up = v3(0, 1, 0).applyQuaternion(cam.quaternion);
         const toCam = cam.position.clone().sub(look).normalize();
-        const scr = (v) => { const q = v.clone().project(cam); return [(q.x + 1) * 960, (1 - q.y) * 540]; };
+        const halfH = 540, halfW = Math.max(360, halfH * (cam.aspect || 16 / 9));
+        const scr = (v) => { const q = v.clone().project(cam); return [(q.x + 1) * halfW, (1 - q.y) * halfH]; };
         const rect = (c, w, h) => { const a = scr(c.clone().addScaledVector(right, -w / 2).addScaledVector(up, h / 2)), b = scr(c.clone().addScaledVector(right, w / 2).addScaledVector(up, -h / 2)); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; };
         const inter = (r, q) => Math.max(0, Math.min(r[2], q[2]) - Math.max(r[0], q[0])) * Math.max(0, Math.min(r[3], q[3]) - Math.max(r[1], q[1]));
         const nodeRects = G.nodes.map((n, j) => {
@@ -342,6 +354,52 @@ export default {
           return { j, r: rect(P[j], 2 * r, 2 * r) };
         }).filter(Boolean);
         const placed = [];
+
+        // Agent presence badges: assign non-overlapping quadrants (especially separating DSH & OpenCode)
+        // and keep pills inside viewport bounds on narrow mobile screens.
+        const rM = 0.34;
+        const badgePlaced = [];
+        const edgePadX = halfW * 0.04, edgePadY = halfH * 0.04;
+        AGENTS.forEach((_, a) => {
+          const mk = markers[a];
+          if (!mk.visible || !mk.badge) return;
+          const bw = mk.badge.geometry.parameters.width;
+          const bh = mk.badge.geometry.parameters.height;
+          const sc = mk.scale.x;
+          const ox = rM + 0.16 + bw / 2;
+          const oy = rM + 0.18;
+          const cands = [
+            [ox, oy],
+            [-ox, oy],
+            [ox, -oy],
+            [-ox, -oy],
+            [0, rM + 0.28 + bh / 2],
+            [0, -(rM + 0.28 + bh / 2)],
+          ];
+          const prefOrder = a === 2 ? [1, 3, 4, 0, 2, 5] : a === 3 ? [2, 0, 5, 3, 1, 4] : a === 1 ? [1, 0, 3, 2, 4, 5] : [0, 2, 1, 3, 4, 5];
+          let best = cands[prefOrder[0]], bestScore = Infinity, bestRect = null;
+          for (const idx of prefOrder) {
+            const [dx, dy] = cands[idx];
+            const wPos = mk.position.clone()
+              .addScaledVector(right, dx * sc)
+              .addScaledVector(up, dy * sc)
+              .addScaledVector(toCam, 0.04);
+            const rBox = rect(wPos, (bw + 0.22) * sc, (bh + 0.16) * sc);
+            const area = Math.max(1, (rBox[2] - rBox[0]) * (rBox[3] - rBox[1]));
+            let overlap = 0;
+            for (const prev of badgePlaced) overlap += inter(rBox, prev) / area;
+            const outL = Math.max(0, edgePadX - rBox[0]) / Math.max(1, rBox[2] - rBox[0]);
+            const outR = Math.max(0, rBox[2] - (halfW * 2 - edgePadX)) / Math.max(1, rBox[2] - rBox[0]);
+            const outT = Math.max(0, edgePadY - rBox[1]) / Math.max(1, rBox[3] - rBox[1]);
+            const outB = Math.max(0, rBox[3] - (halfH * 2 - edgePadY)) / Math.max(1, rBox[3] - rBox[1]);
+            const score = overlap * 12 + (outL + outR + outT + outB) * 6;
+            if (score < bestScore) { bestScore = score; best = [dx, dy]; bestRect = rBox; }
+          }
+          mk.badge.position.set(best[0], best[1], 0.04);
+          mk.badge.renderOrder = 14;
+          if (bestRect) { badgePlaced.push(bestRect); placed.push(bestRect); }
+        });
+
         // v7 preview cards: the enlarged one first (it claims its area, labels under it fade)
         const cardPos = labels.map((L) => {
           const rN = L.i === 0 ? 0.3 : G.nodes[L.i].type === "question" ? 0.22 : 0.17;
@@ -352,15 +410,16 @@ export default {
         const cardRects = [];
         const big = cards.map((_, k) => enlargeK(k, t));
         const order = cards.map((_, k) => k).sort((x, y) => big[y] - big[x]);
+        const cardPx = Math.min(CARD_PX, halfW * 0.92);
         for (const k of order) {
           const m = cards[k], L = labels[k], n = G.nodes[L.i];
           let pos = cardPos[k], sc = 1;
           if (big[k] > 0) {
             const q = pos.clone().project(cam);
             const p2 = pos.clone().addScaledVector(right, 1).project(cam);
-            const ppu = Math.abs(p2.x - q.x) * 960;            // px per world unit at the card
-            const W1 = CARD_PX / ppu;                           // world width for ~480 px
-            const hw = CARD_PX / 2 / 960, hh = CARD_PX * 9 / 32 / 540, mx = 48 / 960, my = 48 / 540;
+            const ppu = Math.abs(p2.x - q.x) * halfW;          // px per world unit at the card
+            const W1 = cardPx / Math.max(1, ppu);               // world width fitted to viewport
+            const hw = cardPx / 2 / halfW, hh = (cardPx * 9 / 16) / 2 / halfH, mx = 36 / halfW, my = 36 / halfH;
             const cx = Math.max(-1 + mx + hw, Math.min(1 - mx - hw, q.x)), cy = Math.max(-1 + my + hh, Math.min(1 - my - hh, q.y));
             const p1 = new THREE.Vector3(cx, cy, q.z).unproject(cam);
             pos = lerpV(pos, p1, big[k]);
@@ -384,20 +443,32 @@ export default {
           m.visible = o > 0.01;
           if (o > 0.3) { cardRects.push({ r, big: big[k] > 0 }); if (big[k] > 0.2) placed.push(r); }
         }
+        const labelPadX = halfW * 0.03;
         labels.forEach((L) => {
           const n = G.nodes[L.i];
           const rN = L.i === 0 ? 0.3 : n.type === "question" ? 0.22 : 0.17;
-          const c = P[L.i].clone().addScaledVector(right, rN + 0.12 + L.w / 2).addScaledVector(toCam, 0.35);
+          const cRight = P[L.i].clone().addScaledVector(right, rN + 0.12 + L.w / 2).addScaledVector(toCam, 0.35);
+          const rRight = rect(cRight, L.w, L.h);
+          const cLeft = P[L.i].clone().addScaledVector(right, -(rN + 0.12 + L.w / 2)).addScaledVector(toCam, 0.35);
+          const rLeft = rect(cLeft, L.w, L.h);
+          const clipR = Math.max(0, rRight[2] - (halfW * 2 - labelPadX)) + Math.max(0, labelPadX - rRight[0]);
+          const clipL = Math.max(0, rLeft[2] - (halfW * 2 - labelPadX)) + Math.max(0, labelPadX - rLeft[0]);
+          const useLeft = clipR > 4 && clipL < clipR;
+          const c = useLeft ? cLeft : cRight;
+          const r = useLeft ? rLeft : rRight;
           L.l.position.copy(c);
           L.l.quaternion.copy(cam.quaternion);  // face the camera
           L.l.userData.isBillboard = true;  // exempt from plane check
-          const r = rect(c, L.w, L.h);
           const area = Math.max(1, (r[2] - r[0]) * (r[3] - r[1]));
           let hit = 0;
           for (const q of placed) hit += inter(r, q);
           for (const nr of nodeRects) if (nr.j !== L.i) hit += 0.6 * inter(r, nr.r);
           for (const q of cardRects) if (!q.big) hit += 0.5 * inter(r, q.r);
-          const k = 1 - Math.min(1, (hit / area) * 3);
+          const outEdgeX = Math.max(0, labelPadX - r[0]) + Math.max(0, r[2] - (halfW * 2 - labelPadX));
+          const outEdgeY = Math.max(0, edgePadY - r[1]) + Math.max(0, r[3] - (halfH * 2 - edgePadY));
+          const edgeVisX = 1 - Math.min(1, outEdgeX / Math.max(1, (r[2] - r[0]) * 0.35));
+          const edgeVisY = 1 - Math.min(1, outEdgeY / Math.max(1, (r[3] - r[1]) * 0.45));
+          const k = (1 - Math.min(1, (hit / area) * 3)) * edgeVisX * edgeVisY;
           const base = L.i === 0 ? 1 - range(t, 3, 4) * 0.4 : range(t, n.t0 + 0.4, n.t0 + 0.9);
           setOpacity(L.l, base * k);
           if (base * k > 0.3) placed.push(r);

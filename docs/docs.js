@@ -378,7 +378,8 @@ function renderBlock(block) {
           </${tag}>`;
         })
         .join("");
-      return `<div class="cards-grid">${items}</div>`;
+      const colsCls = block.columns === 3 ? " cols-3" : "";
+      return `<div class="cards-grid${colsCls}">${items}</div>`;
     }
 
     default:

@@ -1,4 +1,4 @@
-// ARK Studio 用户手册 — 中文内容 (v2.1.15+)
+// ARK Studio 用户手册 — 中文内容 (v2.3.10)
 
 const ARCH_SVG_ZH = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ARK Studio 系统架构图">
   <defs>
@@ -117,9 +117,43 @@ export const CONTENT_ZH = {
       id: "getting-started",
       shortTitle: "快速入门与架构",
       title: "快速入门与架构",
-      subtitle: "3 分钟建立 ARK Studio 整体心智模型：从单机桌面工作台，到多人远程服务器、内网 Worker 节点与 GPU 算力队列。",
-      tags: ["v2.1.15+", "零 Python 依赖", "单 Go 二进制", "SQLite"],
+      subtitle: "5 分钟从桌面端上手完整审阅流与手机配对，再深入了解团队远程服务器、内网 Worker 节点与 GPU 算力队列。",
+      tags: ["v2.3.10", "零 Python 依赖", "单 Go 二进制", "SQLite"],
       sections: [
+        {
+          id: "quickstart-5min",
+          title: "5 分钟快速上手",
+          blocks: [
+            {
+              type: "p",
+              text: "第一次接触 ARK Studio？无需先搭服务器或配置命令行环境，照着下面 3 步即可在本机跑通完整体验："
+            },
+            {
+              type: "cards",
+              columns: 3,
+              items: [
+                {
+                  kicker: "① 下载桌面版",
+                  title: "双击安装，零依赖启动 →",
+                  desc: "下载 Windows / macOS / Linux 桌面安装包（当前 v2.3.10），内置本机服务端，无需 Python 或注册账号。",
+                  href: "../index.html#download"
+                },
+                {
+                  kicker: "② 体验内置审阅流",
+                  title: "打开示例项目，一键验收 →",
+                  desc: "首次启动即自带示例项目，直接在首页浏览研究图谱、时间节点图与「待你处理」审阅流，也可以先在线试玩。",
+                  href: "../product.html#preview"
+                },
+                {
+                  kicker: "③ 手机扫码配对",
+                  title: "随时在掌心查看与指挥 →",
+                  desc: "在桌面端 **设置 → 移动端配对** 生成二维码，用 Android 配套客户端或手机浏览器扫码即可同步审阅与会话。",
+                  href: "#getting-started/first-three-minutes"
+                }
+              ]
+            }
+          ]
+        },
         {
           id: "mental-model",
           title: "3 分钟理解整体架构",
@@ -289,7 +323,7 @@ curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/inst
                   label: "手动 .tar.gz / .deb",
                   lang: "bash",
                   code: `# --- 方式 A：Linux .tar.gz 压缩包 ---
-VER="2.1.15"
+VER="2.3.10"
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/ark-server-\${VER}-linux-amd64.tar.gz"
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/SHA256SUMS.txt"
 sha256sum -c SHA256SUMS.txt --ignore-missing

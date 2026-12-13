@@ -91,7 +91,8 @@
           </a>
           <a class="sbtn sbtn-ghost" href="https://github.com/MasterYip/ARK-Studio"><svg><use href="#i-code"/></svg><span data-i18n="hero.github">View on GitHub</span></a>
         </div>
-        <p class="cta-note"><span data-i18n="hero.note">Windows, macOS, Linux and Android. Free and open source under the <span class="nowrap">GNU AGPL-3.0</span>.</span> <a href="#download" data-i18n="hero.all">All downloads</a></p>
+        <p class="cta-companion" id="hero-android-note" hidden data-i18n="hero.androidNote">Companion app — run ARK Studio on your desktop or server first, then scan QR to pair</p>
+        <p class="cta-note"><span data-i18n="hero.note">Windows, macOS, Linux and Android. Free and open source under the <span class="nowrap">GNU AGPL-3.0</span>.</span> <a href="#download" data-i18n="hero.all">All downloads</a><span class="cta-sep" aria-hidden="true">·</span><a class="cta-preview-link" href="product.html#preview" data-i18n="hero.preview">Try live preview →</a></p>
       </div>
 
       <div class="hero-stage-wrap">
@@ -244,7 +245,10 @@
       </div>
       <div class="server-assets">
         <div class="dl" data-os="server">
-          <div class="dl-head"><svg><use href="#i-server"/></svg><h3 data-i18n="dl.srv.t">ark-server</h3></div>
+          <div class="server-head">
+            <div class="dl-head"><svg><use href="#i-server"/></svg><h3 data-i18n="dl.srv.t">ark-server</h3></div>
+            <p class="req server-note" data-i18n="dl.srv.note">Desktop app is enough for personal use; pick ark-server for team or cloud servers</p>
+          </div>
           <ul>
             <li><a class="asset" data-asset="srv-linux-amd64" href="https://github.com/MasterYip/ARK-Studio/releases/latest">Linux x64 <span class="meta">.tar.gz</span></a></li>
             <li><a class="asset" data-asset="srv-linux-arm64" href="https://github.com/MasterYip/ARK-Studio/releases/latest">Linux arm64 <span class="meta">.tar.gz</span></a></li>
