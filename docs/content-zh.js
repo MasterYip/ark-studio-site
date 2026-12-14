@@ -218,8 +218,8 @@ ark-server serve --root ~/ark/projects --port 8890
                   desc: "首次启动会自动初始化一个示例项目，你可以立即体验研究地图、研究线时间节点图（Timeline）与「待你处理（Needs you）」审阅流。"
                 },
                 {
-                  title: "新建项目并登记代码与工作空间",
-                  desc: "点击左上角项目切换器 → **新建或打开项目…**，然后进入 **设置 → Setup / 资源**（或直接复制首页的「环境配置启动提示词」交给 Claude Code / Codex）完成代码库与任务目录登记。"
+                  title: "新建项目并登记代码仓库与任务空间",
+                  desc: "点击左上角项目切换器 → **新建或打开项目…**，然后进入 **设置 → 配置与资源**（或直接复制首页的「环境配置启动提示词」交给智能体）登记代码仓库与任务空间。"
                 },
                 {
                   title: "扫码连接手机（Android 应用或 PWA）",
@@ -235,6 +235,44 @@ ark-server serve --root ~/ark/projects --port 8890
                 { kicker: "第 06 章", title: "Agent HTTP API 实战手册 →", desc: "开箱即用的 curl 与 Python 代码示例：节点、验收、传图与轮询。", href: "#agent-api" },
                 { kicker: "第 07 章", title: "GPU 集群与任务队列 →", desc: "完整 gpu_servers.yaml 注释模板、SSH 探测与 API 提交任务。", href: "#gpu-cluster" }
               ]
+            }
+          ]
+        },
+        {
+          id: "key-concepts",
+          title: "核心概念与任务空间（Task Space）",
+          blocks: [
+            {
+              type: "p",
+              text: "第一次接触 ARK 时，最容易混淆的是**任务空间**、**代码仓库**和**会话工作区**。下面这张表用最直白的话帮你一眼分清（在产品内随时也可以点 **问 AI 助手** 一键提问）："
+            },
+            {
+              type: "table",
+              headers: ["概念", "放什么文件 / 做什么用", "维护与备份建议"],
+              rows: [
+                ["**任务空间 (Task space)**", "本项目专门存放「每次任务干活产生的文件」的根目录（按 `YYYYMMDD_任务编号-名称/` 自动建子目录，放笔记、脚本、交付报告、日志和下载产物），**与代码仓库分开**。", "选空间充足、长期保留的目录，**不要手动改任务文件夹名**。先用普通空目录就能开始；推荐单独建一个私有 Git 仓备份手写文本与脚本，大文件忽略或记进 `LARGE_FILES.tsv` 拷到 NAS/硬盘。"],
+                ["**代码仓库 (Repository)**", "存放项目正式源码、正式测试与文档的 Git 仓库。", "智能体按分支或 Git Worktree 开发；不要把实验日志和下载包塞进代码仓。"],
+                ["**会话工作区 (Session workspace)**", "单次智能体会话运行的临时目录或工作树，相当于书桌上的草稿纸。", "无需长期备份；真正要留存的脚本和报告会放进任务空间。"],
+                ["**配置分层（项目层 / 个人层）**", "项目层放全队共享的目标、规则与公共资源；个人层只记你自己每台机器上的本机路径，多人协作互不覆盖。", "在 **项目设置 → 配置与资源** 中管理。"],
+                ["**门禁命令与密钥引用**", "门禁命令告诉智能体交付前要跑哪些测试；密钥只填 `env:NAME` 变量名引用，绝不存明文密码。", "同样在 **配置与资源** 中按需登记。"]
+              ]
+            },
+            {
+              type: "admonition",
+              kind: "tip",
+              title: "用公开模板库 1 分钟建好可备份的任务空间（ark-taskspace-template）",
+              body: "我们提供了公开 GitHub 模板库 [`MasterYip/ark-taskspace-template`](https://github.com/MasterYip/ark-taskspace-template)，已预配好 `.gitignore`（保留手写 `.md`/`.py`/`.sh`/`.tex`，忽略权重/视频/下载）、5 MB 与密钥防误提交钩子、`_template/` 目录骨架和 `tools/taskspace.py` 大文件助手。配好 Git 远程后，ARK 默认每隔 **3 天**会自动检查并提醒同步。"
+            },
+            {
+              type: "code",
+              title: "基于模板库创建私有任务空间仓库（可选）",
+              lang: "bash",
+              code: `# 1. 用公开模板新建一个属于该项目的【私有】任务空间仓库
+gh repo create <你的用户名>/<项目名>-taskspace --private --template MasterYip/ark-taskspace-template
+
+# 2. 克隆到本机选定的任务空间目录，并启用防误提交钩子
+git clone https://github.com/<你的用户名>/<项目名>-taskspace.git ~/ark-tasks/<项目名>
+cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell -File tools/install-hooks.ps1`
             }
           ]
         }

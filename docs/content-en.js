@@ -237,6 +237,44 @@ ark-server serve --root ~/ark/projects --port 8890
               ]
             }
           ]
+        },
+        {
+          id: "key-concepts",
+          title: "Key Concepts & Task Spaces",
+          blocks: [
+            {
+              type: "p",
+              text: "When you start using ARK, it helps to tell **Task Space**, **Code Repository**, and **Session Workspace** apart. Here is the one-glance map (and inside the app you can click **Ask AI Assistant** on any concept card or decision at any time):"
+            },
+            {
+              type: "table",
+              headers: ["Concept", "What it holds / does", "Maintenance & backup"],
+              rows: [
+                ["**Task space**", "Dedicated root folder for files created during each task (`YYYYMMDD_<task ID>-<name>/` for notes, scripts, reports, logs, and downloads), **kept separate from source code**.", "Pick a permanent folder with free space and **do not rename task folders**. Start with an empty folder, or back it up in a private Git repo for hand-written text/scripts while keeping large files ignored or listed in `LARGE_FILES.tsv` + NAS/drive."],
+                ["**Code repository**", "Your project's Git repo for source code, formal tests, and docs.", "Agents work on branches or Git worktrees here; keep experiment logs and downloads out."],
+                ["**Session workspace**", "Temporary folder or worktree for a single agent run—like scratch paper on your desk.", "No long-term backup needed; anything worth keeping belongs in the task space."],
+                ["**Setup layers (Project / Mine)**", "Project layer stores shared goals, policies, and team resources; your personal layer stores paths on your own machines so teammates never overwrite each other.", "Managed under **Settings → Setup / Resources**."],
+                ["**Gate commands & secret refs**", "Gate commands tell agents which checks to run before handoff; secret refs record only variable names like `env:HF_TOKEN`, never raw credentials.", "Registered in **Settings → Setup / Resources** as needed."]
+              ]
+            },
+            {
+              type: "admonition",
+              kind: "tip",
+              title: "Start a versioned task space in 1 minute (ark-taskspace-template)",
+              body: "Use the public GitHub template [`MasterYip/ark-taskspace-template`](https://github.com/MasterYip/ark-taskspace-template)—pre-configured with `.gitignore` (tracks hand-written `.md`/`.py`/`.sh`/`.tex`, ignores weights/videos/downloads), a 5 MB & secret pre-commit guard, `_template/` layout, and `tools/taskspace.py`. With a Git remote configured, ARK checks and syncs every **3 days** by default."
+            },
+            {
+              type: "code",
+              title: "Create a private task-space repo from the template (optional)",
+              lang: "bash",
+              code: `# 1. Create a PRIVATE task-space repo from the public template
+gh repo create <owner>/<project>-taskspace --private --template MasterYip/ark-taskspace-template
+
+# 2. Clone it to your chosen task-space path and enable the pre-commit guard
+git clone https://github.com/<owner>/<project>-taskspace.git ~/ark-tasks/<project>
+cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -File tools/install-hooks.ps1`
+            }
+          ]
         }
       ]
     },
