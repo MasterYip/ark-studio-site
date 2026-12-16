@@ -328,10 +328,14 @@ footer a{color:var(--sub)}
 .pillar-wide .pillar-copy p{grid-column:2;grid-row:1 / span 2;align-self:end}
 .agents-visual{position:relative;aspect-ratio:2.4/1;min-height:260px;border-color:#1b2331;
   background:radial-gradient(ellipse at 50% 55%,#0a1428,transparent 70%),linear-gradient(#05070c,#070a12)}
-.agents-visual .agents-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.agents-fallback{list-style:none;margin:0;padding:22px;display:grid;gap:10px;font:600 .9rem var(--mono);color:#a9b4c6}
+.agents-visual .agents-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .32s ease;pointer-events:none}
+.agents-visual.is-live .agents-3d-canvas{opacity:1;pointer-events:auto}
+.agents-fallback{list-style:none;margin:0;padding:22px;display:grid;gap:10px;font:600 .9rem var(--mono);color:#a9b4c6;transition:opacity .25s ease}
+.agents-visual.is-loading .agents-fallback{opacity:.55;animation:agents-pulse 1.6s ease-in-out infinite}
+@keyframes agents-pulse{0%,100%{opacity:.45}50%{opacity:.78}}
 .agents-fallback b{color:var(--c);margin-right:8px}
 .agents-visual.is-live .agents-fallback,.promo-2d-stage.is-live .agents-fallback{display:none}
+@media(prefers-reduced-motion:reduce){.agents-visual .agents-3d-canvas{transition:none}.agents-visual.is-loading .agents-fallback{animation:none;opacity:.7}}
 
 /* Pillars 02 & 03: crisp 2D promo-composition stages (promo-pillars-2d.js). */
 .promo-2d-stage{position:relative;border-color:#182132;background:linear-gradient(#0c1017,#0a0d13);overflow:hidden}

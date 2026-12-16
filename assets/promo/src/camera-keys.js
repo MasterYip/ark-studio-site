@@ -77,14 +77,32 @@ export function normalize(spec) {
 }
 
 let overrides = null;
+let overridesPromise = null;
 /** The override path for a shot from src/camera-overrides.json, or null (the film's own camera). */
 export async function loadOverride(shot) {
-  if (!overrides) {
-    overrides = fetch(new URL("./camera-overrides.json", import.meta.url), { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  let data = overrides;
+  if (!data) {
+    if (!overridesPromise) {
+      overridesPromise = fetch(new URL("./camera-overrides.json", import.meta.url))
+        .then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        })
+        .then((json) => {
+          overrides = json && typeof json === "object" ? json : {};
+          return overrides;
+        })
+        .catch(() => ({}))
+        .finally(() => { overridesPromise = null; });
+    }
+    data = await overridesPromise;
   }
-  const spec = pickShot(await overrides, shot);
-  return spec ? normalize(spec) : null;
+  try {
+    const spec = pickShot(data, shot);
+    return spec ? normalize(spec) : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The path for a shot out of any of the override formats, or null. */
