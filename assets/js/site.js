@@ -523,6 +523,19 @@
     }).catch(function () { /* keep the default */ });
   }
 
+  // ------------------------------------------------- analytics download clicks
+  document.addEventListener("click", function (e) {
+    var link = e.target && e.target.closest ? e.target.closest("a[data-asset], #hero-download") : null;
+    if (!link || typeof window.gtag !== "function") return;
+    try {
+      window.gtag("event", "download_click", {
+        platform: link.getAttribute("data-asset") || (link.id === "hero-download" ? "hero" : "unknown"),
+        asset_label: (link.title || link.textContent || "").trim().slice(0, 120),
+        link_url: link.href || "",
+      });
+    } catch (err) { /* ignore analytics errors */ }
+  });
+
   // ------------------------------------------------- release asset links
   // Asset names carry the version, so the links are resolved from the latest
   // release. Without the API (offline, rate limit) they stay on the release page.

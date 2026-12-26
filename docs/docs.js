@@ -413,6 +413,14 @@ function setRoute(chapterId, anchor = "") {
     history.pushState(null, "", targetHash);
   }
   renderRoute(chapterId, anchor, true);
+  if (typeof window.gtag === "function") {
+    try {
+      window.gtag("event", "docs_section_view", {
+        section_id: anchor ? `${chapterId}/${anchor}` : chapterId,
+        chapter_id: chapterId,
+      });
+    } catch (_e) { /* ignore analytics errors */ }
+  }
 }
 
 // Render Sidebar
