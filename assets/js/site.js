@@ -80,7 +80,7 @@
     "hl.grid.s2": "展开态高度",
     "hl.grid.s3": "默认可视放大",
     "hl.grid.btn": "打开实时预览与网格切换 →",
-    "rm.bar": "地图 › 路线图 · 全视口零滚动 · 作用域：全部研究线",
+    "rm.bar": "地图 › 路线图 · 真实 layoutRoadmap() 引擎 · 轨道复用 · 14 天停滞标 · Diff 审批",
     "rm.m.cur": "当前基线",
     "rm.m.diff": "建议 Diff",
     "rm.m.acc": "已采纳",

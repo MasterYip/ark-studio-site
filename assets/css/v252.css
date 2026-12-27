@@ -36,6 +36,110 @@
   background: var(--green);
 }
 
+/* ------------------------------------------- Real ARK Roadmap token bridge (assets/css/graph-roadmap.css) */
+.rm-live-root {
+  --panel: var(--card);
+  --muted: var(--mute);
+  --sem-ok: var(--green);
+  --sem-error: var(--red);
+  --sem-comment: var(--violet);
+  --fs-sm: 13px;
+  --fs-xs: 11.5px;
+  --fs-2xs: 10px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+}
+.rm-live-root[hidden] {
+  display: none !important;
+}
+.rm-live-root .graph-roadmap.rm-inline-box {
+  position: relative;
+  inset: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+}
+.rm-live-root .graph-roadmap-head {
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--bg);
+}
+.rm-live-root .graph-roadmap-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: auto;
+  touch-action: pan-x pan-y;
+  cursor: default;
+  background: var(--bg);
+}
+.rm-live-root .graph-roadmap-lanes,
+.rm-live-root .graph-roadmap-lanes-cap,
+.rm-live-root .graph-roadmap-dates,
+.rm-live-root .rm-lane-card {
+  background: var(--bg);
+}
+.rm-live-root .rm-edge {
+  transition: none;
+}
+.rm-live-root .rm-tracing .rm-edge {
+  transition: opacity 0.14s ease, stroke-width 0.14s ease;
+}
+.rm-live-root .rm-scan-cursor {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.rm-live-root .rm-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+  color: var(--sub);
+  font: 600 11px var(--mono);
+}
+.rm-live-root .btn.sm {
+  cursor: pointer;
+  color: var(--ink);
+  font: 550 11.5px var(--font);
+}
+.rmx-real-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--card2);
+}
+.rmx-scrub-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .promo-board-bar .pbb-crumb { display: none; }
+  .promo-board-bar { justify-content: center; }
+  .rmx-scrub-group input[type="range"] { min-width: 140px; }
+}
+.rmx-scrub-group input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 90px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 20px;
+}
+
 /* ------------------------------------------- Interactive Animated Roadmap Hero (RG-376) */
 .rmx-card {
   margin: 0 0 22px;

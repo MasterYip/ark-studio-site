@@ -300,8 +300,8 @@ const MIND_CHROME = {
   zh: {
     crumb: "ARK Studio · 专题思维导图  /  M3 美术返工与决策因果链",
     crumbShort: "专题思维导图",
-    crumbRoadmap: "ARK Studio · 专题路线图  /  地平线计划（可交互演进）",
-    crumbRoadmapShort: "专题路线图",
+    crumbRoadmap: "ARK Studio · 路线图  /  工作台与同步演进（真实引擎）",
+    crumbRoadmapShort: "路线图",
     tabCausal: "因果图谱",
     tabRework: "返工追踪",
     tabRoadmap: "路线图",
@@ -309,7 +309,7 @@ const MIND_CHROME = {
   en: {
     crumb: "ARK Studio · Topic Mind Graph  /  M3 Rework & Decision Trace",
     crumbShort: "Mind Graph",
-    crumbRoadmap: "ARK Studio · Topic Roadmap  /  Project Horizon (Interactive)",
+    crumbRoadmap: "ARK Studio · Roadmap  /  Workbench & Sync (Live Engine)",
     crumbRoadmapShort: "Roadmap",
     tabCausal: "Causal Graph",
     tabRework: "Rework Loop",
@@ -702,21 +702,21 @@ function initMindStage(el) {
     return { ...r, img };
   });
 
-  // Top chrome bar with 3 slices: Causal Graph | Rework Loop | Roadmap
+  // Top chrome bar with 3 slices: Roadmap (default 1st slice!) | Causal Graph | Rework Loop
   const bar = document.createElement("div");
   bar.className = "promo-board-bar";
   bar.innerHTML =
     '<span class="pbb-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
     '<span class="pbb-crumb"></span>' +
     '<div class="pbb-tabs" role="group">' +
-      '<button type="button" class="pbb-tab" data-mind-mode="causal" aria-pressed="true"></button>' +
+      '<button type="button" class="pbb-tab" data-mind-mode="roadmap" aria-pressed="true"></button>' +
+      '<button type="button" class="pbb-tab" data-mind-mode="causal" aria-pressed="false"></button>' +
       '<button type="button" class="pbb-tab" data-mind-mode="rework" aria-pressed="false"></button>' +
-      '<button type="button" class="pbb-tab" data-mind-mode="roadmap" aria-pressed="false"></button>' +
     '</div>';
   const crumbEl = bar.querySelector(".pbb-crumb");
+  const btnRoadmap = bar.querySelector('[data-mind-mode="roadmap"]');
   const btnCausal = bar.querySelector('[data-mind-mode="causal"]');
   const btnRework = bar.querySelector('[data-mind-mode="rework"]');
-  const btnRoadmap = bar.querySelector('[data-mind-mode="roadmap"]');
 
   const wrap = document.createElement("div");
   wrap.className = "promo-2d-canvas-wrap";
@@ -732,7 +732,7 @@ function initMindStage(el) {
 
   const PERIOD = 12.0;
   let t = 0.9;
-  let pinnedMode = null; // null = auto causal/rework cycle, or "causal" | "rework" | "roadmap"
+  let pinnedMode = roadmapHost ? "roadmap" : null; // default 1st slice = Roadmap!
   let cssW = 0, cssH = 0, dpr = 1;
   let visible = false, raf = 0, last = performance.now();
 

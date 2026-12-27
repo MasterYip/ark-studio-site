@@ -24,6 +24,7 @@
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="stylesheet" href="assets/css/ark-ui.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/graph-roadmap.css">
 <link rel="stylesheet" href="assets/css/v252.css">
 <script>
   // Theme and language before first paint: stored choice, else the system.
@@ -174,64 +175,12 @@
         <li><svg aria-hidden="true"><use href="#i-inbox"/></svg><h3 data-i18n="lines.p3.t">Needs you, grouped by line</h3><p data-i18n="lines.p3.p">On Home, Review and My Board, decisions, reviews and agent questions are grouped by research line and can be filtered by line.</p></li>
         <li><svg aria-hidden="true"><use href="#i-pin"/></svg><h3 data-i18n="lines.p4.t">Pin a line as a topic</h3><p data-i18n="lines.p4.p">A pinned line gets its own topic page with graph, document and timeline views. The topic continues to follow the tag, so newly tagged nodes are included automatically.</p></li>
       </ul>
-      <div class="v252-panel" id="rm-panel" data-mode="diff">
+      <div class="v252-panel">
         <div class="v252-bar">
           <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="crumb" data-i18n="rm.bar">Map › Roadmap · Zero-scroll viewport · Scoped: All lines</span>
-          <div class="v252-tabs" role="group" aria-label="Roadmap view mode">
-            <button type="button" data-rm-view="current" aria-pressed="false" data-i18n="rm.m.cur">Current</button>
-            <button type="button" data-rm-view="diff" aria-pressed="true" data-i18n="rm.m.diff">Proposed Diff</button>
-            <button type="button" data-rm-view="accepted" aria-pressed="false" data-i18n="rm.m.acc">Accepted</button>
-          </div>
-          <button type="button" class="v252-btn" id="rm-update-btn" data-i18n="rm.btn.update">↻ Update roadmap</button>
+          <span class="crumb" data-i18n="rm.bar">Map › Roadmap · Real layoutRoadmap() engine · Track reuse · 14d stalled · Diff</span>
         </div>
-        <div class="v252-body">
-          <div class="rm-grid">
-            <div class="rm-canvas">
-              <div class="rm-head-dates"><span>LANE</span><span>W1 · Plan</span><span>W2 · Build</span><span>W3 · Verify</span><span>W4 · Release</span></div>
-              <div class="rm-lane">
-                <div class="rm-lane-label"><code>main</code><small data-i18n="rm.l1.sub">Primary line</small></div>
-                <div class="rm-lane-track">
-                  <span class="rm-node done"><i></i>M1 Spec</span>
-                  <span class="rm-node active"><i></i>M2 Core</span>
-                  <span class="rm-node proposed-add"><i></i>+ M3 Eval Gate</span>
-                </div>
-              </div>
-              <div class="rm-lane">
-                <div class="rm-lane-label"><code>branch:m3-art</code><small data-i18n="rm.l2.sub">Branched swimlane</small></div>
-                <div class="rm-lane-track">
-                  <span class="rm-node done"><i></i>Concept</span>
-                  <span class="rm-stall-badge" data-i18n="rm.stall">|| Stalled 14d</span>
-                  <span class="rm-node proposed-rem">Old Rig Draft</span>
-                </div>
-              </div>
-              <div class="rm-lane">
-                <div class="rm-lane-label"><code>release/bench</code><small data-i18n="rm.l3.sub">Derived slice</small></div>
-                <div class="rm-lane-track">
-                  <span class="rm-node active"><i></i>Smoke Suite</span>
-                  <span class="rm-node proposed-add"><i></i>+ Public Tag v2.5.2</span>
-                </div>
-              </div>
-            </div>
-            <div class="rm-diff-card">
-              <div class="rm-diff-head">
-                <strong data-i18n="rm.diff.t">Current vs Proposed Diff</strong>
-                <button type="button" class="v252-btn accept" id="rm-accept-btn" data-i18n="rm.btn.accept">Accept proposed diff</button>
-              </div>
-              <div class="rm-diff-list">
-                <div class="rm-diff-row add">+ ADD · M3 Eval Gate (main · W3)</div>
-                <div class="rm-diff-row add">+ ADD · Public Tag v2.5.2 (release/bench · W4)</div>
-                <div class="rm-diff-row rem">− MERGE · Old Rig Draft → M3 Eval Gate</div>
-                <div class="rm-diff-row" data-i18n="rm.diff.guard">Human-only redline: never auto-approved</div>
-              </div>
-              <div class="rm-meta-strip">
-                <span id="rm-status-text">Reviewing proposal: +2 milestones / −1 merged legacy node</span>
-                <span data-i18n="rm.meta.budget">linear → sqrt soft budget</span>
-                <span data-i18n="rm.meta.hubs">Hubs 4–34 px</span>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div id="product-roadmap-mount" class="rmx-card rmx-embedded" aria-label="Interactive real ARK Studio Roadmap"></div>
       </div>
 
       <div class="lines-shots">
@@ -754,6 +703,7 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
 
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/v252-demo.js" defer></script>
+<script type="module" src="assets/js/roadmap-hero.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <script type="module" src="assets/js/ark-live.js"></script>
 </body>
