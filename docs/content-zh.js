@@ -105,10 +105,10 @@ const WORKER_SVG_ZH = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/
 export const CONTENT_ZH = {
   groups: [
     { id: "start", title: "快速入门", chapters: ["getting-started"] },
-    { id: "workflows", title: "工作流与协作", chapters: ["roadmap-and-diff", "autonomy-and-plugins"] },
-    { id: "deploy", title: "部署与组网", chapters: ["server-setup", "tunnel-devices", "remote-worker", "multi-user"] },
-    { id: "agents", title: "智能体与算力", chapters: ["agent-providers", "agent-api", "gpu-cluster"] },
-    { id: "ref", title: "参考与排错", chapters: ["cli-reference", "troubleshooting"] }
+    { id: "workflows", title: "工作流与安全", chapters: ["roadmap-and-diff", "autonomy-security", "home-and-plugins"] },
+    { id: "deploy", title: "部署与组网", chapters: ["server-setup", "device-networking", "multi-user"] },
+    { id: "agents", title: "智能体与算力", chapters: ["agent-providers", "gpu-cluster"] },
+    { id: "ref", title: "参考与排错", chapters: ["agent-api", "cli-reference", "troubleshooting"] }
   ],
   chapters: [
     // =========================================================================
@@ -118,7 +118,7 @@ export const CONTENT_ZH = {
       id: "getting-started",
       shortTitle: "快速入门与架构",
       title: "快速入门与架构",
-      subtitle: "3 分钟建立 ARK Studio 整体心智模型：从单机桌面工作台，到多人远程服务器、内网 Worker 节点与 GPU 算力队列。",
+      subtitle: "从产品定位、双模式与端形态到 60 秒安装：面向研究者、团队负责人、运维与开发者的统一入口。",
       tags: ["零 Python 依赖", "单 Go 二进制", "SQLite"],
       sections: [
         {
@@ -276,20 +276,87 @@ git clone https://github.com/<你的用户名>/<项目名>-taskspace.git ~/ark-t
 cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell -File tools/install-hooks.ps1`
             }
           ]
+        },
+        {
+          id: "reading-paths",
+          title: "目标读者与阅读路径",
+          blocks: [
+            {
+              type: "table",
+              headers: ["读者角色", "核心关切", "推荐章节"],
+              rows: [
+                ["**研究者 / 开发者**", "管住多智能体、实验证据与路线图，手机快速验收", "`01` 入门 → `02` 图谱与路线图 → `04` 主页与插件 → `08` 提供方"],
+                ["**课题组 PI / 团队负责人**", "定位差异、数据主权、权限红线与多人协作", "`01` 架构 → `03` 安全与红线 → `07` 多用户与热备 → `12` 边界"],
+                ["**运维 / 实验室网管**", "自托管 HTTPS、出站组网、备份与故障切换", "`05` 服务器部署 → `06` Tunnel 与 Worker → `07` 备份热备 → `11` CLI"],
+                ["**Agent / 插件开发者**", "HTTP/MCP 契约、沙箱插件与定时任务", "`03` 沙箱与红线 → `04` 插件清单 → `10` Agent API 与 MCP"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "modes-and-clients",
+          title: "简单模式 vs 完整模式与客户端矩阵",
+          blocks: [
+            {
+              type: "table",
+              headers: ["维度", "简单模式（Simple Mode）", "完整模式（Full Mode）"],
+              rows: [
+                ["**界面心智**", "精简三栏：**首页 · 地图 · 会话**，卡片内直接验收与决策", "完整 7 工作区 + 桌面 `>980px` VS Code 式可拖拽多面板工作台"],
+                ["**首页形态**", "阅读流 / 热榜 / 瀑布流，零门槛处理待办", "12 栏可自定义 Bento 看板与 Agent/GPU/设备实时监控台"],
+                ["**适用人群**", "导师/PI、移动端、初次体验者", "重度研发、多仓库调试、编辑器/终端/Git 图谱用户"]
+              ]
+            },
+            {
+              type: "table",
+              headers: ["端形态", "发行与接入", "状态"],
+              rows: [
+                ["**Web / PWA**", "现代桌面/移动浏览器；`≤760px` 自动切换移动布局，HTTPS 下可安装", "已发布 (`v2.5.2`)"],
+                ["**桌面端 (Tauri 2)**", "Windows x64 / macOS (ARM & Intel) / Linux (`.deb` / `.AppImage`)，内置本地 `ark-server`", "已发布（**未代码签名**，首次需 SmartScreen / Gatekeeper 确认）"],
+                ["**Android 原生**", "Android 8+ 单 `.apk`，支持默认简单 / 高级完整 / Web 三模式与平板 `≥720dp` 分栏", "已发布 (`v2.5.2`)"],
+                ["**iOS 原生**", "SwiftUI Phase-1 壳，对齐扫码与安全验签架构", "**适配/审计中**（尚未正式发版）"],
+                ["**无头服务端**", "`ark-server` 单 Go 二进制 + `ark-worker` 出站代理", "已发布 (`v2.5.2`)"]
+              ]
+            },
+            {
+              type: "admonition",
+              kind: "note",
+              title: "核心边界（Non-Goals）",
+              body: "ARK Studio **不替代 Git 托管平台**（Git Graph 为只读）、**不托管模型账单**、**不替代 Slurm**，且不承诺无服务端的完全离线运行。完整边界与 `v2.5.2` / `v2.5.3` 区分见 **第 12 章「排错、边界与常见问题」**。"
+            }
+          ]
         }
       ]
     },
 
     // =========================================================================
-    // 2. 路线图与 Diff 采纳
+    // 2. 图谱、路线图与 Diff 采纳
     // =========================================================================
     {
       id: "roadmap-and-diff",
-      shortTitle: "路线图与 Diff 采纳",
-      title: "路线图与 Diff 采纳",
-      subtitle: "使用分支泳道、14 天停滞红虚线标、一键更新与 Web/Android 双端 Current vs Proposed Diff 原子采纳来演进项目与作用域路线图。",
-      tags: ["路线图", "Diff 审批", "Web 与 Android"],
+      shortTitle: "图谱与路线图",
+      title: "图谱、路线图与 Diff 采纳",
+      subtitle: "同一张图谱（Schema v12）投影为研究线树、Force/Mind 视图与演进式路线图；支持 14 天停滞标、一键更新、双阶段审阅与 Current vs Proposed Diff 原子采纳。",
+      tags: ["Schema v12", "路线图", "Diff 审批", "双阶段审阅"],
       sections: [
+        {
+          id: "graph-model",
+          title: "统一研究图谱与多视图投影",
+          blocks: [
+            {
+              type: "p",
+              text: "ARK Studio 以 **21 类标准节点**（问题、论断、证据、实验、任务、决策、里程碑、产物等）、**17 种关系**与 **8 种状态**沉淀完整研究链路，统一使用 `[[UID]]` 内联引用。同一批节点可无缝投影为 **Force（2D/3D）、Mind 导图、节点图、路线图、看板与活文档**。"
+            },
+            {
+              type: "list",
+              items: [
+                "**研究线标签（`branch:*`）**：通过标签组织嵌套研究线树，可固定为动态规则专题。",
+                "**双阶段审阅与审阅组**：严格区分 `approval`（方案审批：`review → active`）与 `acceptance`（成果验收：`review → done`）；智能体进入 `review` 必填 **20–500 字符** `review_note`。",
+                "**决策与弃用（Dismiss）**：开放决策支持并列的 **标记已决策** 与 **弃用** 操作（Web 与 Android 同步）。",
+                "**枢纽强对比默认大小**：Web 与 Android 的 Force/3D 图谱统一默认 **枢纽强对比**（`4–34 px / linear / 0.90×`）。"
+              ]
+            }
+          ]
+        },
         {
           id: "scoped-roadmaps",
           title: "项目级与作用域路线图",
@@ -302,9 +369,8 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
               type: "list",
               items: [
                 "**分支泳道复用**：子研究线自动复用纵向泳道空间，复杂长项目依然清晰紧凑。",
-                "**14 天停滞红虚线暂停标**：连续 ≥14 天无推进的泳道在 Web 与 Android 同步标出红虚线 `||` 暂停标记。",
-                "**分段自适应软上限**：采用 `linear → sqrt` 软预算，小图舒展、大图收敛。",
-                "**枢纽强对比默认大小**：Web 与 Android 的 Force/3D 图谱统一默认 **枢纽强对比**（`4–34 px / linear / 0.90×`）。"
+                "**14 天停滞红虚线暂停标**：连续 ≥14 天（UTC）无推进的泳道在 Web 与 Android 同步标出红虚线 `||` 暂停标记。",
+                "**分段自适应软上限**：采用 `linear → sqrt` 软预算，小图舒展、大图收敛。"
               ]
             }
           ]
@@ -321,7 +387,7 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
               type: "admonition",
               kind: "important",
               title: "人工专用硬红线（roadmap_proposal_human_only）",
-              body: "路线图修改提案始终禁止自动审批。请在 Web 或 Android 审阅 **Current vs Proposed Diff**（`+ 新增` / `− 移除` 高亮），确认无误后点击 **采纳** 原子落盘。"
+              body: "路线图修改提案始终禁止自动审批。请在 Web 或 Android 审阅 **Current vs Proposed Diff**（`+ 新增` / `− 移除` 高亮），确认无误后点击 **采纳** 原子落盘（含过期冲突拦截）。"
             }
           ]
         }
@@ -329,22 +395,42 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
     },
 
     // =========================================================================
-    // 3. 自动审批红线、自定义主页与插件
+    // 3. 安全模型、权限与可控自治
     // =========================================================================
     {
-      id: "autonomy-and-plugins",
-      shortTitle: "红线、主页与插件",
-      title: "自动审批红线、自定义主页与插件",
-      subtitle: "配置 off/shadow/auto 可控自治与 7 条硬安全红线、12 栏实时预览主页、第三方插件 homeWidgets 以及托管 Auto-Research/RSI 闭环。",
-      tags: ["安全红线", "homeWidgets", "Auto-Research"],
+      id: "autonomy-security",
+      shortTitle: "安全与可控自治",
+      title: "安全模型、权限与可控自治",
+      subtitle: "三轴授权（凭证 × 项目 6 项能力 × GPU 作用域）、默认关闭策略、off/shadow/auto 与 7 条不可绕过硬安全红线。",
+      tags: ["三轴授权", "7 条硬红线", "自动审批", "沙箱安全"],
       sections: [
+        {
+          id: "three-axis-auth",
+          title: "三轴授权模型与默认安全基线",
+          blocks: [
+            {
+              type: "p",
+              text: "每个请求必须同时通过三道独立门禁：**Axis 1 凭证通道上限** × **Axis 2 项目 6 项能力** × **Axis 3 硬件/GPU 作用域**。服务器默认仅绑定 `127.0.0.1`（无账号认证时拒绝启动公网监听）；GPU 探测、用户插件、自动审批、Auto-Research、Cloudflare Tunnel 与可选官方插件全部**默认关闭**。"
+            },
+            {
+              type: "table",
+              headers: ["安全轴", "控制维度", "关键默认与硬边界"],
+              rows: [
+                ["**Axis 1 · 凭证**", "浏览器会话 / `arka_…`（`read`/`write`/`admin`/`settings:write`） / 任务只读令牌 / 配对手机 `arkm_…`", "仅浏览器会话可写 `/api/org/*`、管令牌与开终端；`write` 剥离项目管理权"],
+                ["**Axis 2 · 项目**", "`edit_graph`、`edit_files`、`run_agents`、`use_gpu`、`manage_project`、`manage_members`", "未授权项目统一 `404` 防枚举；`org viewer` 全局只读；`write` 默认 `use_gpu: false`"],
+                ["**Axis 3 · 硬件**", "`gpu_servers.yaml` 五级作用域（`owner`/`users`/`projects`/`project`/`all`）", "多用户模式默认 `owner` 私有；非管理员自动脱敏 SSH 主机/端口/路径"],
+                ["**沙箱与隔离**", "Linux 账号隔离、插件 `iframe` 沙箱、订阅导入净化", "严禁 `root` 终端；插件 `connect-src 'none'`；订阅导入 `O_NOFOLLOW` + 8 MiB + 脱敏"]
+              ]
+            }
+          ]
+        },
         {
           id: "auto-approval-redlines",
           title: "自动审批三档模式与 7 条硬安全红线",
           blocks: [
             {
               type: "p",
-              text: "个人助手自动审批提供三档模式：**`off`**（纯人工）、**`shadow`**（影子演练记录建议不写入）与 **`auto`**（低风险事项进入 **60 秒冷静期**，支持一键取消/撤回、保留待处理未读记录、**弃用（Dismiss）** 决策及严格跨阶段红线隔离）。"
+              text: "个人助手自动审批默认关闭，提供三档模式：**`off`**（纯人工）、**`shadow`**（影子演练记录建议不写入）与 **`auto`**（仅低风险事项进入 **60 秒冷静期**，支持一键取消/撤回、保留待处理未读记录、**弃用（Dismiss）** 决策及严格跨阶段隔离）。以下 **7 条确定性 Go 规则红线** 不可被 LLM 置信度或偏好学习覆盖："
             },
             {
               type: "table",
@@ -352,7 +438,7 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
               rows: [
                 ["1", "`p0_importance`", "P0 最高优先级事项永不自动审批"],
                 ["2", "`explicit_human_tag`", "带 `needs:human` 或 `auto-approve:never` 标签强制人工处理"],
-                ["3", "`high_risk_domain`", "拦截生产部署、`systemctl` / `ark-server@`、删库、force-push、公开发布、凭证权限与付费操作"],
+                ["3", "`high_risk_domain`", "拦截生产部署、`systemctl` / `ark-server@`、删库、`rm -rf`、force-push、公开发布、凭证权限与付费操作"],
                 ["4", "`no_recommended_option`", "开放决策缺少明确推荐选项时永不自动拍板"],
                 ["5", "`open_comments_or_failed_checks`", "存在未通过声明核验或未解决人工批注时强制拦截"],
                 ["6", "`consecutive_limit`", "防自审批循环与连续自动审批次数熔断上限"],
@@ -362,12 +448,65 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
           ]
         },
         {
-          id: "home-widgets-api",
-          title: "12 栏自定义主页与插件声明（contributes.homeWidgets）",
+          id: "rsi-loop",
+          title: "Auto-Research / RSI 闭环（默认关闭）",
           blocks: [
             {
               type: "p",
-              text: "通过双列 **主页布局** 编辑器（左侧 12 栏交互线框预览 + 右侧控件芯片开关）统一自定义单项目首页与跨项目总看板。Manifest v2 插件可声明自定义控件，并接入 9 处右键菜单扩展点（`node/context`、`resource/context`、`session/context`、`explorer/context`、`topic/context`、`home/widget/context`、`statusBar/menu` 等）。"
+              text: "托管 **Auto-Research / RSI** 自动研究循环内置收敛曲线、运行历史与暂停/继续/停止控制（Web 与 Android 同步），并强制执行 **5 条硬红线**：`readonly_path`、`leakage`、`budget_exhausted`、`protected_branch_or_governance`、`stall_or_target`。"
+            },
+            {
+              type: "admonition",
+              kind: "note",
+              title: "版本边界说明",
+              body: "`v2.5.2` 已包含上述托管闭环与 5 条硬红线；`HistorySnapshot` 退火预算 `b_t`、`prune_set` 硬拒、只读 `eval_command` 校验器与独立 Critic 钩子属于主干后续 **`v2.5.3` 计划/开发中** 能力，尚未打入 `v2.5.2` 安装包。"
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 4. 工作台定制、活文档与插件
+    // =========================================================================
+    {
+      id: "home-and-plugins",
+      shortTitle: "主页、活文档与插件",
+      title: "工作台定制、活文档与插件生态",
+      subtitle: "自定义 12 栏首页与总看板、跨端同步 Token 曲线、活文档与单节点只读分享链接，以及沙箱插件 Manifest v2 与菜单扩展。",
+      tags: ["12 栏主页", "活文档", "homeWidgets", "沙箱插件"],
+      sections: [
+        {
+          id: "home-layout-and-prefs",
+          title: "12 栏自定义主页、主题与 Token 曲线",
+          blocks: [
+            {
+              type: "p",
+              text: "通过双列 **主页布局** 编辑器（左侧 12 栏交互线框预览 + 右侧控件芯片开关，防重叠自动推下）分别定制单项目首页与跨项目总看板（单用户持久化上限 **8,192 B**）。**Style Design** 提供 6 套内置风格与亮/暗成对主题；**Token 曲线** 平滑系数（EMA `0.0–0.95`）、`linear|sqrt|log` 纵轴与默认窗口均随账号跨 Web、桌面与 Android 同步。"
+            }
+          ]
+        },
+        {
+          id: "living-docs-sharing",
+          title: "活文档、富媒体预览与单节点分享",
+          blocks: [
+            {
+              type: "list",
+              items: [
+                "**Markdown 活文档**：支持表格、KaTeX 公式、Mermaid 图表、`[[节点引用]]`、分栏同步滚动与可选 **节点 Git 文本历史**（默认关闭）。",
+                "**沙箱 HTML 与 PDF 灯箱**：HTML 附件经剥离认证 Cookie 的隔离代理预览（链接有效期 **30 分钟**，打开期间自动续期）；PDF 支持全屏灯箱与 `>=20 MiB` 体积提示。",
+                "**导出与公开只读分享**：可导出 Markdown+媒体 ZIP 包或完整项目备份 ZIP；任意单个节点可生成**只读、可吊销**的公开分享链接，不暴露其余项目内容。"
+              ]
+            }
+          ]
+        },
+        {
+          id: "home-widgets-api",
+          title: "官方可选插件与 Manifest v2（contributes.homeWidgets）",
+          blocks: [
+            {
+              type: "p",
+              text: "可选官方插件默认关闭，可在 **设置 → 插件** 按需启用：**Git Graph**（只读跨设备统一仓库卡片与 Unified/Split Diff）与 **便签看板（Sticky Notes Board）**（将活文档节点固定至首页智能密铺便签）。第三方插件运行在无 `allow-same-origin`、`connect-src 'none'` 的沙箱 `iframe` 中（包上限 **2 MB**），可声明 12 项细粒度权限、自定义控件及 **9 处菜单扩展点**（`node/context`、`resource/context`、`session/context`、`explorer/context`、`topic/context`、`home/widget/context`、`inspector/title`、`editor/title`、`statusBar/menu`）。"
             },
             {
               type: "code",
@@ -398,19 +537,9 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
             },
             {
               type: "admonition",
-              kind: "tip",
-              title: "官方「便签看板」插件与 Token 曲线偏好同步",
-              body: "在 **设置 → 插件** 开启默认关闭的 **便签看板（Sticky Notes Board）**，即可将活文档节点固定为首页智能密铺便签；**Token 曲线** 平滑系数（EMA）、`linear|sqrt|log` 纵轴与默认窗口均随账号跨 Web、桌面端与 Android 自动同步。"
-            }
-          ]
-        },
-        {
-          id: "rsi-and-queue",
-          title: "Auto-Research / RSI 闭环与统一 Queue",
-          blocks: [
-            {
-              type: "p",
-              text: "托管 **Auto-Research / RSI** 循环内置收敛曲线、退火预算（`b_t`）、`HistorySnapshot`、`prune_set` 硬拒、可选只读 `eval_command` 校验器与 fail-closed Critic 钩子，并支持暂停/继续/停止。GPU、CPU、DAG 与外部 `external_watch` webhook 任务统一纳入 **ARK Queue**，完工自动唤醒跨项目会话。"
+              kind: "note",
+              title: "分插件统一设置子视图（v2.5.3 计划中）",
+              body: "按插件拆分的 `#/settings/plugins/<pluginId>` 声明式设置页与 `prefs.plugin_configs` 账号同步覆写属于 `v2.5.3` 开发分支能力，尚未随 `v2.5.2` 发布。"
             }
           ]
         }
@@ -418,7 +547,7 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
     },
 
     // =========================================================================
-    // 4. 远程服务器部署
+    // 5. 远程服务器部署
     // =========================================================================
     {
       id: "server-setup",
@@ -465,7 +594,7 @@ curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/inst
                   label: "手动 .tar.gz / .deb",
                   lang: "bash",
                   code: `# --- 方式 A：Linux .tar.gz 压缩包 ---
-VER="2.1.15"
+VER="2.5.2"   # 替换为最新 Release 版本号
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/ark-server-\${VER}-linux-amd64.tar.gz"
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/SHA256SUMS.txt"
 sha256sum -c SHA256SUMS.txt --ignore-missing
@@ -655,7 +784,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/ark.example.com/privkey.pem;
 
     # 允许图片、视频与导出包上传（避免 413 Request Entity Too Large）
-    client_max_body_size 50M;
+    client_max_body_size 64M;   # 对齐 base64 上传上限 64 MB；大视频流式上传可调至 2G
 
     location / {
         proxy_pass http://127.0.0.1:8890;
@@ -694,37 +823,33 @@ ssh -N -L 8890:127.0.0.1:8890 user@your-server
     },
 
     // =========================================================================
-    // 5. Tunnel 设备组网
+    // 6. 设备组网：Tunnel 与远程 Worker
     // =========================================================================
     {
-      id: "tunnel-devices",
-      shortTitle: "Tunnel 设备组网",
-      title: "Tunnel 设备组网与跨设备 Git",
-      subtitle: "通过出站 WSS 将任意 Windows、macOS、Linux 电脑接入为 SSH 等效远程设备，支持会话软亲和、「我的设备」管理与跨设备 Git 图谱 Diff。",
-      tags: ["ark-server device", "MCP", "Git Graph"],
+      id: "device-networking",
+      shortTitle: "设备组网 (Tunnel/Worker)",
+      title: "设备组网：桌面直连、Tunnel 与远程 Worker",
+      subtitle: "推荐先用桌面端零命令图形化接入；无头 Linux/GPU 机器可通过主动出站 WSS 的 ark-worker 接入，统一支持会话软亲和、device CLI/MCP 与跨设备 Git Diff。",
+      tags: ["Tunnel", "ark-worker", "ark-server device", "MCP"],
       sections: [
         {
-          id: "my-devices-panel",
-          title: "「我的设备」与会话软亲和",
+          id: "tunnel-devices",
+          title: "桌面零命令接入、「我的设备」与 Tunnel 操作",
           blocks: [
             {
-              type: "p",
-              text: "在 **设置 → 个人 → 我的设备** 中，ARK 统一整合了远程 Tunnel 电脑与手机扫码配对。每台设备实时汇报系统、版本、同步文件数与最近在线时间；离线旧电脑默认从会话下拉框降噪隐藏（除非当前会话已绑定），并支持一键 **遗忘**（`DELETE /api/devices/{id}`）。"
+              type: "admonition",
+              kind: "tip",
+              title: "日常使用个人电脑？优先桌面端零命令接入",
+              body: "安装 ARK Studio 桌面应用后连接远程服务器，在界面勾选需要开放的本地项目目录即可自动通过出站 WSS 注册上线，无需手写 Token、无需开放公网端口。"
             },
             {
               type: "p",
-              text: "新建会话时可选择 **仅在服务器运行** 或绑定在线远程电脑（**会话软亲和**），悬浮 info 图标清晰对比「标准服务器会话」与「远程电脑会话」权限差异。"
-            }
-          ]
-        },
-        {
-          id: "device-cli-mcp",
-          title: "ark-server device CLI、REST 与 MCP 工具",
-          blocks: [
+              text: "在 **设置 → 个人 → 我的设备** 中，ARK 统一管理远程 Tunnel 电脑与手机扫码配对（实时汇报系统、版本、同步文件数与最近在线时间）。离线旧电脑默认从会话下拉框隐藏（除非当前会话已绑定），并可一键 **遗忘**（`DELETE /api/devices/{id}`）。新建会话可选择 **仅在服务器运行** 或绑定在线远程电脑（**会话软亲和**）。"
+            },
             {
               type: "code",
               lang: "bash",
-              title: "查看并操作已接入的 Tunnel 设备",
+              title: "ark-server device CLI 常用命令",
               code: `# 列出当前令牌可见的在线 Tunnel 设备
 ark-server device list
 
@@ -745,38 +870,16 @@ ark-server device job logs gpu-01 <job_id>`
               type: "table",
               headers: ["入口", "标识", "用途"],
               rows: [
-                ["MCP 工具", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "供全部 9 大统一 Harness 结构化调用"],
+                ["MCP 工具", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "供全部 9 类驱动 / 12 个内置 ACP 引擎结构化调用"],
                 ["REST 接口", "`$ARK_URL/api/agent/v1/devices/<id>/exec|jobs|fs`", "受调用令牌作用域约束的 HTTP 接口"],
-                ["清理设备", "`DELETE /api/devices/{id}`", "从 **我的设备** 一键遗忘离线记录"]
+                ["安全边界", "`--read-only` / `--no-exec`", "禁用回写本地或禁止远程命令执行（默认仅出站 WSS）"],
+                ["Git Diff", "官方插件 **Git Graph**", "多台设备上同一仓库自动合并，支持 Unified/Split Diff"]
               ]
             }
           ]
         },
         {
-          id: "cross-device-git",
-          title: "跨设备统一 Git 图谱与 Diff",
-          blocks: [
-            {
-              type: "p",
-              text: "在 **设置 → 插件** 启用可选官方插件 **Git Graph** 后，多台设备上同一仓库的检出将自动合并为一张卡片；支持内联切换设备、查看提交详情与 **Unified / Split** 文件 Diff。"
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // 6. 远程工作节点 (Worker)
-    // =========================================================================
-    {
-      id: "remote-worker",
-      shortTitle: "远程工作节点 (Worker)",
-      title: "远程工作节点 (Worker)",
-      subtitle: "通过出站 HTTPS/WSS 桥接把任意实验室电脑、工作站或无头 Linux 机器接入 ARK 服务器——无需开放入站端口，也无需在本机安装 AI CLI。",
-      tags: ["ark-worker", "出站 WSS", "多目录", "systemd"],
-      sections: [
-        {
-          id: "worker-overview",
+          id: "remote-worker",
           title: "工作原理",
           blocks: [
             {
@@ -1135,7 +1238,7 @@ ark-failover.sh demote`
       id: "agent-providers",
       shortTitle: "智能体提供方配置",
       title: "智能体提供方与工作树",
-      subtitle: "配置 Claude Code、Codex CLI、Gemini CLI、Antigravity CLI、Cursor Agent、DSH 与 OpenCode，配合 Git Worktree 隔离和多账号自动切换。",
+      subtitle: "统一覆盖 7 大原生工具（9 类上下文驱动）、12 个内置 ACP 引擎与 30 个 MCP 工具，配合 Git Worktree 隔离和多账号限额自动切换。",
       tags: ["Claude Code", "Codex", "Gemini CLI", "Worktree", "session-watch"],
       sections: [
         {
@@ -1144,7 +1247,7 @@ ark-failover.sh demote`
           blocks: [
             {
               type: "p",
-              text: "ARK 会以只读方式探测本机已安装的智能体 CLI（`GET /api/providers`，可在 **设置 → 提供方** 手动刷新）。每个 Harness 均支持绑定多个 **模型账号（Model Accounts）**（独立登录目录或 API 中转站），触及限额时可自动冷却并切至下一个账号。"
+              text: "ARK 注册了 **9 类上下文驱动**（其中 Antigravity 拆分为 ACP 与 Print 双驱动，另含通用 `acp:*` 覆盖 **12 个内置 ACP stdio 引擎**，可通过 `~/.ark/acp-engines.json` 扩展），并统一暴露 **30 个标准 MCP 工具**。系统只读探测本机已安装 CLI（`GET /api/providers`），每个工具支持绑定多个 **模型账号** 并自动限额切换；托管 Claude Code / Codex 会话支持跨重启 `session-relay` 存活。"
             },
             {
               type: "table",
@@ -1295,7 +1398,220 @@ ark-server session-watch --id ark-ses-01abcdef --file ./session.jsonl --once`
     },
 
     // =========================================================================
-    // 9. Agent HTTP API 实战手册
+    // 9. GPU 集群与任务队列
+    // =========================================================================
+    {
+      id: "gpu-cluster",
+      shortTitle: "GPU 集群与任务队列",
+      title: "GPU 集群与任务队列",
+      subtitle: "通过 SSH 实时探测多台 NVIDIA 机器显存与利用率，按显存声明自动排卡混部，并在任务结束后自动唤醒对应智能体会话。",
+      tags: ["gpu_servers.yaml", "SSH", "nvidia-smi", "任务队列"],
+      sections: [
+        {
+          id: "yaml",
+          title: "完整带注释的 gpu_servers.yaml",
+          blocks: [
+            {
+              type: "p",
+              text: "GPU 探测与任务队列**默认关闭且仅限只读**。配置文件按以下优先级读取：`server.json` 中的 `gpu_servers_config`（或 `$ARK_GPU_SERVERS_CONFIG`）→ `$ARK_PRIVATE_DIR/gpu_servers.yaml` → `~/.ark/gpu_servers.yaml`。修改后立即生效，无需重启服务器。"
+            },
+            {
+              type: "code",
+              lang: "yaml",
+              title: "~/.ark/gpu_servers.yaml（或 $ARK_PRIVATE_DIR/gpu_servers.yaml）",
+              code: `# 设为 true 开启只读 nvidia-smi 探测（或启动时传 ARK_GPU_PROBE=1）
+enabled: true
+
+defaults:
+  port: 22
+  user: ubuntu
+  timeout_seconds: 8          # 单台主机 SSH 超时时间（1–60 秒）
+
+servers:
+  - name: gpu-a               # 唯一名称：字母、数字、点、横线或下划线
+    host: gpu-a.lab.internal  # 主机名、IP，或 ~/.ssh/config 中的 Host 别名
+    port: 22
+    user: ubuntu
+    tags: [a100, primary]     # 最多 12 个标签，供提交任务筛选机型
+    note: "8x A100-80GB 主训练节点"
+
+  - name: gpu-b
+    host: gpu-b.lab.internal
+    user: ubuntu
+    tags: [h100, fast]
+    timeout_seconds: 12       # 对网络较慢的节点单独加长超时
+    note: "4x H100-80GB 节点"
+
+  - name: gpu-c
+    host: 10.20.0.45
+    port: 2222
+    user: lab
+    tags: [rtx4090, eval]
+    note: "端口转发评测机"
+
+# 可选：裸机持久化任务队列（状态落盘 SQLite，服务重启后自动恢复）
+queue:
+  enabled: true
+  state_dir: /tmp/ark-gpu-queue
+  poll_seconds: 5
+  default_timeout_minutes: 240
+  # 同卡混部策略：显存与利用率满足时允许共享同一张卡；
+  # 如需整卡独占，请设为 allow_colocation: false 或 max_jobs_per_gpu: 1
+  allow_colocation: true
+  max_jobs_per_gpu: 0         # 0 表示不额外限制单卡任务数（仅按显存与利用率约束）
+  max_utilization_pct: 10     # 仅将新任务调度到利用率 <= 10% 的卡上
+  min_free_memory_mb: 1024    # 任务未显式声明显存时的默认门槛
+  # 每个任务启动前自动执行的环境初始化命令（如激活 conda / venv）：
+  setup: "source ~/miniconda3/etc/profile.d/conda.sh && conda activate research"
+  # 自动将 ARK 服务器路径映射为 GPU 节点上的实际路径：
+  path_map:
+    - from: /mnt/shared/research
+      to: /srv/research
+  # 注入每个远程任务的非敏感默认环境变量：
+  env:
+    PYTHONUNBUFFERED: "1"
+    OMP_NUM_THREADS: "8"`
+            },
+            {
+              type: "admonition",
+              kind: "warning",
+              title: "禁止在 YAML 中写入密码或私钥",
+              body: "ARK 会直接拒绝包含 `password`、`private_key`、`identity_file`、`secret`、`token` 等字段的配置。SSH 认证完全交由系统 `ssh-agent` 与 `~/.ssh/config` 管理。"
+            }
+          ]
+        },
+        {
+          id: "ssh-setup",
+          title: "配置免密 SSH、连通性测试与项目登记",
+          blocks: [
+            {
+              type: "p",
+              text: "ARK 内部以 `BatchMode=yes` 调用 OpenSSH，缺少密钥时会快速失败而不会卡死等待输入。请以运行 `ark-server` 的同一系统用户验证免密登录："
+            },
+            {
+              type: "code",
+              lang: "bash",
+              title: "配置 ~/.ssh/config 并执行烟雾测试",
+              code: `# 1) 生成专用 Ed25519 密钥（若尚未生成）并分发公钥：
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_ark -N ""
+ssh-copy-id -i ~/.ssh/id_ed25519_ark.pub ubuntu@gpu-a.lab.internal
+
+# 2) 可选：在 ~/.ssh/config 中配置别名与跳板机：
+cat <<'EOF' >> ~/.ssh/config
+Host gpu-a.lab.internal
+  User ubuntu
+  IdentityFile ~/.ssh/id_ed25519_ark
+  ServerAliveInterval 30
+EOF
+chmod 600 ~/.ssh/config
+
+# 3) 烟雾测试（必须无任何交互提示且退出码为 0）：
+ssh -o BatchMode=yes ubuntu@gpu-a.lab.internal "nvidia-smi --query-gpu=index,name,memory.free --format=csv,noheader"`
+            },
+            {
+              type: "admonition",
+              kind: "important",
+              title: "每个项目需显式登记允许使用的 GPU 节点",
+              body: "即使 `gpu_servers.yaml` 配好了多台机器，**项目也只能看到并调度其 Setup 中登记过的 GPU 节点**（在 **设置 → Setup / 资源** 中新增 `kind: ssh`、`gpu_server: \"gpu-a\"` 的计算资源）。未登记节点会返回 `404 GPU_SERVER_NOT_REGISTERED`。"
+            }
+          ]
+        },
+        {
+          id: "submit-monitor",
+          title: "提交、监控与取消 GPU 任务",
+          blocks: [
+            {
+              type: "p",
+              text: "既可在网页 **执行 → GPU** 手动提交，也可让智能体通过 `/api/agent/v1/gpu/jobs` 自动排队。任务进入 `completed`、`errored` 或 `canceled` 终态时，ARK 会自动生成一条 `gpu_job_done` 更新并唤醒提交该任务的智能体会话。"
+            },
+            {
+              type: "tabs",
+              tabs: [
+                {
+                  label: "curl",
+                  lang: "bash",
+                  code: `# 1) 提交 2 卡训练任务（每卡声明 24GB 显存，限定标签 a100）：
+curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "job": "wbg-ablation-seed0",
+    "task": "T-0001",
+    "tags": ["a100"],
+    "gpu_count": 2,
+    "min_free_memory_mb": 24576,
+    "timeout_minutes": 180,
+    "work_dir": "/srv/research/predactor",
+    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
+    "env": {"WANDB_MODE": "offline"}
+  }'
+
+# 2) 按状态与名称前缀筛选任务列表：
+curl --get -fsS "$ARK_URL/api/agent/v1/gpu/jobs" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT" \\
+  --data-urlencode "status=queued,running,errored" \\
+  --data-urlencode "name_prefix=wbg-ablation-" \\
+  --data-urlencode "limit=100"
+
+# 3) 拉取远程训练日志末尾 50 行：
+curl -fsS "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/logs?tail=50" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT"
+
+# 4) 取消排队中或运行中的任务：
+curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/cancel" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT"`
+                },
+                {
+                  label: "Python",
+                  lang: "python",
+                  code: `# 提交 GPU 任务（复用第 06 章的 ark_req 辅助函数）
+res = ark_req("POST", "/api/agent/v1/gpu/jobs", {
+    "job": "wbg-ablation-seed0",
+    "task": "T-0001",
+    "tags": ["a100"],
+    "gpu_count": 2,
+    "min_free_memory_mb": 24576,
+    "timeout_minutes": 180,
+    "work_dir": "/srv/research/predactor",
+    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
+    "env": {"WANDB_MODE": "offline"},
+})
+job_id = res["job"]["id"]
+print("已入队任务 ID:", job_id)
+
+# 查询状态与末尾 40 行日志
+detail = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}")
+print("状态:", detail["job"]["status"], "分配节点:", detail["job"]["server"])
+
+logs = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}/logs?tail=40")
+print(logs.get("log", ""))`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "gpu-boundaries",
+          title: "移动端与资源地图边界说明",
+          blocks: [
+            {
+              type: "list",
+              items: [
+                "**移动端只读**：出于安全边界限制，Android / 手机端 GPU 队列仅支持只读查看；调度与取消请在桌面端或通过智能体工具完成。",
+                "**2D 紧凑网格资源地图（`v2.5.3` 计划/开发中）**：`v2.5.2` 已提供完整资源拓扑图（15 分钟在线窗口）；面向 12+ 台规模的 **2D 紧凑网格布局**与简单版桌面「资源」Tab 处于主干后续版本开发阶段。"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 10. Agent HTTP API 实战手册
     // =========================================================================
     {
       id: "agent-api",
@@ -1503,7 +1819,7 @@ ark_req("POST", "/api/agent/v1/links", {
         },
         {
           id: "upload",
-          title: "3. 上传图片、视频与文件附件",
+          title: "3. 上传图片、视频与文件附件（JSON 64 MB / 流式 24 MB 软限 · 2048 MB 硬限）",
           blocks: [
             {
               type: "p",
@@ -1685,206 +2001,6 @@ print("已记录决策:", dec_uid)`
     },
 
     // =========================================================================
-    // 10. GPU 集群与任务队列
-    // =========================================================================
-    {
-      id: "gpu-cluster",
-      shortTitle: "GPU 集群与任务队列",
-      title: "GPU 集群与任务队列",
-      subtitle: "通过 SSH 实时探测多台 NVIDIA 机器显存与利用率，按显存声明自动排卡混部，并在任务结束后自动唤醒对应智能体会话。",
-      tags: ["gpu_servers.yaml", "SSH", "nvidia-smi", "任务队列"],
-      sections: [
-        {
-          id: "yaml",
-          title: "完整带注释的 gpu_servers.yaml",
-          blocks: [
-            {
-              type: "p",
-              text: "GPU 探测与任务队列**默认关闭且仅限只读**。配置文件按以下优先级读取：`server.json` 中的 `gpu_servers_config`（或 `$ARK_GPU_SERVERS_CONFIG`）→ `$ARK_PRIVATE_DIR/gpu_servers.yaml` → `~/.ark/gpu_servers.yaml`。修改后立即生效，无需重启服务器。"
-            },
-            {
-              type: "code",
-              lang: "yaml",
-              title: "~/.ark/gpu_servers.yaml（或 $ARK_PRIVATE_DIR/gpu_servers.yaml）",
-              code: `# 设为 true 开启只读 nvidia-smi 探测（或启动时传 ARK_GPU_PROBE=1）
-enabled: true
-
-defaults:
-  port: 22
-  user: ubuntu
-  timeout_seconds: 8          # 单台主机 SSH 超时时间（1–60 秒）
-
-servers:
-  - name: gpu-a               # 唯一名称：字母、数字、点、横线或下划线
-    host: gpu-a.lab.internal  # 主机名、IP，或 ~/.ssh/config 中的 Host 别名
-    port: 22
-    user: ubuntu
-    tags: [a100, primary]     # 最多 12 个标签，供提交任务筛选机型
-    note: "8x A100-80GB 主训练节点"
-
-  - name: gpu-b
-    host: gpu-b.lab.internal
-    user: ubuntu
-    tags: [h100, fast]
-    timeout_seconds: 12       # 对网络较慢的节点单独加长超时
-    note: "4x H100-80GB 节点"
-
-  - name: gpu-c
-    host: 10.20.0.45
-    port: 2222
-    user: lab
-    tags: [rtx4090, eval]
-    note: "端口转发评测机"
-
-# 可选：裸机持久化任务队列（状态落盘 SQLite，服务重启后自动恢复）
-queue:
-  enabled: true
-  state_dir: /tmp/ark-gpu-queue
-  poll_seconds: 5
-  default_timeout_minutes: 240
-  # 同卡混部策略：显存与利用率满足时允许共享同一张卡；
-  # 如需整卡独占，请设为 allow_colocation: false 或 max_jobs_per_gpu: 1
-  allow_colocation: true
-  max_jobs_per_gpu: 0         # 0 表示不额外限制单卡任务数（仅按显存与利用率约束）
-  max_utilization_pct: 10     # 仅将新任务调度到利用率 <= 10% 的卡上
-  min_free_memory_mb: 1024    # 任务未显式声明显存时的默认门槛
-  # 每个任务启动前自动执行的环境初始化命令（如激活 conda / venv）：
-  setup: "source ~/miniconda3/etc/profile.d/conda.sh && conda activate research"
-  # 自动将 ARK 服务器路径映射为 GPU 节点上的实际路径：
-  path_map:
-    - from: /mnt/shared/research
-      to: /srv/research
-  # 注入每个远程任务的非敏感默认环境变量：
-  env:
-    PYTHONUNBUFFERED: "1"
-    OMP_NUM_THREADS: "8"`
-            },
-            {
-              type: "admonition",
-              kind: "warning",
-              title: "禁止在 YAML 中写入密码或私钥",
-              body: "ARK 会直接拒绝包含 `password`、`private_key`、`identity_file`、`secret`、`token` 等字段的配置。SSH 认证完全交由系统 `ssh-agent` 与 `~/.ssh/config` 管理。"
-            }
-          ]
-        },
-        {
-          id: "ssh-setup",
-          title: "配置免密 SSH、连通性测试与项目登记",
-          blocks: [
-            {
-              type: "p",
-              text: "ARK 内部以 `BatchMode=yes` 调用 OpenSSH，缺少密钥时会快速失败而不会卡死等待输入。请以运行 `ark-server` 的同一系统用户验证免密登录："
-            },
-            {
-              type: "code",
-              lang: "bash",
-              title: "配置 ~/.ssh/config 并执行烟雾测试",
-              code: `# 1) 生成专用 Ed25519 密钥（若尚未生成）并分发公钥：
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_ark -N ""
-ssh-copy-id -i ~/.ssh/id_ed25519_ark.pub ubuntu@gpu-a.lab.internal
-
-# 2) 可选：在 ~/.ssh/config 中配置别名与跳板机：
-cat <<'EOF' >> ~/.ssh/config
-Host gpu-a.lab.internal
-  User ubuntu
-  IdentityFile ~/.ssh/id_ed25519_ark
-  ServerAliveInterval 30
-EOF
-chmod 600 ~/.ssh/config
-
-# 3) 烟雾测试（必须无任何交互提示且退出码为 0）：
-ssh -o BatchMode=yes ubuntu@gpu-a.lab.internal "nvidia-smi --query-gpu=index,name,memory.free --format=csv,noheader"`
-            },
-            {
-              type: "admonition",
-              kind: "important",
-              title: "每个项目需显式登记允许使用的 GPU 节点",
-              body: "即使 `gpu_servers.yaml` 配好了多台机器，**项目也只能看到并调度其 Setup 中登记过的 GPU 节点**（在 **设置 → Setup / 资源** 中新增 `kind: ssh`、`gpu_server: \"gpu-a\"` 的计算资源）。未登记节点会返回 `404 GPU_SERVER_NOT_REGISTERED`。"
-            }
-          ]
-        },
-        {
-          id: "submit-monitor",
-          title: "提交、监控与取消 GPU 任务",
-          blocks: [
-            {
-              type: "p",
-              text: "既可在网页 **执行 → GPU** 手动提交，也可让智能体通过 `/api/agent/v1/gpu/jobs` 自动排队。任务进入 `completed`、`errored` 或 `canceled` 终态时，ARK 会自动生成一条 `gpu_job_done` 更新并唤醒提交该任务的智能体会话。"
-            },
-            {
-              type: "tabs",
-              tabs: [
-                {
-                  label: "curl",
-                  lang: "bash",
-                  code: `# 1) 提交 2 卡训练任务（每卡声明 24GB 显存，限定标签 a100）：
-curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "job": "wbg-ablation-seed0",
-    "task": "T-0001",
-    "tags": ["a100"],
-    "gpu_count": 2,
-    "min_free_memory_mb": 24576,
-    "timeout_minutes": 180,
-    "work_dir": "/srv/research/predactor",
-    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
-    "env": {"WANDB_MODE": "offline"}
-  }'
-
-# 2) 按状态与名称前缀筛选任务列表：
-curl --get -fsS "$ARK_URL/api/agent/v1/gpu/jobs" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT" \\
-  --data-urlencode "status=queued,running,errored" \\
-  --data-urlencode "name_prefix=wbg-ablation-" \\
-  --data-urlencode "limit=100"
-
-# 3) 拉取远程训练日志末尾 50 行：
-curl -fsS "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/logs?tail=50" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT"
-
-# 4) 取消排队中或运行中的任务：
-curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/cancel" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT"`
-                },
-                {
-                  label: "Python",
-                  lang: "python",
-                  code: `# 提交 GPU 任务（复用第 06 章的 ark_req 辅助函数）
-res = ark_req("POST", "/api/agent/v1/gpu/jobs", {
-    "job": "wbg-ablation-seed0",
-    "task": "T-0001",
-    "tags": ["a100"],
-    "gpu_count": 2,
-    "min_free_memory_mb": 24576,
-    "timeout_minutes": 180,
-    "work_dir": "/srv/research/predactor",
-    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
-    "env": {"WANDB_MODE": "offline"},
-})
-job_id = res["job"]["id"]
-print("已入队任务 ID:", job_id)
-
-# 查询状态与末尾 40 行日志
-detail = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}")
-print("状态:", detail["job"]["status"], "分配节点:", detail["job"]["server"])
-
-logs = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}/logs?tail=40")
-print(logs.get("log", ""))`
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
     // 11. CLI 与环境变量参考
     // =========================================================================
     {
@@ -1914,6 +2030,8 @@ print(logs.get("log", ""))`
                 ["`ark-server export`", "`--format` (`json`|`bundle`|`project`), `--units`, `--depth`, `--out`", "导出项目快照或含媒体的 Markdown ZIP 包"],
                 ["`ark-server skills`", "`render`, `validate`, `brief`, `setup`", "发现、渲染并校验 ARK 智能体技能契约"],
                 ["`ark-server mobile-tunnel`", "`--ssh`, `--ssh-port`, `--ark-port`, `--local-port`, `--bind`", "为局域网手机访问建立 SSH 隧道辅助进程"],
+                ["`ark-server device <list|exec|ls|cat|cp|job>`", "操作已接入的在线 Tunnel 远程设备"],
+                ["`ark-server mcp` / `ark-server skills`", "启动 30 工具 MCP stdio 服务 / 管理可复用技能契约"],
                 ["`ark-server version`", "`--version`", "打印版本号并退出"]
               ]
             },
@@ -1990,8 +2108,8 @@ ark-server agent watch --once --json --kinds comment,reply,sent_back,decided`
     // =========================================================================
     {
       id: "troubleshooting",
-      shortTitle: "排错与常见问题",
-      title: "排错与常见问题 (FAQ)",
+      shortTitle: "排错、边界与 FAQ",
+      title: "排错、边界与常见问题 (FAQ)",
       subtitle: "针对端口冲突、反代断连/413、systemd 退出断服、PATH 缺失、PWA 缓存与 SSH/API 报错的一行排查与修复方案。",
       tags: ["排错", "systemd", "Nginx", "SSH", "PWA"],
       sections: [
@@ -2021,7 +2139,7 @@ ark-server serve --config ~/.config/arkstudio/main.json --port 8892`
           blocks: [
             {
               type: "p",
-              text: "如果远程 Worker / 网页终端立即断开（错误码 `1006`），或上传图片、视频返回 `413 Request Entity Too Large`，通常是 Nginx 未配置 WebSocket 升级头或默认上传上限（1MB）过小。"
+              text: "如果远程 Worker / 网页终端立即断开（错误码 `1006`），或上传图片、视频返回 `413 Request Entity Too Large`，通常是 Nginx 未配置 WebSocket 升级头或默认上传上限（1 MB）过小。服务端实测口径：JSON/base64 上传硬限 **64 MB**（超限须改用 `/api/media/upload/stream`），流式上传默认 **24 MB 软提示 / 2048 MB 硬上限**（可通过 `ARK_UPLOAD_SOFT_MB` / `ARK_UPLOAD_HARD_MB` 调整）。"
             },
             {
               type: "code",
@@ -2032,7 +2150,7 @@ ark-server serve --config ~/.config/arkstudio/main.json --port 8892`
 #   proxy_set_header Upgrade $http_upgrade;
 #   proxy_set_header Connection $connection_upgrade;
 #   proxy_buffering off;
-#   client_max_body_size 50M;
+#   client_max_body_size 64M;   # JSON/base64 上限 64 MB；视频流式上传建议 2G
 
 sudo nginx -t && sudo systemctl reload nginx
 
@@ -2114,6 +2232,24 @@ which ark-server ark-worker && ark-server version`
                 ["`503 STANDBY_READ_ONLY`", "请求发往了只读热备服务器（`ARK_READ_ONLY=1`）", "等待主节点恢复，或将 `ARK_URL` 切换至升主后的地址"],
                 ["旧 Tunnel 设备残留", "更换电脑后离线设备仍出现在列表中", "打开 **设置 → 个人 → 我的设备** 点击 **遗忘**（`DELETE /api/devices/{id}`）"],
                 ["路线图提案未被自动审批", "预期安全护栏（`roadmap_proposal_human_only`）", "打开 **地图 › 路线图** 审阅 Current vs Proposed Diff 并点击 **采纳**"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "known-boundaries",
+          title: "非目标、已知边界与版本说明",
+          blocks: [
+            {
+              type: "table",
+              headers: ["类别", "当前边界 / 现状", "说明与建议"],
+              rows: [
+                ["**非目标 (Non-Goals)**", "不替代 Git 托管、不托管模型账单、不替代 Slurm", "Git Graph 只读；可经 Webhook/Queue 联动外部系统"],
+                ["**版本边界 (`v2.5.2`)**", "2D 紧凑网格资源地图、RRSI `HistorySnapshot`/Critic、分插件设置同步未包含在 `v2.5.2`", "上述项均属于主干 **`v2.5.3` 计划/开发中** 周期"],
+                ["**iOS 客户端**", "SwiftUI Phase-1 壳，尚未正式发布", "正式发版前可先在 iOS Safari 通过 HTTPS 访问 Web"],
+                ["**桌面端代码签名**", "安装包暂未商业签名", "首次运行按 SmartScreen / Gatekeeper 提示放行，并核验 `SHA256SUMS.txt`"],
+                ["**浏览器会话存储**", "`ark_session` Cookie 存内存", "重启 `ark-server` 后浏览器需重登；配对手机 Token 哈希持久化不受影响"],
+                ["**移动端 GPU**", "只读查看", "出于安全 allowlist，提交/取消 GPU 任务在桌面端或由智能体执行"]
               ]
             }
           ]

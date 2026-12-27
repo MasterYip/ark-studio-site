@@ -105,10 +105,10 @@ const WORKER_SVG_EN = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/
 export const CONTENT_EN = {
   groups: [
     { id: "start", title: "Getting Started", chapters: ["getting-started"] },
-    { id: "workflows", title: "Workflows & Collaboration", chapters: ["roadmap-and-diff", "autonomy-and-plugins"] },
-    { id: "deploy", title: "Deployment & Networking", chapters: ["server-setup", "tunnel-devices", "remote-worker", "multi-user"] },
-    { id: "agents", title: "Agents & Compute", chapters: ["agent-providers", "agent-api", "gpu-cluster"] },
-    { id: "ref", title: "Reference & FAQ", chapters: ["cli-reference", "troubleshooting"] }
+    { id: "workflows", title: "Workflows & Guardrails", chapters: ["roadmap-and-diff", "autonomy-security", "home-and-plugins"] },
+    { id: "deploy", title: "Deployment & Networking", chapters: ["server-setup", "device-networking", "multi-user"] },
+    { id: "agents", title: "Agents & Compute", chapters: ["agent-providers", "gpu-cluster"] },
+    { id: "ref", title: "Reference & FAQ", chapters: ["agent-api", "cli-reference", "troubleshooting"] }
   ],
   chapters: [
     // =========================================================================
@@ -118,7 +118,7 @@ export const CONTENT_EN = {
       id: "getting-started",
       shortTitle: "Quickstart & Architecture",
       title: "Quickstart & Architecture",
-      subtitle: "Build a 3-minute mental model of ARK Studio—from a single laptop workbench to a multi-user headless server with remote workers and GPU clusters.",
+      subtitle: "Positioning, dual modes, client matrix, and a 60-second setup guide for researchers, PIs, operators, and extension developers.",
       tags: ["Zero-Python", "Single Go Binary", "SQLite"],
       sections: [
         {
@@ -276,35 +276,101 @@ git clone https://github.com/<owner>/<project>-taskspace.git ~/ark-tasks/<projec
 cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -File tools/install-hooks.ps1`
             }
           ]
+        },
+        {
+          id: "reading-paths",
+          title: "Target Readers & Reading Paths",
+          blocks: [
+            {
+              type: "table",
+              headers: ["Role", "Primary Goal", "Recommended Path"],
+              rows: [
+                ["**Researcher / Developer**", "Coordinate parallel agents, trace evidence & roadmaps, review on phone", "`01` Start → `02` Graph & Roadmap → `04` Home & Plugins → `08` Providers"],
+                ["**PI / Team Lead**", "Differentiation, data sovereignty, redlines & multi-user control", "`01` Architecture → `03` Security & Redlines → `07` Multi-User → `12` Boundaries"],
+                ["**Operator / Lab IT**", "Self-host over HTTPS, NAT traversal, backups & failover", "`05` Server Setup → `06` Tunnel & Worker → `07` Standby → `11` CLI"],
+                ["**Agent / Plugin Developer**", "HTTP/MCP contracts, sandboxed plugins & schedules", "`03` Sandbox & Redlines → `04` Plugin Manifest → `10` Agent API & MCP"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "modes-and-clients",
+          title: "Simple vs Full Mode & Client Matrix",
+          blocks: [
+            {
+              type: "table",
+              headers: ["Dimension", "Simple Mode", "Full Mode"],
+              rows: [
+                ["**Navigation**", "Focused 3-tab model: **Home · Map · Sessions**", "7 workspaces + VS Code-style draggable Workbench (`>980px`)"],
+                ["**Home View**", "Reading feed / Hot / Waterfall for fast reviews & decisions", "12-col customizable Bento board with live Agent/GPU/Device monitors"],
+                ["**Best For**", "PIs, reviewers, mobile users, first-time onboarding", "Heavy development, multi-repo debugging, editor/terminal/Git Graph"]
+              ]
+            },
+            {
+              type: "table",
+              headers: ["Client", "Packaging & Access", "Status"],
+              rows: [
+                ["**Web / PWA**", "Modern desktop & mobile browsers (`≤760px` mobile shell, installable over HTTPS)", "Released (`v2.5.2`)"],
+                ["**Desktop (Tauri 2)**", "Windows x64 / macOS (ARM & Intel) / Linux (`.deb` / `.AppImage`), bundled `ark-server`", "Released (**unsigned**; SmartScreen/Gatekeeper prompt on first run)"],
+                ["**Android Native**", "Android 8+ single `.apk`, 3 modes (Simple / Full / WebView), `≥720dp` tablet split", "Released (`v2.5.2`)"],
+                ["**iOS Native**", "SwiftUI Phase-1 shell aligned with QR pairing & P-256 verification", "**Phase-1 / in audit** (not yet released)"],
+                ["**Headless Server**", "Single Go binary `ark-server` + outbound `ark-worker`", "Released (`v2.5.2`)"]
+              ]
+            },
+            {
+              type: "admonition",
+              kind: "note",
+              title: "Core Non-Goals",
+              body: "ARK Studio **does not replace Git hosting** (Git Graph is read-only), **does not resell LLM billing**, **does not replace Slurm**, and **does not run fully offline without a server**. See **Chapter 12: Troubleshooting, Boundaries & FAQ** for full scope and `v2.5.2` vs `v2.5.3` notes."
+            }
+          ]
         }
       ]
     },
 
     // =========================================================================
-    // 2. ROADMAP & DIFF ACCEPT
+    // 2. GRAPH, ROADMAP & DIFF ACCEPT
     // =========================================================================
     {
       id: "roadmap-and-diff",
-      shortTitle: "Roadmap & Diff Accept",
-      title: "Roadmap & Diff Accept",
-      subtitle: "Evolve project-level and scoped research-line roadmaps with branching swimlanes, 14-day stalled pause markers, one-click updates, and atomic Current vs Proposed Diff review across Web and Android.",
-      tags: ["Roadmap", "Diff Review", "Web & Android"],
+      shortTitle: "Graph & Roadmap",
+      title: "Graph, Roadmap & Diff Accept",
+      subtitle: "One Schema v12 research graph projected into Force, Mind, Topics, and evolving Roadmaps—with 14-day stalled markers, dual-stage reviews, and atomic Current vs Proposed Diff accept.",
+      tags: ["Schema v12", "Roadmap", "Diff Review", "Dual-Stage Review"],
       sections: [
+        {
+          id: "graph-model",
+          title: "Unified Research Graph & Projections",
+          blocks: [
+            {
+              type: "p",
+              text: "ARK Studio captures research and engineering work across **21 node types** (questions, claims, evidence, experiments, tasks, decisions, milestones, artifacts), **17 relation types**, and **8 statuses**, linked inline via `[[UID]]`. The same records project into **Force (2D/3D), Mind, node graph, Roadmap, Kanban, and Living Docs**."
+            },
+            {
+              type: "list",
+              items: [
+                "**Research-line tags (`branch:*`)**: Organize nested lines in the topic explorer and pin lines as dynamic rule-backed topics.",
+                "**Dual-stage reviews & groups**: Separates `approval` (plan: `review → active`) from `acceptance` (delivery: `review → done`); entering `review` requires a **20–500 character** `review_note`.",
+                "**Decisions & Dismiss**: Open decisions support side-by-side **Mark Decided** and **Dismiss** actions synced across Web and Android.",
+                "**High-contrast hubs default**: Force/3D graphs default to **High-contrast hubs** (`4–34 px / linear / 0.90×`) on Web and Android."
+              ]
+            }
+          ]
+        },
         {
           id: "scoped-roadmaps",
           title: "Project & Scoped Roadmaps",
           blocks: [
             {
               type: "p",
-              text: "Opening **Map** lands directly on a full-viewport, zero-scroll **Roadmap** view with a single compact toolbar. Switch scope between the entire project and any pinned topic or research line (`branch:*`) to derive focused milestone slices without duplicating nodes."
+              text: "Opening **Map** lands directly on a full-viewport, zero-scroll **Roadmap** view with a compact toolbar. Switch scope between the full project and any pinned topic or research line (`branch:*`) to derive focused milestone slices without duplicating nodes."
             },
             {
               type: "list",
               items: [
                 "**Branching swimlanes**: Sub-lines reuse vertical swimlanes cleanly so long projects stay compact and readable.",
-                "**14-day Stalled pause marker**: Any lane with no progress for ≥14 days renders a clear red-dashed `||` stalled indicator on both Web and Android.",
-                "**Adaptive soft budget**: Roadmap node sizing follows a smooth `linear → sqrt` soft budget so small maps stay generous and large maps stay legible.",
-                "**Force/3D graph hubs**: Default node sizing uses **High-contrast hubs** (`4–34 px / linear / 0.90×`) across Web and Android."
+                "**14-day Stalled pause marker**: Lanes with no progress for ≥14 days (UTC) display a red-dashed `||` stalled indicator on both Web and Android.",
+                "**Adaptive soft budget**: Smooth `linear → sqrt` sizing keeps small maps generous and large maps legible."
               ]
             }
           ]
@@ -315,13 +381,13 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
           blocks: [
             {
               type: "p",
-              text: "Projects with a configured roadmap schedule show a **↻ Update roadmap** button directly inside **Map › Roadmap** (gated on `can_edit`). Triggering it dispatches an agent pass that writes a proposal—never mutating your live roadmap silently."
+              text: "Projects with a configured roadmap schedule show a **↻ Update roadmap** button directly inside **Map › Roadmap** (gated on `can_edit`). Triggering it dispatches an agent pass that creates a proposal—never mutating your live roadmap silently."
             },
             {
               type: "admonition",
               kind: "important",
               title: "Human-Only Redline (roadmap_proposal_human_only)",
-              body: "Roadmap proposals are explicitly blocked from personal-assistant auto-approval. Review the **Current vs Proposed Diff** card (`+ added` / `− removed` highlights) on Web or Android, then click **Accept** to commit atomically."
+              body: "Roadmap proposals are explicitly blocked from auto-approval. Review the **Current vs Proposed Diff** (`+ added` / `− removed`) on Web or Android, then click **Accept** to commit atomically (stale proposals are rejected)."
             }
           ]
         }
@@ -329,22 +395,42 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
     },
 
     // =========================================================================
-    // 3. AUTO-APPROVAL REDLINES, HOME LAYOUT & PLUGINS
+    // 3. SECURITY MODEL, PERMISSIONS & AUTONOMY
     // =========================================================================
     {
-      id: "autonomy-and-plugins",
-      shortTitle: "Autonomy, Home & Plugins",
-      title: "Auto-Approval Redlines, Home Layout & Plugins",
-      subtitle: "Configure controlled off/shadow/auto autonomy with 7 hard safety redlines, design a 12-column Home layout, contribute custom plugin widgets, and run managed Auto-Research/RSI loops.",
-      tags: ["Redlines", "homeWidgets", "Auto-Research"],
+      id: "autonomy-security",
+      shortTitle: "Security & Autonomy",
+      title: "Security Model, Permissions & Autonomy",
+      subtitle: "Three-axis authorization (Token × 6 Project Capabilities × GPU Scope), secure-by-default posture, off/shadow/auto modes, and all 7 immutable hard safety redlines.",
+      tags: ["3-Axis Auth", "7 Hard Redlines", "Auto-Approval", "Sandbox"],
       sections: [
+        {
+          id: "three-axis-auth",
+          title: "Three-Axis Authorization & Secure-by-Default",
+          blocks: [
+            {
+              type: "p",
+              text: "Every request must pass **Axis 1 (Token ceiling)** × **Axis 2 (6 Project capabilities)** × **Axis 3 (Hardware/GPU scope)**. The server binds to `127.0.0.1` by default (refusing public `0.0.0.0` listeners without auth). GPU probing, user plugins, auto-approval, Auto-Research, Cloudflare Tunnel, and optional official plugins all ship **default-off**."
+            },
+            {
+              type: "table",
+              headers: ["Axis", "Scope", "Hard Default / Boundary"],
+              rows: [
+                ["**Axis 1 · Token**", "Browser session / `arka_…` (`read`/`write`/`admin`/`settings:write`) / task read-only / phone `arkm_…`", "Only browser sessions may modify `/api/org/*`, tokens, or web terminals; `write` strips project admin"],
+                ["**Axis 2 · Project**", "`edit_graph`, `edit_files`, `run_agents`, `use_gpu`, `manage_project`, `manage_members`", "Unauthorized projects return `404`; `org viewer` is globally read-only; `write` defaults `use_gpu: false`"],
+                ["**Axis 3 · Hardware**", "`gpu_servers.yaml` 5-level scope (`owner`/`users`/`projects`/`project`/`all`)", "Multi-user defaults to `owner` private; SSH host/port/paths redacted for non-admins"],
+                ["**Isolation**", "Linux account isolation, plugin `iframe` sandbox, subscription import sanitization", "No `root` terminals; plugin `connect-src 'none'`; imports enforce `O_NOFOLLOW` + 8 MiB + redaction"]
+              ]
+            }
+          ]
+        },
         {
           id: "auto-approval-redlines",
           title: "Auto-Approval Modes & 7 Hard Safety Redlines",
           blocks: [
             {
               type: "p",
-              text: "Personal Assistant auto-approval supports three modes: **`off`** (purely manual), **`shadow`** (dry-run evaluation and logging without writes), and **`auto`** (executes only low-risk items after a **60-second cooldown** with one-click Cancel/Undo, unread audit retention, **Dismiss** decision option, and stage-isolated redline guards)."
+              text: "Personal Assistant auto-approval ships **off** with three modes: **`off`** (manual only), **`shadow`** (dry-run evaluation and logging without writes), and **`auto`** (executes only low-risk items after a **60-second cooldown**, with Cancel/Undo, unread retention, **Dismiss**, and stage isolation). These **7 deterministic Go redlines** can never be overridden by model confidence or preference learning:"
             },
             {
               type: "table",
@@ -352,7 +438,7 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
               rows: [
                 ["1", "`p0_importance`", "Never auto-approve P0 priority items"],
                 ["2", "`explicit_human_tag`", "Always require humans for `needs:human` or `auto-approve:never`"],
-                ["3", "`high_risk_domain`", "Block production deploy, `systemctl` / `ark-server@`, delete, force-push, public release, auth/credentials, and billing"],
+                ["3", "`high_risk_domain`", "Block production deploy, `systemctl` / `ark-server@`, delete, `rm -rf`, force-push, public release, auth/credentials, and billing"],
                 ["4", "`no_recommended_option`", "Never auto-decide open decisions without an explicit recommended option"],
                 ["5", "`open_comments_or_failed_checks`", "Block delivery acceptance with failing claim checks or unresolved human comments"],
                 ["6", "`consecutive_limit`", "Self-approval loop prevention and max consecutive auto-approval circuit breaker"],
@@ -362,12 +448,65 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
           ]
         },
         {
-          id: "home-widgets-api",
-          title: "12-Column Home Layout & Plugin Manifest (contributes.homeWidgets)",
+          id: "rsi-loop",
+          title: "Auto-Research / RSI Loop (Default Off)",
           blocks: [
             {
               type: "p",
-              text: "Customize both single-project Home and the global My Board via the dual-column **Home layout** editor (interactive 12-column preview + spatial chip toggles). Manifest v2 plugins can register custom widgets and hook into 9 context-menu locations (`node/context`, `resource/context`, `session/context`, `explorer/context`, `topic/context`, `home/widget/context`, `statusBar/menu`, and more)."
+              text: "Managed **Auto-Research / RSI** loops track convergence curves and run history with Pause / Resume / Stop controls (Web and Android) and enforce **5 hard redlines**: `readonly_path`, `leakage`, `budget_exhausted`, `protected_branch_or_governance`, and `stall_or_target`."
+            },
+            {
+              type: "admonition",
+              kind: "note",
+              title: "Release Boundary Note",
+              body: "`v2.5.2` includes the managed loop and 5 hard redlines above. `HistorySnapshot`, annealed budget `b_t`, hard `prune_set` rejection, read-only `eval_command` checking, and fail-closed Critic hooks are **`v2.5.3` upcoming / in-development** items on `main` and are not inside `v2.5.2` installers."
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 4. HOME LAYOUT, LIVING DOCS & PLUGINS
+    // =========================================================================
+    {
+      id: "home-and-plugins",
+      shortTitle: "Home, Docs & Plugins",
+      title: "Home Layout, Living Docs & Plugins",
+      subtitle: "Customize the 12-column Home and My Board, sync Token Curve prefs, publish single-node share links, and extend ARK safely with Manifest v2 sandboxed plugins.",
+      tags: ["12-Col Home", "Living Docs", "homeWidgets", "Plugins"],
+      sections: [
+        {
+          id: "home-layout-and-prefs",
+          title: "12-Column Home Layout, Themes & Token Curve",
+          blocks: [
+            {
+              type: "p",
+              text: "Use the dual-column **Home layout** editor (interactive 12-column preview + chip toggles with collision push-down) to configure single-project Home and global My Board independently (**8,192 B** per-user cap). **Style Design** includes 6 paired light/dark themes; **Token Curve** smoothing (EMA `0.0–0.95`), `linear|sqrt|log` scale, and default window sync across Web, Desktop, and Android."
+            }
+          ]
+        },
+        {
+          id: "living-docs-sharing",
+          title: "Living Docs, Rich Previews & Single-Node Share Links",
+          blocks: [
+            {
+              type: "list",
+              items: [
+                "**Living Markdown Docs**: Tables, KaTeX math, Mermaid diagrams, `[[UID]]` links, split sync-scroll, and optional **node Git text history** (default-off).",
+                "**Sandboxed HTML & PDF Lightbox**: HTML attachments render through a cookie-stripped proxy (**30 min** TTL, auto-renewed while open); PDFs open in a fullscreen lightbox with `>=20 MiB` size warnings.",
+                "**Bundles & Public Share Links**: Export Markdown+media ZIPs or full project backups. Any single node can generate a **read-only, revocable** public share link without exposing the rest of the project."
+              ]
+            }
+          ]
+        },
+        {
+          id: "home-widgets-api",
+          title: "Official Optional Plugins & Manifest v2 (contributes.homeWidgets)",
+          blocks: [
+            {
+              type: "p",
+              text: "Enable optional official plugins in **Settings → Plugins** (default-off): **Git Graph** (read-only cross-device repo cards with Unified/Split Diff) and **Sticky Notes Board** (pin living-doc nodes into a dense Home bento panel). User plugins run inside `<iframe sandbox=\"allow-scripts\">` (`connect-src 'none'`, **2 MB** package cap), declare up to 12 scoped permissions, register custom widgets, and hook **9 menu locations** (`node/context`, `resource/context`, `session/context`, `explorer/context`, `topic/context`, `home/widget/context`, `inspector/title`, `editor/title`, `statusBar/menu`)."
             },
             {
               type: "code",
@@ -398,19 +537,9 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
             },
             {
               type: "admonition",
-              kind: "tip",
-              title: "Official Sticky Notes Board & Token Curve Preferences",
-              body: "Enable **Sticky Notes Board** in **Settings → Plugins** (default-off) to pin living-doc nodes into a dense bento panel on Home. Tune **Token Curve** smoothing (EMA), `linear|sqrt|log` vertical scale, and default window in Settings — synced automatically across Web, Desktop, and Android."
-            }
-          ]
-        },
-        {
-          id: "rsi-and-queue",
-          title: "Auto-Research / RSI Loop & Unified Queue",
-          blocks: [
-            {
-              type: "p",
-              text: "Managed **Auto-Research / RSI** loops track convergence curves, annealed budget (`b_t`), `HistorySnapshot`, hard `prune_set` rejection, optional read-only `eval_command` verification, and fail-closed Critic hooks with Pause / Resume / Stop controls. All GPU, CPU, DAG, and third-party `external_watch` webhook tasks share one **Unified Queue** that automatically wakes submitting sessions on completion."
+              kind: "note",
+              title: "Per-Plugin Settings Sub-View (v2.5.3 Upcoming)",
+              body: "Dedicated `#/settings/plugins/<pluginId>` declarative settings pages and synced `prefs.plugin_configs` overrides are in development for `v2.5.3` and not shipped in `v2.5.2`."
             }
           ]
         }
@@ -418,7 +547,7 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
     },
 
     // =========================================================================
-    // 4. REMOTE SERVER SETUP
+    // 5. REMOTE SERVER SETUP
     // =========================================================================
     {
       id: "server-setup",
@@ -465,7 +594,7 @@ curl -fsSL https://raw.githubusercontent.com/MasterYip/ark-studio-site/main/inst
                   label: "Release .tar.gz / .deb",
                   lang: "bash",
                   code: `# --- Option A: Linux .tar.gz archive ---
-VER="2.1.15"
+VER="2.5.2"   # Replace with latest release tag
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/ark-server-\${VER}-linux-amd64.tar.gz"
 curl -fsSLO "https://github.com/MasterYip/ARK-Studio/releases/download/v\${VER}/SHA256SUMS.txt"
 sha256sum -c SHA256SUMS.txt --ignore-missing
@@ -655,7 +784,7 @@ server {
     ssl_certificate_key /etc/letsencrypt/live/ark.example.com/privkey.pem;
 
     # Allow image/video/bundle uploads (avoid HTTP 413)
-    client_max_body_size 50M;
+    client_max_body_size 64M;   # Matches 64 MB base64 cap; raise to 2G for large stream videos
 
     location / {
         proxy_pass http://127.0.0.1:8890;
@@ -694,37 +823,33 @@ ssh -N -L 8890:127.0.0.1:8890 user@your-server
     },
 
     // =========================================================================
-    // 5. TUNNEL DEVICE NETWORKING
+    // 6. DEVICE NETWORKING: TUNNEL & WORKER
     // =========================================================================
     {
-      id: "tunnel-devices",
-      shortTitle: "Tunnel Devices & Git Diff",
-      title: "Tunnel Device Networking",
-      subtitle: "Turn any Windows, macOS, or Linux workstation into an SSH-equivalent remote device over outbound WSS—with soft session affinity, My devices cleanup, and unified multi-device Git Diff.",
-      tags: ["ark-server device", "MCP", "Git Graph"],
+      id: "device-networking",
+      shortTitle: "Tunnel & Remote Worker",
+      title: "Device Networking: Tunnel & Remote Worker",
+      subtitle: "Connect personal workstations with zero commands via Desktop, or attach headless Linux/GPU machines over outbound WSS with ark-worker—unified with soft affinity, device CLI/MCP, and cross-device Git Diff.",
+      tags: ["Tunnel", "ark-worker", "ark-server device", "MCP"],
       sections: [
         {
-          id: "my-devices-panel",
-          title: "My Devices & Soft Session Affinity",
+          id: "tunnel-devices",
+          title: "Zero-Command Desktop Attach, My Devices & Tunnel CLI",
           blocks: [
             {
-              type: "p",
-              text: "In **Settings → Personal → My devices**, ARK unifies remote Tunnel computers and phone QR pairing. Each online computer reports OS, version, synced file count, and last-seen time; stale offline computers are hidden from session dropdowns unless currently bound and can be removed with **Forget** (`DELETE /api/devices/{id}`)."
+              type: "admonition",
+              kind: "tip",
+              title: "Using a personal computer? Start with the Desktop app",
+              body: "Sign in to your remote ARK server from the desktop app and tick the project folders you want to share—it connects over outbound WSS automatically with zero commands and zero open ports."
             },
             {
               type: "p",
-              text: "When starting a session, choose **Server only** or bind an online Tunnel device with **soft session affinity**. An inline tooltip clearly summarizes permission differences between Standard Server Sessions and Remote Computer Sessions."
-            }
-          ]
-        },
-        {
-          id: "device-cli-mcp",
-          title: "ark-server device CLI, REST & MCP Tools",
-          blocks: [
+              text: "In **Settings → Personal → My devices**, ARK unifies remote Tunnel computers and phone QR pairing (OS, version, synced file count, and last-seen time). Offline computers stay hidden from session dropdowns unless currently bound and can be removed with **Forget** (`DELETE /api/devices/{id}`). New sessions can run **Server only** or bind an online Tunnel device (**soft session affinity**)."
+            },
             {
               type: "code",
               lang: "bash",
-              title: "Inspect and operate connected Tunnel devices",
+              title: "ark-server device CLI quick reference",
               code: `# List online Tunnel devices visible to your token
 ark-server device list
 
@@ -745,38 +870,16 @@ ark-server device job logs gpu-01 <job_id>`
               type: "table",
               headers: ["Surface", "Identifier", "Purpose"],
               rows: [
-                ["MCP Tools", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "Structured access for all 9 unified agent harnesses"],
-                ["REST API", "`$ARK_URL/api/agent/v1/devices/<id>/exec|jobs|fs`", "Direct HTTP calls scoped to the caller's token"],
-                ["Device Cleanup", "`DELETE /api/devices/{id}`", "Forget an offline device record from **My devices**"]
+                ["MCP Tools", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "Structured access for all 9 driver classes / 12 built-in ACP engines"],
+                ["REST API", "`$ARK_URL/api/agent/v1/devices/<id>/exec|jobs|fs`", "HTTP calls scoped to the caller's token"],
+                ["Hard Guards", "`--read-only` / `--no-exec`", "Block writes back to local disk or disallow remote command exec"],
+                ["Git Diff", "Official **Git Graph** plugin", "Merges identical repo checkouts across devices with Unified/Split Diff"]
               ]
             }
           ]
         },
         {
-          id: "cross-device-git",
-          title: "Unified Cross-Device Git Graph & Diff",
-          blocks: [
-            {
-              type: "p",
-              text: "Enable the optional official **Git Graph** plugin inside **Settings → Plugins** to merge identical repository checkouts from multiple devices into one card. Switch devices inline, inspect commit metadata, and toggle between **Unified** and **Split** file diffs."
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // 6. REMOTE WORKER NODE
-    // =========================================================================
-    {
-      id: "remote-worker",
-      shortTitle: "Remote Worker Node",
-      title: "Remote Worker Node",
-      subtitle: "Connect any workstation, lab PC, or headless Linux box to your ARK server over an outbound HTTPS/WSS bridge—zero AI CLIs or inbound ports required.",
-      tags: ["ark-worker", "Outbound WSS", "Multi-Dir", "systemd"],
-      sections: [
-        {
-          id: "worker-overview",
+          id: "remote-worker",
           title: "How Remote Workers Work",
           blocks: [
             {
@@ -1135,7 +1238,7 @@ ark-failover.sh demote`
       id: "agent-providers",
       shortTitle: "Agent Providers",
       title: "Agent Providers & Worktrees",
-      subtitle: "Configure Claude Code, Codex CLI, Gemini CLI, Antigravity CLI, Cursor Agent, DSH, and OpenCode with Git worktree isolation and multi-account failover.",
+      subtitle: "7 native agent tools (9 registered context driver classes), 12 built-in ACP engines, and 30 MCP tools—with Git worktree isolation and multi-account failover.",
       tags: ["Claude Code", "Codex", "Gemini CLI", "Worktrees", "session-watch"],
       sections: [
         {
@@ -1144,7 +1247,7 @@ ark-failover.sh demote`
           blocks: [
             {
               type: "p",
-              text: "ARK probes installed agent CLIs read-only (`GET /api/providers`, refreshable via **Settings → Providers**). Every harness supports multiple **Model Accounts** (subscription folders or API-key relays) with automatic cooldown and next-account switching."
+              text: "ARK registers **9 context driver classes** (splitting Antigravity into ACP & Print drivers, plus generic `acp:*` covering **12 built-in ACP stdio engines**, extensible via `~/.ark/acp-engines.json`) and exposes **30 standard MCP tools**. Probes installed CLIs read-only (`GET /api/providers`), with multi-account cooldown failover and restart-safe `session-relay` for managed Claude Code and Codex sessions."
             },
             {
               type: "table",
@@ -1295,7 +1398,220 @@ ark-server session-watch --id ark-ses-01abcdef --file ./session.jsonl --once`
     },
 
     // =========================================================================
-    // 9. AGENT HTTP API COOKBOOK
+    // 9. GPU CLUSTER & JOB QUEUE
+    // =========================================================================
+    {
+      id: "gpu-cluster",
+      shortTitle: "GPU Cluster & Job Queue",
+      title: "GPU Cluster & Job Queue",
+      subtitle: "Probe remote NVIDIA GPUs over SSH, schedule multi-GPU training jobs with memory-claim colocation, and wake agents automatically on completion.",
+      tags: ["gpu_servers.yaml", "SSH", "nvidia-smi", "Job Queue"],
+      sections: [
+        {
+          id: "yaml",
+          title: "Complete Annotated gpu_servers.yaml",
+          blocks: [
+            {
+              type: "p",
+              text: "GPU probing and queueing are **opt-in and read-only by default**. Place your YAML configuration in the first path that applies: `gpu_servers_config` in `server.json` (or `$ARK_GPU_SERVERS_CONFIG`), `$ARK_PRIVATE_DIR/gpu_servers.yaml`, or `~/.ark/gpu_servers.yaml`. Changes take effect immediately—no restart required."
+            },
+            {
+              type: "code",
+              lang: "yaml",
+              title: "~/.ark/gpu_servers.yaml (or $ARK_PRIVATE_DIR/gpu_servers.yaml)",
+              code: `# Set true to allow read-only nvidia-smi probing (or start with ARK_GPU_PROBE=1)
+enabled: true
+
+defaults:
+  port: 22
+  user: ubuntu
+  timeout_seconds: 8          # per-server SSH timeout (1–60s)
+
+servers:
+  - name: gpu-a               # unique label: letters, digits, dot, dash, underscore
+    host: gpu-a.lab.internal  # hostname, IP, or alias in ~/.ssh/config
+    port: 22
+    user: ubuntu
+    tags: [a100, primary]     # up to 12 tags for job targeting
+    note: "8x A100-80GB primary training node"
+
+  - name: gpu-b
+    host: gpu-b.lab.internal
+    user: ubuntu
+    tags: [h100, fast]
+    timeout_seconds: 12       # override for slower links
+    note: "4x H100-80GB node"
+
+  - name: gpu-c
+    host: 10.20.0.45
+    port: 2222
+    user: lab
+    tags: [rtx4090, eval]
+    note: "Port-forwarded evaluation node"
+
+# Optional bare-metal execution queue (persisted in SQLite, resumes on startup)
+queue:
+  enabled: true
+  state_dir: /tmp/ark-gpu-queue
+  poll_seconds: 5
+  default_timeout_minutes: 240
+  # Colocation policy: share a GPU while memory & utilization allow.
+  # Set allow_colocation: false or max_jobs_per_gpu: 1 for exclusive cards.
+  allow_colocation: true
+  max_jobs_per_gpu: 0         # 0 = unlimited while memory/util fit
+  max_utilization_pct: 10     # require GPU util <= 10% before placing a new job
+  min_free_memory_mb: 1024    # default per-GPU VRAM claim if job omits it
+  # Shell preamble executed before every job (e.g. activate conda/venv):
+  setup: "source ~/miniconda3/etc/profile.d/conda.sh && conda activate research"
+  # Rewrite paths between ARK host and remote GPU nodes:
+  path_map:
+    - from: /mnt/shared/research
+      to: /srv/research
+  # Non-secret environment variables injected into every remote job:
+  env:
+    PYTHONUNBUFFERED: "1"
+    OMP_NUM_THREADS: "8"`
+            },
+            {
+              type: "admonition",
+              kind: "warning",
+              title: "No Passwords or Private Keys in YAML",
+              body: "ARK strictly rejects credential fields (`password`, `private_key`, `identity_file`, `secret`, `token`) in `gpu_servers.yaml`. Always delegate SSH authentication to your SSH agent and `~/.ssh/config`."
+            }
+          ]
+        },
+        {
+          id: "ssh-setup",
+          title: "SSH Config, Smoke Test & Project Registration",
+          blocks: [
+            {
+              type: "p",
+              text: "ARK runs OpenSSH with `BatchMode=yes` so missing keys fail fast rather than hanging. Verify passwordless SSH works as the same OS user running `ark-server`."
+            },
+            {
+              type: "code",
+              lang: "bash",
+              title: "Configure ~/.ssh/config and run the smoke test",
+              code: `# 1) Generate a dedicated Ed25519 key (if you don't have one) and copy it:
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_ark -N ""
+ssh-copy-id -i ~/.ssh/id_ed25519_ark.pub ubuntu@gpu-a.lab.internal
+
+# 2) Optional: add host aliases & jump hosts in ~/.ssh/config:
+cat <<'EOF' >> ~/.ssh/config
+Host gpu-a.lab.internal
+  User ubuntu
+  IdentityFile ~/.ssh/id_ed25519_ark
+  ServerAliveInterval 30
+EOF
+chmod 600 ~/.ssh/config
+
+# 3) Smoke test (must exit 0 with zero prompts!):
+ssh -o BatchMode=yes ubuntu@gpu-a.lab.internal "nvidia-smi --query-gpu=index,name,memory.free --format=csv,noheader"`
+            },
+            {
+              type: "admonition",
+              kind: "important",
+              title: "Register GPU Servers in Each Project",
+              body: "A project only sees, probes, and queues jobs on GPU servers registered in its Setup (**Settings → Setup / Resources**, add a compute resource of kind `ssh` with `gpu_server: \"gpu-a\"`). Unregistered servers return `404 GPU_SERVER_NOT_REGISTERED`."
+            }
+          ]
+        },
+        {
+          id: "submit-monitor",
+          title: "Submit, Monitor & Cancel GPU Jobs",
+          blocks: [
+            {
+              type: "p",
+              text: "Submit jobs from **Execute → GPU** in the web UI or programmatically via `/api/agent/v1/gpu/jobs` using a write-scoped personal token. When a job finishes (`completed`, `errored`, or `canceled`), ARK automatically emits a `gpu_job_done` update that wakes the submitting agent session."
+            },
+            {
+              type: "tabs",
+              tabs: [
+                {
+                  label: "curl",
+                  lang: "bash",
+                  code: `# 1) Submit a 2-GPU training job (claims 24 GB VRAM per card on 'a100' nodes):
+curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "job": "wbg-ablation-seed0",
+    "task": "T-0001",
+    "tags": ["a100"],
+    "gpu_count": 2,
+    "min_free_memory_mb": 24576,
+    "timeout_minutes": 180,
+    "work_dir": "/srv/research/predactor",
+    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
+    "env": {"WANDB_MODE": "offline"}
+  }'
+
+# 2) Filter running or errored jobs by prefix:
+curl --get -fsS "$ARK_URL/api/agent/v1/gpu/jobs" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT" \\
+  --data-urlencode "status=queued,running,errored" \\
+  --data-urlencode "name_prefix=wbg-ablation-" \\
+  --data-urlencode "limit=100"
+
+# 3) Tail the last 50 lines of a job's remote log:
+curl -fsS "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/logs?tail=50" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT"
+
+# 4) Cancel a queued or running job:
+curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/cancel" \\
+  -H "Authorization: Bearer $ARK_TOKEN" \\
+  -H "X-ARK-Project: $ARK_PROJECT"`
+                },
+                {
+                  label: "Python",
+                  lang: "python",
+                  code: `# Submit a GPU job (reuses ark_req from Chapter 06)
+res = ark_req("POST", "/api/agent/v1/gpu/jobs", {
+    "job": "wbg-ablation-seed0",
+    "task": "T-0001",
+    "tags": ["a100"],
+    "gpu_count": 2,
+    "min_free_memory_mb": 24576,
+    "timeout_minutes": 180,
+    "work_dir": "/srv/research/predactor",
+    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
+    "env": {"WANDB_MODE": "offline"},
+})
+job_id = res["job"]["id"]
+print("Queued job:", job_id)
+
+# Inspect status & fetch remote log tail
+detail = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}")
+print("Status:", detail["job"]["status"], "Server:", detail["job"]["server"])
+
+logs = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}/logs?tail=40")
+print(logs.get("log", ""))`
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "gpu-boundaries",
+          title: "Mobile & Resource Map Boundaries",
+          blocks: [
+            {
+              type: "list",
+              items: [
+                "**Read-only on mobile**: For security, the Android/mobile GPU queue is read-only; submit or cancel jobs from desktop or via agents.",
+                "**2D compact grid Resource Map (`v2.5.3` upcoming)**: `v2.5.2` ships the layered Resource topology (15-minute online window); the **2D compact grid** layout for 12+ nodes and Simple Desktop Resources tab are in development for `v2.5.3`."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 10. AGENT HTTP API COOKBOOK
     // =========================================================================
     {
       id: "agent-api",
@@ -1685,206 +2001,6 @@ print("Recorded decision:", dec_uid)`
     },
 
     // =========================================================================
-    // 10. GPU CLUSTER & JOB QUEUE
-    // =========================================================================
-    {
-      id: "gpu-cluster",
-      shortTitle: "GPU Cluster & Job Queue",
-      title: "GPU Cluster & Job Queue",
-      subtitle: "Probe remote NVIDIA GPUs over SSH, schedule multi-GPU training jobs with memory-claim colocation, and wake agents automatically on completion.",
-      tags: ["gpu_servers.yaml", "SSH", "nvidia-smi", "Job Queue"],
-      sections: [
-        {
-          id: "yaml",
-          title: "Complete Annotated gpu_servers.yaml",
-          blocks: [
-            {
-              type: "p",
-              text: "GPU probing and queueing are **opt-in and read-only by default**. Place your YAML configuration in the first path that applies: `gpu_servers_config` in `server.json` (or `$ARK_GPU_SERVERS_CONFIG`), `$ARK_PRIVATE_DIR/gpu_servers.yaml`, or `~/.ark/gpu_servers.yaml`. Changes take effect immediately—no restart required."
-            },
-            {
-              type: "code",
-              lang: "yaml",
-              title: "~/.ark/gpu_servers.yaml (or $ARK_PRIVATE_DIR/gpu_servers.yaml)",
-              code: `# Set true to allow read-only nvidia-smi probing (or start with ARK_GPU_PROBE=1)
-enabled: true
-
-defaults:
-  port: 22
-  user: ubuntu
-  timeout_seconds: 8          # per-server SSH timeout (1–60s)
-
-servers:
-  - name: gpu-a               # unique label: letters, digits, dot, dash, underscore
-    host: gpu-a.lab.internal  # hostname, IP, or alias in ~/.ssh/config
-    port: 22
-    user: ubuntu
-    tags: [a100, primary]     # up to 12 tags for job targeting
-    note: "8x A100-80GB primary training node"
-
-  - name: gpu-b
-    host: gpu-b.lab.internal
-    user: ubuntu
-    tags: [h100, fast]
-    timeout_seconds: 12       # override for slower links
-    note: "4x H100-80GB node"
-
-  - name: gpu-c
-    host: 10.20.0.45
-    port: 2222
-    user: lab
-    tags: [rtx4090, eval]
-    note: "Port-forwarded evaluation node"
-
-# Optional bare-metal execution queue (persisted in SQLite, resumes on startup)
-queue:
-  enabled: true
-  state_dir: /tmp/ark-gpu-queue
-  poll_seconds: 5
-  default_timeout_minutes: 240
-  # Colocation policy: share a GPU while memory & utilization allow.
-  # Set allow_colocation: false or max_jobs_per_gpu: 1 for exclusive cards.
-  allow_colocation: true
-  max_jobs_per_gpu: 0         # 0 = unlimited while memory/util fit
-  max_utilization_pct: 10     # require GPU util <= 10% before placing a new job
-  min_free_memory_mb: 1024    # default per-GPU VRAM claim if job omits it
-  # Shell preamble executed before every job (e.g. activate conda/venv):
-  setup: "source ~/miniconda3/etc/profile.d/conda.sh && conda activate research"
-  # Rewrite paths between ARK host and remote GPU nodes:
-  path_map:
-    - from: /mnt/shared/research
-      to: /srv/research
-  # Non-secret environment variables injected into every remote job:
-  env:
-    PYTHONUNBUFFERED: "1"
-    OMP_NUM_THREADS: "8"`
-            },
-            {
-              type: "admonition",
-              kind: "warning",
-              title: "No Passwords or Private Keys in YAML",
-              body: "ARK strictly rejects credential fields (`password`, `private_key`, `identity_file`, `secret`, `token`) in `gpu_servers.yaml`. Always delegate SSH authentication to your SSH agent and `~/.ssh/config`."
-            }
-          ]
-        },
-        {
-          id: "ssh-setup",
-          title: "SSH Config, Smoke Test & Project Registration",
-          blocks: [
-            {
-              type: "p",
-              text: "ARK runs OpenSSH with `BatchMode=yes` so missing keys fail fast rather than hanging. Verify passwordless SSH works as the same OS user running `ark-server`."
-            },
-            {
-              type: "code",
-              lang: "bash",
-              title: "Configure ~/.ssh/config and run the smoke test",
-              code: `# 1) Generate a dedicated Ed25519 key (if you don't have one) and copy it:
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_ark -N ""
-ssh-copy-id -i ~/.ssh/id_ed25519_ark.pub ubuntu@gpu-a.lab.internal
-
-# 2) Optional: add host aliases & jump hosts in ~/.ssh/config:
-cat <<'EOF' >> ~/.ssh/config
-Host gpu-a.lab.internal
-  User ubuntu
-  IdentityFile ~/.ssh/id_ed25519_ark
-  ServerAliveInterval 30
-EOF
-chmod 600 ~/.ssh/config
-
-# 3) Smoke test (must exit 0 with zero prompts!):
-ssh -o BatchMode=yes ubuntu@gpu-a.lab.internal "nvidia-smi --query-gpu=index,name,memory.free --format=csv,noheader"`
-            },
-            {
-              type: "admonition",
-              kind: "important",
-              title: "Register GPU Servers in Each Project",
-              body: "A project only sees, probes, and queues jobs on GPU servers registered in its Setup (**Settings → Setup / Resources**, add a compute resource of kind `ssh` with `gpu_server: \"gpu-a\"`). Unregistered servers return `404 GPU_SERVER_NOT_REGISTERED`."
-            }
-          ]
-        },
-        {
-          id: "submit-monitor",
-          title: "Submit, Monitor & Cancel GPU Jobs",
-          blocks: [
-            {
-              type: "p",
-              text: "Submit jobs from **Execute → GPU** in the web UI or programmatically via `/api/agent/v1/gpu/jobs` using a write-scoped personal token. When a job finishes (`completed`, `errored`, or `canceled`), ARK automatically emits a `gpu_job_done` update that wakes the submitting agent session."
-            },
-            {
-              type: "tabs",
-              tabs: [
-                {
-                  label: "curl",
-                  lang: "bash",
-                  code: `# 1) Submit a 2-GPU training job (claims 24 GB VRAM per card on 'a100' nodes):
-curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT" \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "job": "wbg-ablation-seed0",
-    "task": "T-0001",
-    "tags": ["a100"],
-    "gpu_count": 2,
-    "min_free_memory_mb": 24576,
-    "timeout_minutes": 180,
-    "work_dir": "/srv/research/predactor",
-    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
-    "env": {"WANDB_MODE": "offline"}
-  }'
-
-# 2) Filter running or errored jobs by prefix:
-curl --get -fsS "$ARK_URL/api/agent/v1/gpu/jobs" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT" \\
-  --data-urlencode "status=queued,running,errored" \\
-  --data-urlencode "name_prefix=wbg-ablation-" \\
-  --data-urlencode "limit=100"
-
-# 3) Tail the last 50 lines of a job's remote log:
-curl -fsS "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/logs?tail=50" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT"
-
-# 4) Cancel a queued or running job:
-curl -fsS -X POST "$ARK_URL/api/agent/v1/gpu/jobs/gpu_0123456789abcdef/cancel" \\
-  -H "Authorization: Bearer $ARK_TOKEN" \\
-  -H "X-ARK-Project: $ARK_PROJECT"`
-                },
-                {
-                  label: "Python",
-                  lang: "python",
-                  code: `# Submit a GPU job (reuses ark_req from Chapter 06)
-res = ark_req("POST", "/api/agent/v1/gpu/jobs", {
-    "job": "wbg-ablation-seed0",
-    "task": "T-0001",
-    "tags": ["a100"],
-    "gpu_count": 2,
-    "min_free_memory_mb": 24576,
-    "timeout_minutes": 180,
-    "work_dir": "/srv/research/predactor",
-    "command": "torchrun --nproc_per_node=2 train.py --seed 0 --wbg 1.5",
-    "env": {"WANDB_MODE": "offline"},
-})
-job_id = res["job"]["id"]
-print("Queued job:", job_id)
-
-# Inspect status & fetch remote log tail
-detail = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}")
-print("Status:", detail["job"]["status"], "Server:", detail["job"]["server"])
-
-logs = ark_req("GET", f"/api/agent/v1/gpu/jobs/{job_id}/logs?tail=40")
-print(logs.get("log", ""))`
-                }
-              ]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
     // 11. CLI & ENVIRONMENT REFERENCE
     // =========================================================================
     {
@@ -1914,6 +2030,8 @@ print(logs.get("log", ""))`
                 ["`ark-server export`", "`--format` (`json`|`bundle`|`project`), `--units`, `--depth`, `--out`", "Export a project snapshot or Markdown+media ZIP bundle"],
                 ["`ark-server skills`", "`render`, `validate`, `brief`, `setup`", "Discover, render, and validate ARK agent skill contracts"],
                 ["`ark-server mobile-tunnel`", "`--ssh`, `--ssh-port`, `--ark-port`, `--local-port`, `--bind`", "Create an SSH tunnel helper for phone access on a LAN"],
+                ["`ark-server device <list|exec|ls|cat|cp|job>`", "Operate connected online Tunnel devices"],
+                ["`ark-server mcp` / `ark-server skills`", "Run the 30-tool MCP stdio server / manage skill contracts"],
                 ["`ark-server version`", "`--version`", "Print binary version and exit"]
               ]
             },
@@ -1990,8 +2108,8 @@ ark-server agent watch --once --json --kinds comment,reply,sent_back,decided`
     // =========================================================================
     {
       id: "troubleshooting",
-      shortTitle: "Troubleshooting & FAQ",
-      title: "Troubleshooting & FAQ",
+      shortTitle: "Troubleshooting & Limits",
+      title: "Troubleshooting, Boundaries & FAQ",
       subtitle: "Fast one-line diagnostics and fixes for the most common real-world server, reverse proxy, systemd, GPU, and Agent API issues.",
       tags: ["Diagnostics", "systemd", "Nginx", "SSH", "PWA"],
       sections: [
@@ -2021,7 +2139,7 @@ ark-server serve --config ~/.config/arkstudio/main.json --port 8892`
           blocks: [
             {
               type: "p",
-              text: "Two symptoms point directly to Nginx / reverse proxy defaults: (1) Remote Workers or Web Terminals disconnect immediately with code `1006`, or (2) uploading plots/videos returns `413 Request Entity Too Large`."
+              text: "Two symptoms point directly to Nginx defaults: (1) Remote Workers or Web Terminals disconnect with code `1006`, or (2) uploads return `413 Request Entity Too Large`. Verified server caps: JSON/base64 embedded media hard-caps at **64 MB** (above that, use `/api/media/upload/stream`), while streaming uploads default to **24 MB soft confirm / 2048 MB hard cap** (override with `ARK_UPLOAD_SOFT_MB` / `ARK_UPLOAD_HARD_MB`)."
             },
             {
               type: "code",
@@ -2032,7 +2150,7 @@ ark-server serve --config ~/.config/arkstudio/main.json --port 8892`
 #   proxy_set_header Upgrade $http_upgrade;
 #   proxy_set_header Connection $connection_upgrade;
 #   proxy_buffering off;
-#   client_max_body_size 50M;
+#   client_max_body_size 64M;   # Matches 64 MB base64 cap; raise to 2G for stream videos
 
 sudo nginx -t && sudo systemctl reload nginx
 
@@ -2114,6 +2232,24 @@ which ark-server ark-worker && ark-server version`
                 ["`503 STANDBY_READ_ONLY`", "Request hit a hot-standby server (`ARK_READ_ONLY=1`)", "Wait for primary or switch `ARK_URL` to the promoted primary URL"],
                 ["Offline Tunnel device clutter", "Old PCs remain registered after hardware swap", "Open **Settings → Personal → My devices** and click **Forget** (`DELETE /api/devices/{id}`)"],
                 ["Roadmap proposal not auto-approved", "Intended guardrail (`roadmap_proposal_human_only`)", "Open **Map → Roadmap**, review Current vs Proposed Diff, and click **Accept**"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "known-boundaries",
+          title: "Non-Goals, Known Boundaries & Release Scope",
+          blocks: [
+            {
+              type: "table",
+              headers: ["Area", "Current Boundary", "Guidance"],
+              rows: [
+                ["**Non-Goals**", "No Git hosting, no LLM billing resale, no Slurm replacement", "Git Graph is read-only; pair with GitHub/Gitea webhooks or `external_watch`"],
+                ["**Release boundary (`v2.5.2`)**", "2D compact grid Resource Map, RRSI `HistorySnapshot`/Critic, and per-plugin synced settings are not in `v2.5.2`", "Those items belong to **`v2.5.3` upcoming / in-development**"],
+                ["**iOS client**", "Phase-1 SwiftUI shell (not yet released)", "Use HTTPS Web/PWA on iOS Safari in the meantime"],
+                ["**Unsigned desktop builds**", "Not yet commercially code-signed", "Approve once in SmartScreen/Gatekeeper and verify `SHA256SUMS.txt`"],
+                ["**Browser sessions**", "`ark_session` cookies live in memory", "Server restarts require browser re-login; paired phone tokens persist"],
+                ["**Mobile GPU**", "Read-only queue view", "Submit/cancel jobs from desktop or agents"]
               ]
             }
           ]

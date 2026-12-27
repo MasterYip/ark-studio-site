@@ -826,6 +826,7 @@
 
 .doc-table {
   width: 100%;
+  min-width: 560px;
   border-collapse: collapse;
   font-size: 0.88rem;
   line-height: 1.55;

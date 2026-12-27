@@ -1,6 +1,6 @@
 // ARK Studio User Manual — interactive 3-column Sphinx-Book / GitBook app.
-import { CONTENT_EN } from "./content-en.js?v=20261227d";
-import { CONTENT_ZH } from "./content-zh.js?v=20261227d";
+import { CONTENT_EN } from "./content-en.js?v=20261227f";
+import { CONTENT_ZH } from "./content-zh.js?v=20261227f";
 
 const root = document.documentElement;
 const CONTENT = { en: CONTENT_EN, zh: CONTENT_ZH };
@@ -386,16 +386,28 @@ function renderBlock(block) {
   }
 }
 
+// Legacy anchor aliases so links from index.html, bookmarks, and older releases never 404.
+const HASH_ALIASES = {
+  "autonomy-and-plugins": { chapter: "autonomy-security", anchor: "" },
+  "tunnel-devices": { chapter: "device-networking", anchor: "tunnel-devices" },
+  "remote-worker": { chapter: "device-networking", anchor: "remote-worker" },
+  "rsi-and-queue": { chapter: "autonomy-security", anchor: "rsi-loop" },
+  "home-widgets-api": { chapter: "home-and-plugins", anchor: "home-widgets-api" },
+};
+
 // Hash routing: #chapter or #chapter/anchor
 function parseHash() {
   const raw = (location.hash || "").replace(/^#/, "").trim();
   if (!raw) return { chapter: "getting-started", anchor: "" };
+  if (HASH_ALIASES[raw]) return { ...HASH_ALIASES[raw] };
   const slash = raw.indexOf("/");
   const book = getBook();
   if (slash >= 0) {
     const chap = raw.slice(0, slash);
     const anc = raw.slice(slash + 1);
-    if (book.chapters.some((c) => c.id === chap)) return { chapter: chap, anchor: anc };
+    const mappedChap = HASH_ALIASES[chap]?.chapter || chap;
+    const mappedAnc = HASH_ALIASES[anc]?.anchor || anc;
+    if (book.chapters.some((c) => c.id === mappedChap)) return { chapter: mappedChap, anchor: mappedAnc };
   }
   if (book.chapters.some((c) => c.id === raw)) return { chapter: raw, anchor: "" };
   // Search if raw matches a section anchor in any chapter
