@@ -166,9 +166,11 @@
     { from: "A-032", to: "M-004", lane: "audio", t0: 0.84, t1: 0.93, diff: "add", merge: true },
   ];
 
+  const embedded = root.dataset.embedded === "true";
+
   // State
   let t = reducedMotion() ? 1.0 : 0.0;
-  let playing = !reducedMotion();
+  let playing = !reducedMotion() && !root.hidden;
   let userInteracted = reducedMotion();
   let showDiff = true;
   let accepted = false;
@@ -180,12 +182,11 @@
   const DURATION_MS = 9200;
   const HOLD_MS = 2800;
 
-  // Build chrome DOM
+  // Build chrome DOM (omits duplicate window dots/crumb when embedded inside Pillar 02)
   root.innerHTML = `
-    <div class="rmx-bar">
+    <div class="rmx-bar${embedded ? " rmx-bar-embedded" : ""}">
       <div class="rmx-title-group">
-        <span class="rmx-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="rmx-crumb" data-rmx="crumb"></span>
+        ${embedded ? "" : '<span class="rmx-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="rmx-crumb" data-rmx="crumb"></span>'}
         <span class="rmx-status-pill" id="rmx-status-pill"></span>
       </div>
       <div class="rmx-controls">
@@ -408,10 +409,12 @@
   });
 
   function updateLabels() {
-    crumbEl.textContent = L(
-      "Project Horizon · Map › Roadmap (Interactive)",
-      "地平线计划 · 地图 › 路线图（可交互演示）"
-    );
+    if (crumbEl) {
+      crumbEl.textContent = L(
+        "Project Horizon · Map › Roadmap (Interactive)",
+        "地平线计划 · 地图 › 路线图（可交互演示）"
+      );
+    }
     playBtn.textContent = playing ? L("⏸ Pause", "⏸ 暂停") : L("▶ Play", "▶ 播放");
     playBtn.setAttribute("aria-pressed", String(playing));
     replayBtn.textContent = L("↺ Replay", "↺ 重播");
@@ -497,7 +500,7 @@
     playheadTxt.setAttribute("x", phX.toFixed(1));
     playheadTxt.textContent = `W${Math.min(10, Math.max(1, Math.round(curWeek)))}`;
     weekTickEls.forEach(({ x, lbl }) => {
-      lbl.setAttribute("opacity", Math.abs(x - phX) < 34 ? "0" : "1");
+      lbl.setAttribute("opacity", Math.abs(x - phX) < 56 ? "0" : "1");
     });
     weekLbl.textContent = `W${Math.min(10, Math.max(1, Math.round(curWeek)))}`;
     rangeInput.value = String(Math.round(t * 1000));
@@ -714,7 +717,7 @@
     const dt = Math.min(80, ts - lastTs);
     lastTs = ts;
 
-    if (playing && inView) {
+    if (playing && inView && !root.hidden) {
       if (t < 1.0) {
         t = Math.min(1.0, t + dt / DURATION_MS);
         render();
@@ -733,15 +736,32 @@
     requestAnimationFrame(tick);
   }
 
-  // Expose tiny deterministic hook for automated testing/verification
-  root._roadmapHero = {
+  // Expose tiny deterministic hook for Pillar 02 slice switcher & QA
+  const api = {
     setT(v) { userInteracted = true; playing = false; t = clamp(v, 0, 1); updateLabels(); render(); },
     selectNode(id) { selectedNodeId = null; selectNode(id); },
     setDiff(on) { showDiff = !!on; updateLabels(); render(); },
     accept() { acceptBtn.click(); },
     replay() { replayBtn.click(); },
+    onShow() {
+      lastTs = 0;
+      if (!reducedMotion() && !userInteracted) {
+        if (t >= 0.999) t = 0;
+        playing = true;
+      }
+      updateLabels();
+      render();
+    },
+    onHide() {
+      playing = false;
+      selectedNodeId = null;
+      popover.hidden = true;
+      lastTs = 0;
+    },
     getState() { return { t, playing, showDiff, accepted, selectedNodeId }; },
   };
+  root._roadmapHero = api;
+  window.__arkRoadmapHero = api;
 
   updateLabels();
   render();

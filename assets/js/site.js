@@ -32,7 +32,7 @@
     "hero3d.hint": "点击电脑或手机即可正面查看 · 点击其他位置恢复全景",
     "p1.t": "研究的每一步，都在图上",
     "p1.p": "一个研究想法被逐步分解为问题与论断，再落实为实验与任务，各环节在图中相互关联。多个智能体并行承担任务，并将结果作为节点写回图中。每项结果须经你验收才会计入，因此一位研究者即可统筹多个智能体的工作。",
-    "p1.v.aria": "ARK Studio 专题思维导图：从触发任务 T-0004 经三条核心决策 D-0008、D-0010、D-0006 直连最终验收产物 F-0003，并在同一画布上追踪每轮退回返工。",
+    "p1.v.aria": "ARK Studio 专题思维导图与路线图：支持在因果图谱、返工追踪与可交互演进路线图（分支泳道、14 天停滞标、合入与 Diff 采纳）三个切片间无缝切换。",
     "p2.t": "代码、机器与 GPU，统一纳入项目上下文",
     "p2.p": "代码仓库、运行环境、存储、工作站与 GPU 服务器只需在项目中登记一次。桌面端可零命令自动接入远程电脑并授权多个项目目录供智能体访问；首页监控面板与资源图实时展示各台机器与 GPU 的在线状态及使用情况。",
     "p2.v.aria": "ARK Studio 资源拓扑图：工作站、笔记本与已配对手机接入共享项目中心，向右串联 Git 代码仓库、素材存储与多台 GPU 服务器，实时展示成员归属与显存负载。",
@@ -295,7 +295,7 @@
     "os.ios": "There is no iOS app yet. Open your ARK server in the phone's browser, or pick a build below.",
     "btn.windows": "Download for Windows", "btn.mac": "Download for macOS", "btn.linux": "Download for Linux", "btn.android": "Download for Android",
     "copied": "Copied",
-    "p1.v.aria": "ARK Studio Topic Mind Graph: connects trigger task T-0004 through key decisions D-0008, D-0010, and D-0006 to accepted delivery artifact F-0003, and tracks every send-back rework round on one unified graph.",
+    "p1.v.aria": "ARK Studio Topic Mind Graph & Roadmap: switch between Causal Graph, Rework Loop, and interactive animated Roadmap (branching, 14-day stalled marker, merging, and Diff accept).",
     "p2.v.aria": "ARK Studio Resources topology: personal workstation, laptop, and paired phone connect to the shared ARK project hub, linked to Git repositories, asset storage, and GPU servers with live member ownership and utilization.",
     "p3.v.aria": "Three agents push different tasks of one project forward in parallel: progress and logs update live, results are written back to the shared research map and land in your review queue.",
   };

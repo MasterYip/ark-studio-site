@@ -9,28 +9,116 @@ const DPR_CAP = 2;
 const FONT = 'system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", "Noto Sans CJK SC", sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace';
 
-const C = {
+const isLightTheme = () => root.getAttribute("data-theme") !== "dark";
+
+const DARK_PAL = {
+  light: false,
   bg: "#0f141c",
+  bgTop: "#0f131b",
+  bgMid: "#0d1118",
+  bgBot: "#0a0d13",
+  glow0: "rgba(38, 76, 168, 0.065)",
+  glow1: "rgba(22, 42, 92, 0.025)",
+  vig1: "rgba(4, 6, 10, 0.44)",
+  dot: "rgba(148, 173, 210, {a})",
   card: "#1d2532",
+  cardRework: "#192334",
+  cardMobileRework: "rgba(25, 35, 52, 0.92)",
   lane: "#141b26",
   line: "#2a3548",
+  lineRework: "#2d3d54",
+  thumbStroke: "#3a4a60",
+  thumbBg: "#0b0f15",
   ink: "#e8eef6",
+  inkStrong: "#f1f5f9",
   sub: "#93a2b6",
+  desc: "#a8bad2",
+  descDec: "#a9bbd2",
   mute: "#6f7d90",
+  thumbLbl: "#8d9bb0",
   accent: "#3b82f6",
   accent2: "#60a5fa",
   green: "#34d399",
   amber: "#f59e0b",
   violet: "#a78bfa",
+  headBlue: "#93c5fd",
+  headAmber: "#fcd34d",
+  headGreen: "#6ee7b7",
+  headRework: "#a9b8cc",
+  edgeRework: "#526b8f",
+  shadow: "rgba(0, 0, 0, 0.40)",
+  shadowHover: "rgba(59, 130, 246, 0.28)",
+  heroTrigA: "#162540", heroTrigB: "#162032",
+  heroOutA: "#132927", heroOutB: "#142030",
+  heroTrigBadge: "#bfdbfe", heroOutBadge: "#a7f3d0",
+  heroChipBg: "rgba(148, 173, 210, 0.10)", heroChipStroke: "rgba(148, 173, 210, 0.24)", heroChipInk: "#d5e2f2",
+  decBgA: "#23211a", decBgB: "#1b2333", decBgC: "#171f2e",
+  decUid: "#fbbf24", decTagInk: "#fde68a",
+  pulseBlueDot: "#e0f2fe", pulseGreenDot: "#d1fae5",
+  mobileFixInk: "#c8d6ea", mobileResInk: "#a7f3d0",
+  avatarInk: "#0b1017",
+  resPulseDot: "#e8f3ff",
 };
+
+const LIGHT_PAL = {
+  light: true,
+  bg: "#f6f8fc",
+  bgTop: "#f8fafd",
+  bgMid: "#f3f6fb",
+  bgBot: "#edf2f8",
+  glow0: "rgba(37, 99, 235, 0.055)",
+  glow1: "rgba(37, 99, 235, 0.015)",
+  vig1: "rgba(24, 39, 75, 0.04)",
+  dot: "rgba(71, 85, 105, {a})",
+  card: "#ffffff",
+  cardRework: "#ffffff",
+  cardMobileRework: "#ffffff",
+  lane: "#e9eff7",
+  line: "#d7e0ec",
+  lineRework: "#d4dde9",
+  thumbStroke: "#cbd5e1",
+  thumbBg: "#e2e8f0",
+  ink: "#182230",
+  inkStrong: "#111827",
+  sub: "#526073",
+  desc: "#475569",
+  descDec: "#475569",
+  mute: "#64748b",
+  thumbLbl: "#64748b",
+  accent: "#2563eb",
+  accent2: "#1d4ed8",
+  green: "#059669",
+  amber: "#d97706",
+  violet: "#7c3aed",
+  headBlue: "#1d4ed8",
+  headAmber: "#b45309",
+  headGreen: "#047857",
+  headRework: "#334155",
+  edgeRework: "#64748b",
+  shadow: "rgba(24, 39, 75, 0.10)",
+  shadowHover: "rgba(37, 99, 235, 0.22)",
+  heroTrigA: "#eff6ff", heroTrigB: "#ffffff",
+  heroOutA: "#ecfdf5", heroOutB: "#ffffff",
+  heroTrigBadge: "#1d4ed8", heroOutBadge: "#047857",
+  heroChipBg: "#f1f5f9", heroChipStroke: "#cbd5e1", heroChipInk: "#334155",
+  decBgA: "#fffbeb", decBgB: "#ffffff", decBgC: "#ffffff",
+  decUid: "#b45309", decTagInk: "#92400e",
+  pulseBlueDot: "#2563eb", pulseGreenDot: "#059669",
+  mobileFixInk: "#334155", mobileResInk: "#047857",
+  avatarInk: "#0f172a",
+  resPulseDot: "#ffffff",
+};
+
+const getPal = () => (isLightTheme() ? LIGHT_PAL : DARK_PAL);
+let C = DARK_PAL;
 const TYPE = {
-  question: "#60a5fa",
+  question: "#2563eb",
   task: "#3b82f6",
-  experiment: "#a78bfa",
-  evidence: "#34d399",
+  experiment: "#7c3aed",
+  evidence: "#059669",
 };
 const MEMBER = ["#f472b6", "#2dd4bf", "#facc15"];
-const CAT = { repo: "#a78bfa", data: "#4ade80", gpu: "#f59e0b", devices: "#38bdf8" };
+const CAT = { repo: "#7c3aed", data: "#16a34a", gpu: "#d97706", devices: "#0284c7" };
 
 const pageLang = () => (root.lang === "zh-CN" ? "zh" : "en");
 const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -149,7 +237,8 @@ function drawPulseBead(g, x, y, r, colorHex, glowRgba, alpha) {
 }
 
 function drawDotGrid(g, w, h, step = 22, alpha = 0.06) {
-  g.fillStyle = `rgba(148, 173, 210, ${alpha})`;
+  const P = getPal();
+  g.fillStyle = P.dot.replace("{a}", String(P.light ? alpha * 2.1 : alpha));
   for (let y = 18; y < h - 10; y += step) {
     for (let x = 18; x < w - 10; x += step) {
       g.beginPath();
@@ -159,26 +248,26 @@ function drawDotGrid(g, w, h, step = 22, alpha = 0.06) {
   }
 }
 
-// Matches Pillar 01's promo-shot-player.js composite background (deep obsidian
-// vertical grade + restrained navy core + edge vignette, eliminating grey wash).
+// Theme-aware stage backdrop: deep obsidian in dark mode, crisp ARK light canvas in light mode.
 function drawPromoStageBg(g, W, H, { dotStep = 24, dotAlpha = 0.055 } = {}) {
+  const P = getPal();
   const bg = g.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#0f131b");
-  bg.addColorStop(0.55, "#0d1118");
-  bg.addColorStop(1, "#0a0d13");
+  bg.addColorStop(0, P.bgTop);
+  bg.addColorStop(0.55, P.bgMid);
+  bg.addColorStop(1, P.bgBot);
   g.fillStyle = bg;
   g.fillRect(0, 0, W, H);
 
   const glow = g.createRadialGradient(W * 0.5, H * 0.54, 0, W * 0.5, H * 0.54, Math.max(W, H) * 0.52);
-  glow.addColorStop(0, "rgba(38, 76, 168, 0.065)");
-  glow.addColorStop(0.55, "rgba(22, 42, 92, 0.025)");
+  glow.addColorStop(0, P.glow0);
+  glow.addColorStop(0.55, P.glow1);
   glow.addColorStop(1, "rgba(0, 0, 0, 0)");
   g.fillStyle = glow;
   g.fillRect(0, 0, W, H);
 
   const vig = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.28, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
   vig.addColorStop(0, "rgba(4, 6, 10, 0)");
-  vig.addColorStop(1, "rgba(4, 6, 10, 0.44)");
+  vig.addColorStop(1, P.vig1);
   g.fillStyle = vig;
   g.fillRect(0, 0, W, H);
 
@@ -186,10 +275,11 @@ function drawPromoStageBg(g, W, H, { dotStep = 24, dotAlpha = 0.055 } = {}) {
 }
 
 function drawImageCover(g, img, x, y, w, h, radius = 5) {
+  const P = getPal();
   g.save();
   roundRect(g, x, y, w, h, radius);
   g.clip();
-  g.fillStyle = "#0b0f15";
+  g.fillStyle = P.thumbBg;
   g.fillRect(x, y, w, h);
   if (img && img.complete && img.naturalWidth > 0) {
     const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
@@ -198,7 +288,7 @@ function drawImageCover(g, img, x, y, w, h, radius = 5) {
   }
   g.restore();
   roundRect(g, x, y, w, h, radius);
-  g.strokeStyle = "#3a4a60";
+  g.strokeStyle = P.thumbStroke;
   g.lineWidth = 1;
   g.stroke();
 }
@@ -209,15 +299,21 @@ function drawImageCover(g, img, x, y, w, h, radius = 5) {
 const MIND_CHROME = {
   zh: {
     crumb: "ARK Studio · 专题思维导图  /  M3 美术返工与决策因果链",
-    crumbShort: "专题思维导图 · M3 因果链",
+    crumbShort: "专题思维导图",
+    crumbRoadmap: "ARK Studio · 专题路线图  /  地平线计划（可交互演进）",
+    crumbRoadmapShort: "专题路线图",
     tabCausal: "因果图谱",
     tabRework: "返工追踪",
+    tabRoadmap: "路线图",
   },
   en: {
     crumb: "ARK Studio · Topic Mind Graph  /  M3 Rework & Decision Trace",
     crumbShort: "Mind Graph",
+    crumbRoadmap: "ARK Studio · Topic Roadmap  /  Project Horizon (Interactive)",
+    crumbRoadmapShort: "Roadmap",
     tabCausal: "Causal Graph",
     tabRework: "Rework Loop",
+    tabRoadmap: "Roadmap",
   },
 };
 
@@ -339,29 +435,32 @@ const REWORK_THUMBS = [
 ];
 
 function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = false } = {}) {
+  const P = getPal();
   g.save();
   g.translate(x, y);
 
   // Subtle ambient drop shadow
   g.save();
-  g.shadowColor = "rgba(0, 0, 0, 0.42)";
-  g.shadowBlur = 22;
-  g.shadowOffsetY = 8;
+  g.shadowColor = P.shadow;
+  g.shadowBlur = P.light ? 16 : 22;
+  g.shadowOffsetY = P.light ? 6 : 8;
   roundRect(g, 0, 0, w, h, 13);
   const bg = g.createLinearGradient(0, 0, w, h);
   if (isOutcome) {
-    bg.addColorStop(0, "#132927");
-    bg.addColorStop(1, "#142030");
+    bg.addColorStop(0, P.heroOutA);
+    bg.addColorStop(1, P.heroOutB);
   } else {
-    bg.addColorStop(0, "#162540");
-    bg.addColorStop(1, "#162032");
+    bg.addColorStop(0, P.heroTrigA);
+    bg.addColorStop(1, P.heroTrigB);
   }
   g.fillStyle = bg;
   g.fill();
   g.restore();
 
   roundRect(g, 0.75, 0.75, w - 1.5, h - 1.5, 13);
-  g.strokeStyle = isOutcome ? "rgba(16, 185, 129, 0.62)" : "rgba(79, 140, 255, 0.58)";
+  g.strokeStyle = isOutcome
+    ? (P.light ? "rgba(5, 150, 105, 0.45)" : "rgba(16, 185, 129, 0.62)")
+    : (P.light ? "rgba(37, 99, 235, 0.42)" : "rgba(79, 140, 255, 0.58)");
   g.lineWidth = 1.6;
   g.stroke();
 
@@ -376,7 +475,7 @@ function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = 
   const pad = compact ? 14 : 18;
   // Top UID + Status badge
   g.font = `600 ${compact ? 10.5 : 11.5}px ${MONO}`;
-  g.fillStyle = isOutcome ? "#6ee7b7" : "#93c5fd";
+  g.fillStyle = isOutcome ? P.headGreen : P.headBlue;
   g.textAlign = "left";
   g.textBaseline = "middle";
   g.fillText(data.uid, pad, compact ? 20 : 25);
@@ -386,12 +485,12 @@ function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = 
   const sx = w - sw - 14;
   const sy = compact ? 10 : 14;
   roundRect(g, sx, sy, sw, 20, 10);
-  g.fillStyle = isOutcome ? "rgba(16, 185, 129, 0.20)" : "rgba(79, 140, 255, 0.18)";
+  g.fillStyle = isOutcome ? "rgba(16, 185, 129, 0.16)" : "rgba(37, 99, 235, 0.12)";
   g.fill();
-  g.strokeStyle = isOutcome ? "rgba(16, 185, 129, 0.52)" : "rgba(79, 140, 255, 0.45)";
+  g.strokeStyle = isOutcome ? "rgba(5, 150, 105, 0.42)" : "rgba(37, 99, 235, 0.35)";
   g.lineWidth = 1;
   g.stroke();
-  g.fillStyle = isOutcome ? "#a7f3d0" : "#bfdbfe";
+  g.fillStyle = isOutcome ? P.heroOutBadge : P.heroTrigBadge;
   g.textAlign = "center";
   g.fillText(data.status, sx + sw / 2, sy + 10.5);
 
@@ -399,7 +498,7 @@ function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = 
   g.textAlign = "left";
   g.textBaseline = "top";
   g.font = `700 ${compact ? 14.5 : 18}px ${FONT}`;
-  g.fillStyle = "#f1f5f9";
+  g.fillStyle = P.inkStrong;
   const tLines = wrapText(g, data.title, w - pad * 2, compact ? 1 : 2);
   let ty = compact ? 35 : 50;
   tLines.forEach((line) => {
@@ -409,7 +508,7 @@ function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = 
 
   // Description
   g.font = `400 ${compact ? 11.2 : 12.5}px ${FONT}`;
-  g.fillStyle = "#a8bad2";
+  g.fillStyle = P.desc;
   const dLines = wrapText(g, data.desc, w - pad * 2, compact ? 2 : 3);
   ty += compact ? 3 : 6;
   dLines.forEach((line) => {
@@ -426,12 +525,12 @@ function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = 
     const cw = g.measureText(chip).width + 16;
     if (cx + cw > w - 10) break;
     roundRect(g, cx, cy, cw, compact ? 20 : 22, 6);
-    g.fillStyle = "rgba(148, 173, 210, 0.10)";
+    g.fillStyle = P.heroChipBg;
     g.fill();
-    g.strokeStyle = "rgba(148, 173, 210, 0.24)";
+    g.strokeStyle = P.heroChipStroke;
     g.lineWidth = 1;
     g.stroke();
-    g.fillStyle = "#d5e2f2";
+    g.fillStyle = P.heroChipInk;
     g.fillText(chip, cx + 8, cy + (compact ? 10.5 : 11.5));
     cx += cw + 8;
   }
@@ -455,24 +554,25 @@ function drawCausalHeroCard(g, x, y, w, h, data, { isOutcome = false, compact = 
 }
 
 function drawCausalDecisionCard(g, x, y, w, h, data, { compact = false } = {}) {
+  const P = getPal();
   g.save();
   g.translate(x, y);
 
   g.save();
-  g.shadowColor = "rgba(0, 0, 0, 0.36)";
-  g.shadowBlur = 16;
-  g.shadowOffsetY = 6;
+  g.shadowColor = P.shadow;
+  g.shadowBlur = P.light ? 12 : 16;
+  g.shadowOffsetY = P.light ? 4 : 6;
   roundRect(g, 0, 0, w, h, 11);
   const bg = g.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#23211a");
-  bg.addColorStop(0.28, "#1b2333");
-  bg.addColorStop(1, "#171f2e");
+  bg.addColorStop(0, P.decBgA);
+  bg.addColorStop(0.28, P.decBgB);
+  bg.addColorStop(1, P.decBgC);
   g.fillStyle = bg;
   g.fill();
   g.restore();
 
   roundRect(g, 0.75, 0.75, w - 1.5, h - 1.5, 11);
-  g.strokeStyle = "rgba(245, 158, 11, 0.48)";
+  g.strokeStyle = P.light ? "rgba(217, 119, 6, 0.42)" : "rgba(245, 158, 11, 0.48)";
   g.lineWidth = 1.4;
   g.stroke();
 
@@ -485,7 +585,7 @@ function drawCausalDecisionCard(g, x, y, w, h, data, { compact = false } = {}) {
 
   const pad = compact ? 13 : 16;
   g.font = `600 ${compact ? 10 : 11}px ${MONO}`;
-  g.fillStyle = "#fbbf24";
+  g.fillStyle = P.decUid;
   g.textAlign = "left";
   g.textBaseline = "middle";
   g.fillText(data.uid, pad, compact ? 17 : 21);
@@ -496,12 +596,12 @@ function drawCausalDecisionCard(g, x, y, w, h, data, { compact = false } = {}) {
     const tx = w - tw - 12;
     const ty = compact ? 8 : 11;
     roundRect(g, tx, ty, tw, 18, 9);
-    g.fillStyle = "rgba(245, 158, 11, 0.16)";
+    g.fillStyle = "rgba(245, 158, 11, 0.14)";
     g.fill();
-    g.strokeStyle = "rgba(245, 158, 11, 0.40)";
+    g.strokeStyle = "rgba(217, 119, 6, 0.36)";
     g.lineWidth = 1;
     g.stroke();
-    g.fillStyle = "#fde68a";
+    g.fillStyle = P.decTagInk;
     g.textAlign = "center";
     g.fillText(data.tag, tx + tw / 2, ty + 9.5);
   }
@@ -509,11 +609,11 @@ function drawCausalDecisionCard(g, x, y, w, h, data, { compact = false } = {}) {
   g.textAlign = "left";
   g.textBaseline = "top";
   g.font = `700 ${compact ? 13 : 15}px ${FONT}`;
-  g.fillStyle = "#f1f5f9";
+  g.fillStyle = P.inkStrong;
   g.fillText(wrapText(g, data.title, w - pad * 2, 1)[0], pad, compact ? 29 : 37);
 
   g.font = `400 ${compact ? 10.4 : 12}px ${FONT}`;
-  g.fillStyle = "#a9bbd2";
+  g.fillStyle = P.descDec;
   const dLines = wrapText(g, data.desc, w - pad * 2, 2);
   dLines.forEach((line, i) => {
     g.fillText(line, pad, (compact ? 48 : 61) + i * (compact ? 14 : 17));
@@ -534,33 +634,34 @@ function drawCausalDecisionCard(g, x, y, w, h, data, { compact = false } = {}) {
 }
 
 function drawReworkNodeCard(g, x, y, w, h, item, thumb, lang) {
+  const P = getPal();
   g.save();
   g.translate(x, y);
 
   g.save();
-  g.shadowColor = "rgba(0, 0, 0, 0.34)";
-  g.shadowBlur = 14;
-  g.shadowOffsetY = 5;
+  g.shadowColor = P.shadow;
+  g.shadowBlur = P.light ? 12 : 14;
+  g.shadowOffsetY = P.light ? 4 : 5;
   roundRect(g, 0, 0, w, h, 9);
-  g.fillStyle = "#192334";
+  g.fillStyle = P.cardRework;
   g.fill();
   g.restore();
 
   roundRect(g, 0.6, 0.6, w - 1.2, h - 1.2, 9);
-  g.strokeStyle = "#2d3d54";
+  g.strokeStyle = P.lineRework;
   g.lineWidth = 1.2;
   g.stroke();
 
   g.save();
   roundRect(g, 0.6, 0.6, w - 1.2, h - 1.2, 9);
   g.clip();
-  g.fillStyle = TYPE[item.type] || C.accent;
+  g.fillStyle = TYPE[item.type] || P.accent;
   g.fillRect(0, 0, 4.5, h);
   g.restore();
 
   const textW = thumb ? w - 106 : w - 28;
   g.font = `600 ${thumb ? 12.5 : 13}px ${FONT}`;
-  g.fillStyle = C.ink;
+  g.fillStyle = P.ink;
   g.textAlign = "left";
   g.textBaseline = "top";
   const lines = wrapText(g, item.title, textW, 3);
@@ -571,7 +672,7 @@ function drawReworkNodeCard(g, x, y, w, h, item, thumb, lang) {
   if (thumb) {
     drawImageCover(g, thumb.img, w - 88, 10, 76, 48, 5);
     g.font = `500 9px ${FONT}`;
-    g.fillStyle = "#8d9bb0";
+    g.fillStyle = P.thumbLbl;
     g.textAlign = "right";
     g.textBaseline = "bottom";
     g.fillText(thumb[lang], w - 12, h - 10);
@@ -579,13 +680,13 @@ function drawReworkNodeCard(g, x, y, w, h, item, thumb, lang) {
   }
 
   g.font = `400 10.5px ${MONO}`;
-  g.fillStyle = C.mute;
+  g.fillStyle = P.mute;
   g.textBaseline = "bottom";
   const meta = thumb ? item.id : `${item.id} · ${REWORK_TYPE_LABEL[lang][item.type]}`;
   g.fillText(meta, 14, h - 11);
 
   // Port dot
-  g.fillStyle = TYPE[item.type] || C.accent;
+  g.fillStyle = TYPE[item.type] || P.accent;
   g.beginPath();
   g.arc(w - 4.5, h / 2, 3.2, 0, Math.PI * 2);
   g.fill();
@@ -601,7 +702,7 @@ function initMindStage(el) {
     return { ...r, img };
   });
 
-  // Top chrome bar matching promo/src/scenes/mind.js buildBoardTexture()
+  // Top chrome bar with 3 slices: Causal Graph | Rework Loop | Roadmap
   const bar = document.createElement("div");
   bar.className = "promo-board-bar";
   bar.innerHTML =
@@ -610,10 +711,12 @@ function initMindStage(el) {
     '<div class="pbb-tabs" role="group">' +
       '<button type="button" class="pbb-tab" data-mind-mode="causal" aria-pressed="true"></button>' +
       '<button type="button" class="pbb-tab" data-mind-mode="rework" aria-pressed="false"></button>' +
+      '<button type="button" class="pbb-tab" data-mind-mode="roadmap" aria-pressed="false"></button>' +
     '</div>';
   const crumbEl = bar.querySelector(".pbb-crumb");
   const btnCausal = bar.querySelector('[data-mind-mode="causal"]');
   const btnRework = bar.querySelector('[data-mind-mode="rework"]');
+  const btnRoadmap = bar.querySelector('[data-mind-mode="roadmap"]');
 
   const wrap = document.createElement("div");
   wrap.className = "promo-2d-canvas-wrap";
@@ -622,26 +725,27 @@ function initMindStage(el) {
   cvs.setAttribute("aria-hidden", "true");
   wrap.appendChild(cvs);
 
+  const roadmapHost = el.querySelector("#roadmap-hero-widget");
+
   const g = cvs.getContext("2d");
   if (!g) return null;
 
-  // Cycle timing (never blank!):
-  // 0.0 .. 6.2s: Causal Mind Graph (already mostly visible at t=0, subtle settle + continuous pulses)
-  // 6.2 .. 6.8s: Smooth in-canvas cross-dissolve to Rework Loop
-  // 6.8 .. 11.4s: 4-Column Rework Loop (cards + connectors + pulses)
-  // 11.4 .. 12.0s: Smooth in-canvas cross-dissolve back to Causal Mind Graph
   const PERIOD = 12.0;
-  let t = 0.9; // start directly on settled Causal Mind Graph with live pulses
-  let pinnedMode = null; // null = auto cycle, "causal" or "rework" when user clicks pill
+  let t = 0.9;
+  let pinnedMode = null; // null = auto causal/rework cycle, or "causal" | "rework" | "roadmap"
   let cssW = 0, cssH = 0, dpr = 1;
   let visible = false, raf = 0, last = performance.now();
 
   function syncChromeText() {
     const lang = pageLang();
     const copy = MIND_CHROME[lang] || MIND_CHROME.en;
-    crumbEl.textContent = cssW > 0 && cssW < 540 ? copy.crumbShort : copy.crumb;
+    const isRm = pinnedMode === "roadmap";
+    crumbEl.textContent = cssW > 0 && cssW < 540
+      ? (isRm ? copy.crumbRoadmapShort : copy.crumbShort)
+      : (isRm ? copy.crumbRoadmap : copy.crumb);
     btnCausal.textContent = copy.tabCausal;
     btnRework.textContent = copy.tabRework;
+    btnRoadmap.textContent = copy.tabRoadmap;
   }
 
   function activeModeAt(sec) {
@@ -656,6 +760,15 @@ function initMindStage(el) {
     lastUiMode = mode;
     btnCausal.setAttribute("aria-pressed", String(mode === "causal"));
     btnRework.setAttribute("aria-pressed", String(mode === "rework"));
+    btnRoadmap.setAttribute("aria-pressed", String(mode === "roadmap"));
+  }
+
+  function applySliceVisibility() {
+    const isRm = pinnedMode === "roadmap";
+    wrap.hidden = isRm;
+    if (roadmapHost) roadmapHost.hidden = !isRm;
+    syncChromeText();
+    syncButtons(pinnedMode || activeModeAt(t));
   }
 
   function applySize() {
@@ -698,8 +811,9 @@ function initMindStage(el) {
     const kOut = staticMode ? 1 : easeOutQuint(range(localT, 0.52, 1.05));
 
     // Column headers
+    const P = getPal();
     const headXs = [176, 560, 944];
-    const headColors = ["#93c5fd", "#fcd34d", "#6ee7b7"];
+    const headColors = [P.headBlue, P.headAmber, P.headGreen];
     g.font = `600 16px ${FONT}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -748,7 +862,7 @@ function initMindStage(el) {
       if (!staticMode && localT > 0.72) {
         const u = ((localT - 0.72) * 0.55 + idx * 0.27) % 1;
         const [px, py] = cubicPt(x0, y0, x0 + dx, y0, x3 - dx, y3, x3 - 8, y3, u);
-        drawPulseBead(g, px, py, 3.4, "#e0f2fe", "rgba(96, 165, 250, 0.85)", alpha * Math.sin(u * Math.PI));
+        drawPulseBead(g, px, py, 3.4, P.pulseBlueDot, "rgba(59, 130, 246, 0.72)", alpha * Math.sin(u * Math.PI));
       }
 
       // Outgoing emerald curve: Decision -> Outcome
@@ -761,13 +875,13 @@ function initMindStage(el) {
       if (ko > 0.01) {
         g.save();
         g.globalAlpha = alpha * 0.9 * ko;
-        g.strokeStyle = "#34d399";
+        g.strokeStyle = P.green;
         g.lineWidth = 2;
         drawPartialCubic(g, ox0, oy0, ox0 + odx, oy0, ox3 - odx, oy3, ox3 - 8, oy3, 0, ko);
         if (ko > 0.85) {
           const ka = staticMode ? 1 : range(ko, 0.85, 1);
           g.globalAlpha = alpha * 0.95 * ka;
-          g.fillStyle = "#34d399";
+          g.fillStyle = P.green;
           g.beginPath();
           g.moveTo(ox3 - 1, oy3);
           g.lineTo(ox3 - 10, oy3 - 5);
@@ -780,7 +894,7 @@ function initMindStage(el) {
       if (!staticMode && localT > 1.05) {
         const u = ((localT - 1.05) * 0.55 + idx * 0.27) % 1;
         const [px, py] = cubicPt(ox0, oy0, ox0 + odx, oy0, ox3 - odx, oy3, ox3 - 8, oy3, u);
-        drawPulseBead(g, px, py, 3.4, "#d1fae5", "rgba(52, 211, 153, 0.85)", alpha * Math.sin(u * Math.PI));
+        drawPulseBead(g, px, py, 3.4, P.pulseGreenDot, "rgba(16, 185, 129, 0.72)", alpha * Math.sin(u * Math.PI));
       }
     });
 
@@ -826,6 +940,7 @@ function initMindStage(el) {
     const rowYs = [0, 1, 2].map((i) => startY + i * (rowH + gapY));
 
     // Headers
+    const P = getPal();
     g.font = `600 15.5px ${FONT}`;
     g.textAlign = "center";
     g.textBaseline = "middle";
@@ -833,7 +948,7 @@ function initMindStage(el) {
       const k = staticMode ? 1 : easeOutQuint(range(localT, col * 0.18, 0.55 + col * 0.18));
       g.save();
       g.globalAlpha = alpha * k;
-      g.fillStyle = "#a9b8cc";
+      g.fillStyle = P.headRework;
       g.fillText(txt, colXs[col] + colW / 2, 42);
       g.restore();
     });
@@ -849,7 +964,7 @@ function initMindStage(el) {
         const x3 = colXs[col + 1] + 2;
         g.save();
         g.globalAlpha = alpha * 0.85 * k;
-        g.strokeStyle = "#526b8f";
+        g.strokeStyle = P.edgeRework;
         g.lineWidth = 1.8;
         drawPartialCubic(g, x0, cy, (x0 + x3) / 2, cy, (x0 + x3) / 2, cy, x3, cy, 0, k, 16);
         g.restore();
@@ -857,7 +972,7 @@ function initMindStage(el) {
         if (!staticMode && localT > start + 0.45) {
           const u = ((localT - start) * 0.65 + r * 0.31 + col * 0.17) % 1;
           const px = x0 + (x3 - x0) * u;
-          drawPulseBead(g, px, cy, 2.6, "#cfe0ff", "rgba(96, 165, 250, 0.7)", alpha * Math.sin(u * Math.PI));
+          drawPulseBead(g, px, cy, 2.6, P.pulseBlueDot, "rgba(59, 130, 246, 0.65)", alpha * Math.sin(u * Math.PI));
         }
       }
     }
@@ -898,6 +1013,7 @@ function initMindStage(el) {
     const W = cssW, H = cssH;
     const pad = 12, cw = W - pad * 2;
 
+    const P = getPal();
     if (mode === "causal") {
       // Generously spaced vertical causal chain (zero clipping at 306px+ width)
       const hHero = 132;
@@ -911,11 +1027,11 @@ function initMindStage(el) {
       g.font = `600 11.5px ${FONT}`;
       g.textAlign = "left";
       g.textBaseline = "middle";
-      g.fillStyle = "#93c5fd";
+      g.fillStyle = P.headBlue;
       g.fillText(heads[0], pad, 14);
-      g.fillStyle = "#fcd34d";
+      g.fillStyle = P.headAmber;
       g.fillText(heads[1], pad, yDec0 - 13);
-      g.fillStyle = "#6ee7b7";
+      g.fillStyle = P.headGreen;
       g.fillText(heads[2], pad, yOut - 13);
 
       // Vertical arrows positioned right of section labels so text and arrows never touch
@@ -955,16 +1071,16 @@ function initMindStage(el) {
       for (let r = 0; r < 3; r++) {
         const ry = 18 + r * (rh + gap);
         roundRect(g, pad, ry, cw, rh, 10);
-        g.fillStyle = "rgba(25, 35, 52, 0.92)";
+        g.fillStyle = P.cardMobileRework;
         g.fill();
-        g.strokeStyle = "#2d3d54";
+        g.strokeStyle = P.lineRework;
         g.lineWidth = 1.2;
         g.stroke();
 
         // Thumbnail on top-left
         drawImageCover(g, thumbs[r].img, pad + 10, ry + 14, 86, 56, 6);
         g.font = `500 9.5px ${FONT}`;
-        g.fillStyle = "#8d9bb0";
+        g.fillStyle = P.thumbLbl;
         g.textAlign = "left";
         g.textBaseline = "top";
         g.fillText(thumbs[r][lang], pad + 10, ry + 75);
@@ -974,7 +1090,7 @@ function initMindStage(el) {
         g.fillStyle = TYPE.question;
         g.fillText(`${rHeads[0]} · ${rows[r][0]}`, tx, ry + 14);
         g.font = `600 12px ${FONT}`;
-        g.fillStyle = C.ink;
+        g.fillStyle = P.ink;
         wrapText(g, rows[r][1], tw, 2).forEach((l, i) => g.fillText(l, tx, ry + 29 + i * 16));
 
         const bx = pad + 12, bw = cw - 24;
@@ -982,20 +1098,22 @@ function initMindStage(el) {
         g.fillStyle = TYPE.task;
         g.fillText(`→ ${rHeads[1]}`, bx, ry + 98);
         g.font = `500 12px ${FONT}`;
-        g.fillStyle = "#c8d6ea";
+        g.fillStyle = P.mobileFixInk;
         g.fillText(wrapText(g, rows[r][3], bw, 1)[0], bx, ry + 114);
 
         g.font = `600 10px ${MONO}`;
         g.fillStyle = TYPE.evidence;
         g.fillText(`✓ ${rHeads[3]}`, bx, ry + 142);
         g.font = `600 12px ${FONT}`;
-        g.fillStyle = "#a7f3d0";
+        g.fillStyle = P.mobileResInk;
         g.fillText(wrapText(g, rows[r][7], bw, 1)[0], bx, ry + 158);
       }
     }
   }
 
   function draw() {
+    C = getPal();
+    if (pinnedMode === "roadmap") return;
     applySize();
     const lang = pageLang();
     const staticMode = reduceMotion();
@@ -1034,7 +1152,7 @@ function initMindStage(el) {
     if (causalReenter > 0.01) drawCausalDesktop(lang, (u - 11.5) * 2.0, causalReenter, false);
   }
 
-  const running = () => visible && !document.hidden && !reduceMotion();
+  const running = () => visible && !document.hidden && !reduceMotion() && pinnedMode !== "roadmap";
   function tick(now) {
     raf = 0;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
@@ -1049,31 +1167,42 @@ function initMindStage(el) {
     raf = requestAnimationFrame(tick);
   }
 
-  btnCausal.addEventListener("click", () => {
-    pinnedMode = "causal";
-    t = 0.0;
-    draw();
-    kick();
-  });
-  btnRework.addEventListener("click", () => {
-    pinnedMode = "rework";
-    t = 0.0;
-    draw();
-    kick();
-  });
+  function setSlice(mode) {
+    const prev = pinnedMode;
+    pinnedMode = mode || null;
+    if (pinnedMode === "roadmap") {
+      applySliceVisibility();
+      if (window.__arkRoadmapHero) window.__arkRoadmapHero.onShow();
+    } else {
+      if (prev === "roadmap" && window.__arkRoadmapHero) window.__arkRoadmapHero.onHide();
+      t = mode ? 0.0 : 0.9;
+      applySliceVisibility();
+      draw();
+      kick();
+    }
+  }
 
-  // Mount DOM
-  el.appendChild(bar);
-  el.appendChild(wrap);
+  btnCausal.addEventListener("click", () => setSlice("causal"));
+  btnRework.addEventListener("click", () => setSlice("rework"));
+  btnRoadmap.addEventListener("click", () => setSlice("roadmap"));
+
+  // Mount DOM (keep embedded roadmapHost right after wrap inside el)
+  if (roadmapHost) {
+    el.insertBefore(bar, roadmapHost);
+    el.insertBefore(wrap, roadmapHost);
+  } else {
+    el.appendChild(bar);
+    el.appendChild(wrap);
+  }
   el.classList.add("is-live");
-  syncChromeText();
+  applySliceVisibility();
   draw();
 
   thumbs.forEach((th) => { th.img.addEventListener("load", () => draw(), { once: true }); });
   if ("ResizeObserver" in window) new ResizeObserver(() => draw()).observe(el);
   else window.addEventListener("resize", draw);
-  new MutationObserver(() => { syncChromeText(); draw(); })
-    .observe(root, { attributes: true, attributeFilter: ["lang"] });
+  new MutationObserver(() => { C = getPal(); syncChromeText(); draw(); })
+    .observe(root, { attributes: true, attributeFilter: ["lang", "data-theme"] });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   if (window.matchMedia) {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -1090,10 +1219,37 @@ function initMindStage(el) {
     kick();
   }
 
+  // Deep-link from #highlights "Explore Roadmap →" card straight into Pillar 02 Roadmap slice
+  document.querySelectorAll("[data-open-roadmap]").forEach((link) => {
+    link.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      setSlice("roadmap");
+      const sec = document.getElementById("pillar-research") || el;
+      sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
   return {
-    setMode(m) { pinnedMode = m || null; t = m ? 1.5 : 0.9; draw(); },
-    setTime(sec) { pinnedMode = null; t = ((sec % PERIOD) + PERIOD) % PERIOD; draw(); },
-    state() { return { t, mode: pinnedMode || activeModeAt(t), lang: pageLang(), size: [cvs.width, cvs.height], css: [cssW, cssH], visible }; },
+    setMode(m) {
+      if (m === "roadmap") {
+        setSlice("roadmap");
+      } else {
+        const wasRm = pinnedMode === "roadmap";
+        pinnedMode = m || null;
+        if (wasRm && window.__arkRoadmapHero) window.__arkRoadmapHero.onHide();
+        t = m ? 1.5 : 0.9;
+        applySliceVisibility();
+        draw();
+      }
+    },
+    setTime(sec) {
+      if (pinnedMode === "roadmap" && window.__arkRoadmapHero) window.__arkRoadmapHero.onHide();
+      pinnedMode = null;
+      t = ((sec % PERIOD) + PERIOD) % PERIOD;
+      applySliceVisibility();
+      draw();
+    },
+    state() { return { t, mode: pinnedMode || activeModeAt(t), lang: pageLang(), theme: root.getAttribute("data-theme"), size: [cvs.width, cvs.height], css: [cssW, cssH], visible }; },
   };
 }
 
@@ -1214,9 +1370,9 @@ function drawResCard(g, c, x, y, w, h, st, { hovered = false, dimmed = false, sh
 
   // Soft shadow
   g.save();
-  g.shadowColor = hovered ? "rgba(59, 130, 246, 0.28)" : "rgba(0, 0, 0, 0.40)";
-  g.shadowBlur = hovered ? 22 : 16;
-  g.shadowOffsetY = 6;
+  g.shadowColor = hovered ? C.shadowHover : C.shadow;
+  g.shadowBlur = hovered ? 22 : (C.light ? 14 : 16);
+  g.shadowOffsetY = C.light ? 4 : 6;
   roundRect(g, 0, 0, w, h, 11);
   g.fillStyle = C.card;
   g.fill();
@@ -1269,7 +1425,7 @@ function drawResCard(g, c, x, y, w, h, st, { hovered = false, dimmed = false, sh
     g.fill();
     if (st.av > 0.6) {
       g.font = `700 ${compact ? 9.5 : 10.5}px ${FONT}`;
-      g.fillStyle = "#0b1017";
+      g.fillStyle = C.avatarInk;
       g.textAlign = "center";
       g.fillText(c.mem[c.owner], w - 20, 18.5);
       g.textAlign = "left";
@@ -1536,7 +1692,7 @@ function initResourcesStage(el) {
           const f = ts.pulseA > 0.4 ? (e.inbound ? flow : 1 - flow) : flow;
           const [px, py] = cubicPt(e.x0, e.y0, e.x0 + dx, e.y0, e.x3 - dx, e.y3, e.x3, e.y3, f);
           const col = e.color === C.sub ? C.accent2 : e.color;
-          drawPulseBead(g, px, py, 3.0, "#e8f3ff", col, Math.sin(Math.PI * f) * (activeHover ? 1 : 0.8));
+          drawPulseBead(g, px, py, 3.0, C.resPulseDot, col, Math.sin(Math.PI * f) * (activeHover ? 1 : 0.8));
         }
       }
 
@@ -1626,7 +1782,7 @@ function initResourcesStage(el) {
       if (!staticMode) {
         const f = (t * 0.55 + idx * 0.25) % 1;
         const [px, py] = cubicPt(x0, y0, x0, ym, x1, ym, x1, y1 - 4, f);
-        drawPulseBead(g, px, py, 2.6, "#e8f3ff", col === C.sub ? C.accent2 : col, Math.sin(Math.PI * f) * 0.9);
+        drawPulseBead(g, px, py, 2.6, C.resPulseDot, col === C.sub ? C.accent2 : col, Math.sin(Math.PI * f) * 0.9);
       }
       if (label) {
         const [mx, my] = cubicPt(x0, y0, x0, ym, x1, ym, x1, y1 - 4, 0.5);
@@ -1672,6 +1828,7 @@ function initResourcesStage(el) {
   }
 
   function draw() {
+    C = getPal();
     applySize();
     const lang = pageLang();
     const staticMode = reduceMotion();
@@ -1680,7 +1837,7 @@ function initResourcesStage(el) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, cssW, cssH);
 
-    // Matching Pillar 01 promo composite background (deep obsidian + vignette)
+    // Theme-aware backdrop (crisp light in Light theme, deep obsidian in Dark theme)
     drawPromoStageBg(g, cssW, cssH, { dotStep: 26, dotAlpha: 0.045 });
 
     if (cssW < 640) drawMobile(lang, ts, staticMode);
@@ -1728,7 +1885,7 @@ function initResourcesStage(el) {
 
   if ("ResizeObserver" in window) new ResizeObserver(() => draw()).observe(el);
   else window.addEventListener("resize", draw);
-  new MutationObserver(() => draw()).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  new MutationObserver(() => { C = getPal(); draw(); }).observe(root, { attributes: true, attributeFilter: ["lang", "data-theme"] });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   if (window.matchMedia) {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");

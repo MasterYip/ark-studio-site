@@ -45,6 +45,20 @@
   box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
+.rmx-card.rmx-embedded {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.rmx-card.rmx-embedded[hidden] {
+  display: none !important;
+}
+.rmx-card.rmx-embedded .rmx-bar {
+  padding: 8px 14px;
+  background: var(--bg);
+}
 .rmx-bar {
   display: flex;
   flex-wrap: wrap;
