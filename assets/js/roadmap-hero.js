@@ -278,7 +278,17 @@ function mountRealRoadmap(host, opts = {}) {
   let activeAnchorEl = null;
 
   const DURATION_MS = 7800;
-  const HOLD_MS = 3200;
+  const CAROUSEL_HOLD_MS = 1800;
+  const STANDALONE_HOLD_MS = 3200;
+  let onCycleComplete = typeof opts.onCycleComplete === "function" ? opts.onCycleComplete : null;
+  let cycleNotified = false;
+  const emitUserInteract = () => {
+    host.dispatchEvent(new CustomEvent("ark-roadmap-user-interact", { bubbles: true }));
+  };
+  const emitUserResume = () => {
+    host.dispatchEvent(new CustomEvent("ark-roadmap-user-resume", { bubbles: true }));
+  };
+  const hasCarousel = () => Boolean(onCycleComplete || host.dataset.carousel === "true");
 
   host.classList.add("rm-live-root");
   const head = h("div", { class: "graph-roadmap-head" });
@@ -389,6 +399,7 @@ function mountRealRoadmap(host, opts = {}) {
     picked = point.id;
     playing = false;
     userInteracted = true;
+    emitUserInteract();
     scroll.querySelectorAll(".rm-point").forEach((el) => el.classList.toggle("on", el.dataset.id === picked));
     applyTrace([picked]);
     activeAnchorEl = anchorEl || scroll.querySelector(`.rm-point[data-id="${picked}"]`);
@@ -656,7 +667,11 @@ function mountRealRoadmap(host, opts = {}) {
         pt.owner ? textEl({ class: "rm-owner", x: pt.x + 12, y: pt.y - 7 }, lang === "zh" ? "负责人" : "Owner") : null
       );
       g.addEventListener("click", (ev) => { ev.stopPropagation(); showDetail(pt, g); });
-      g.addEventListener("mouseenter", () => { if (!picked) applyTrace([pt.id]); });
+      g.addEventListener("mouseenter", () => {
+        userInteracted = true;
+        emitUserInteract();
+        if (!picked) applyTrace([pt.id]);
+      });
       g.addEventListener("mouseleave", () => { if (!picked) applyTrace([]); });
       g.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showDetail(pt, g); }
@@ -726,7 +741,11 @@ function mountRealRoadmap(host, opts = {}) {
         b.purpose ? h("span", { class: "rm-branch-purpose" }, b.purpose) : null,
         stateTxt ? h("em", { class: `rm-branch-state is-${b.stalled ? "stalled" : b.status || "active"}` }, stateTxt) : null
       );
-      badge.addEventListener("mouseenter", () => { if (!picked) applyTrace(b.pointIds || [b.firstPointId]); });
+      badge.addEventListener("mouseenter", () => {
+        userInteracted = true;
+        emitUserInteract();
+        if (!picked) applyTrace(b.pointIds || [b.firstPointId]);
+      });
       badge.addEventListener("mouseleave", () => { if (!picked) applyTrace([]); });
       const pin = h("div", { class: "rm-branch-pin" }, badge);
       const span = h("div", { class: "rm-branch-span", style: { "--rm": b.color } }, pin);
@@ -821,11 +840,18 @@ function mountRealRoadmap(host, opts = {}) {
 
   // Event bindings
   playBtn.addEventListener("click", () => {
-    userInteracted = true;
     if (t >= 0.999 && !playing) t = 0;
     playing = !playing;
     holdTimer = 0;
+    cycleNotified = false;
     lastTs = 0;
+    if (playing) {
+      userInteracted = false;
+      emitUserResume();
+    } else {
+      userInteracted = true;
+      emitUserInteract();
+    }
     syncControlText();
   });
 
@@ -836,14 +862,17 @@ function mountRealRoadmap(host, opts = {}) {
     t = 0;
     playing = true;
     userInteracted = false;
+    cycleNotified = false;
     holdTimer = 0;
     lastTs = 0;
+    emitUserResume();
     render();
   });
 
   diffBtn.addEventListener("click", () => {
     if (accepted) return;
     userInteracted = true;
+    emitUserInteract();
     showDiff = !showDiff;
     if (showDiff && t < 0.9) t = 1.0;
     closeDetail();
@@ -853,6 +882,7 @@ function mountRealRoadmap(host, opts = {}) {
   acceptBtn.addEventListener("click", () => {
     userInteracted = true;
     playing = false;
+    emitUserInteract();
     accepted = true;
     showDiff = true;
     t = 1.0;
@@ -863,6 +893,7 @@ function mountRealRoadmap(host, opts = {}) {
   rangeInput.addEventListener("input", () => {
     userInteracted = true;
     playing = false;
+    emitUserInteract();
     t = Number(rangeInput.value) / 1000;
     applyProgress();
   });
@@ -904,10 +935,21 @@ function mountRealRoadmap(host, opts = {}) {
         applyProgress();
       } else if (!userInteracted) {
         holdTimer += dt;
-        if (holdTimer >= HOLD_MS) {
+        const holdTarget = hasCarousel() ? CAROUSEL_HOLD_MS : STANDALONE_HOLD_MS;
+        if (holdTimer >= holdTarget) {
           holdTimer = 0;
-          t = 0;
-          applyProgress();
+          if (hasCarousel()) {
+            if (!cycleNotified) {
+              cycleNotified = true;
+              playing = false;
+              syncControlText();
+              if (typeof onCycleComplete === "function") onCycleComplete();
+              else host.dispatchEvent(new CustomEvent("ark-roadmap-cycle-complete", { bubbles: true }));
+            }
+          } else {
+            t = 0;
+            applyProgress();
+          }
         }
       } else {
         playing = false;
@@ -937,11 +979,28 @@ function mountRealRoadmap(host, opts = {}) {
     accept() { acceptBtn.click(); },
     replay() { replayBtn.click(); },
     rerender() { render(); },
+    setOnCycleComplete(fn) {
+      onCycleComplete = typeof fn === "function" ? fn : null;
+    },
+    resetForCarousel() {
+      accepted = false;
+      showDiff = true;
+      closeDetail();
+      t = 0;
+      playing = !reducedMotion();
+      userInteracted = reducedMotion();
+      cycleNotified = false;
+      holdTimer = 0;
+      lastTs = 0;
+      render();
+    },
     onShow() {
       lastTs = 0;
       render();
       if (!reducedMotion() && !userInteracted) {
         if (t >= 0.999) t = 0;
+        cycleNotified = false;
+        holdTimer = 0;
         playing = true;
       }
       applyProgress();
@@ -951,7 +1010,7 @@ function mountRealRoadmap(host, opts = {}) {
       closeDetail();
       lastTs = 0;
     },
-    getState() { return { t, playing, showDiff, accepted, picked, scale, width: baseWidth }; },
+    getState() { return { t, playing, showDiff, accepted, picked, scale, width: baseWidth, userInteracted, cycleNotified, holdTimer }; },
   };
 
   render();

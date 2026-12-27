@@ -2,9 +2,17 @@
  * Strictly reuses site.css design tokens so light/dark themes match seamlessly. */
 
 /* Content visibility for newly added sections */
-#highlights, #tunnel, #autonomy {
+#tunnel, #autonomy {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
+}
+
+@keyframes p2SliceFadeIn {
+  from { opacity: 0.18; }
+  to { opacity: 1; }
+}
+.rm-live-root.is-slice-enter {
+  animation: p2SliceFadeIn 0.36s ease;
 }
 
 /* Version pill beside hero motto */

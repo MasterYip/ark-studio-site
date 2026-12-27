@@ -731,8 +731,12 @@ function initMindStage(el) {
   if (!g) return null;
 
   const PERIOD = 12.0;
+  const SLICE_DURATION = 6.5;
+  const SLICE_FADE = 0.4;
   let t = 0.9;
   let pinnedMode = roadmapHost ? "roadmap" : null; // default 1st slice = Roadmap!
+  let autoCarousel = !!roadmapHost && !reduceMotion();
+  if (roadmapHost) roadmapHost.dataset.carousel = "true";
   let cssW = 0, cssH = 0, dpr = 1;
   let visible = false, raf = 0, last = performance.now();
 
@@ -1131,8 +1135,14 @@ function initMindStage(el) {
     }
 
     if (staticMode || pinnedMode) {
-      if (mode === "causal") drawCausalDesktop(lang, pinnedMode ? t : 2.0, 1, staticMode);
-      else drawReworkDesktop(lang, pinnedMode ? t : 2.0, 1, staticMode);
+      let sliceAlpha = 1;
+      if (!staticMode && autoCarousel && (pinnedMode === "causal" || pinnedMode === "rework")) {
+        const fadeIn = easeInOut(range(t, 0, SLICE_FADE));
+        const fadeOut = 1 - easeInOut(range(t, SLICE_DURATION - SLICE_FADE, SLICE_DURATION));
+        sliceAlpha = Math.max(0.18, Math.min(fadeIn, fadeOut));
+      }
+      if (mode === "causal") drawCausalDesktop(lang, pinnedMode ? t : 2.0, sliceAlpha, staticMode);
+      else drawReworkDesktop(lang, pinnedMode ? t : 2.0, sliceAlpha, staticMode);
       return;
     }
 
@@ -1158,6 +1168,11 @@ function initMindStage(el) {
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
     t += dt;
+    if (autoCarousel && !reduceMotion() && (pinnedMode === "causal" || pinnedMode === "rework") && t >= SLICE_DURATION) {
+      const next = pinnedMode === "causal" ? "rework" : "roadmap";
+      setSlice(next, { fromCarousel: true });
+      return;
+    }
     draw();
     if (running()) raf = requestAnimationFrame(tick);
   }
@@ -1167,14 +1182,25 @@ function initMindStage(el) {
     raf = requestAnimationFrame(tick);
   }
 
-  function setSlice(mode) {
+  function setSlice(mode, { fromUser = false, fromCarousel = false } = {}) {
+    if (fromUser) autoCarousel = false;
     const prev = pinnedMode;
     pinnedMode = mode || null;
     if (pinnedMode === "roadmap") {
       applySliceVisibility();
-      if (window.__arkRoadmapHero) window.__arkRoadmapHero.onShow();
+      if (roadmapHost) {
+        roadmapHost.classList.remove("is-slice-enter");
+        void roadmapHost.offsetWidth;
+        roadmapHost.classList.add("is-slice-enter");
+      }
+      const rmApi = roadmapHost?._roadmapHero || window.__arkRoadmapHero;
+      if (rmApi) {
+        if (fromCarousel && typeof rmApi.resetForCarousel === "function") rmApi.resetForCarousel();
+        else rmApi.onShow();
+      }
     } else {
-      if (prev === "roadmap" && window.__arkRoadmapHero) window.__arkRoadmapHero.onHide();
+      const rmApi = roadmapHost?._roadmapHero || window.__arkRoadmapHero;
+      if (prev === "roadmap" && rmApi) rmApi.onHide();
       t = mode ? 0.0 : 0.9;
       applySliceVisibility();
       draw();
@@ -1182,9 +1208,22 @@ function initMindStage(el) {
     }
   }
 
-  btnCausal.addEventListener("click", () => setSlice("causal"));
-  btnRework.addEventListener("click", () => setSlice("rework"));
-  btnRoadmap.addEventListener("click", () => setSlice("roadmap"));
+  btnCausal.addEventListener("click", () => setSlice("causal", { fromUser: true }));
+  btnRework.addEventListener("click", () => setSlice("rework", { fromUser: true }));
+  btnRoadmap.addEventListener("click", () => setSlice("roadmap", { fromUser: true }));
+
+  if (roadmapHost) {
+    roadmapHost.addEventListener("ark-roadmap-cycle-complete", () => {
+      if (!autoCarousel || pinnedMode !== "roadmap" || !visible || document.hidden || reduceMotion()) return;
+      setSlice("causal", { fromCarousel: true });
+    });
+    roadmapHost.addEventListener("ark-roadmap-user-interact", () => {
+      autoCarousel = false;
+    });
+    roadmapHost.addEventListener("ark-roadmap-user-resume", () => {
+      if (!reduceMotion()) autoCarousel = true;
+    });
+  }
 
   // Mount DOM (keep embedded roadmapHost right after wrap inside el)
   if (roadmapHost) {
@@ -1206,7 +1245,7 @@ function initMindStage(el) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
   if (window.matchMedia) {
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    const onMq = () => { draw(); kick(); };
+    const onMq = () => { if (reduceMotion()) autoCarousel = false; draw(); kick(); };
     mq.addEventListener ? mq.addEventListener("change", onMq) : mq.addListener(onMq);
   }
   if ("IntersectionObserver" in window) {
@@ -1219,21 +1258,12 @@ function initMindStage(el) {
     kick();
   }
 
-  // Deep-link from #highlights "Explore Roadmap →" card straight into Pillar 02 Roadmap slice
-  document.querySelectorAll("[data-open-roadmap]").forEach((link) => {
-    link.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      setSlice("roadmap");
-      const sec = document.getElementById("pillar-research") || el;
-      sec.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  });
-
   return {
     setMode(m) {
       if (m === "roadmap") {
-        setSlice("roadmap");
+        setSlice("roadmap", { fromUser: true });
       } else {
+        autoCarousel = false;
         const wasRm = pinnedMode === "roadmap";
         pinnedMode = m || null;
         if (wasRm && window.__arkRoadmapHero) window.__arkRoadmapHero.onHide();
@@ -1249,7 +1279,7 @@ function initMindStage(el) {
       applySliceVisibility();
       draw();
     },
-    state() { return { t, mode: pinnedMode || activeModeAt(t), lang: pageLang(), theme: root.getAttribute("data-theme"), size: [cvs.width, cvs.height], css: [cssW, cssH], visible }; },
+    state() { return { t, mode: pinnedMode || activeModeAt(t), autoCarousel, lang: pageLang(), theme: root.getAttribute("data-theme"), size: [cvs.width, cvs.height], css: [cssW, cssH], visible }; },
   };
 }
 
