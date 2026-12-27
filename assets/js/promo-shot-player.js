@@ -35,6 +35,7 @@ const STILL_T = 7.4;           // reduced motion: the map grown, a card enlarged
 const FONT_RACE_MS = 300;      // never stall Frame 0 waiting for subset fonts
 const reduceMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const pageLang = () => (root.lang === "zh-CN" ? "zh" : "en");
+const pageTheme = () => (root.getAttribute("data-theme") === "dark" ? "dark" : "light");
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const range = (t, a, b) => clamp((t - a) / (b - a));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -256,19 +257,14 @@ function compositeMaterial() {
     }
     float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)) + frame * 0.618) * 43758.5453); }
     void main(){
-      vec2 p = vUv - 0.5; p.x *= res.x / res.y;
-      vec3 bg = mix(vec3(0.0045, 0.0062, 0.0095), vec3(0.0065, 0.0085, 0.013), vUv.y);
-      float glow = exp(-dot(p - vec2(0.0, -0.05), p - vec2(0.0, -0.05)) * 1.6);
-      bg += vec3(0.010, 0.020, 0.060) * glow * bgGlow.z;
-      vec3 col = bg;
-      if (wA > 0.0) { vec4 a = layer(tA, dA, vUv, camA); col = col * (1.0 - a.a * wA) + a.rgb * wA; }
+      vec4 a = (wA > 0.0) ? layer(tA, dA, vUv, camA) : vec4(0.0);
+      float outA = clamp(a.a * wA, 0.0, 1.0);
+      vec3 col = (a.a > 0.001) ? (a.rgb / a.a) : vec3(0.0);
       float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-      col = mix(vec3(luma), col, 0.84);
-      float vig = smoothstep(1.25, 0.35, length(p * vec2(0.85, 1.0)));
-      col *= mix(0.55, 1.0, vig);
-      col += (hash(vUv * res) - 0.5) * 0.004;
-      gl_FragColor = vec4(col, 1.0);
+      col = mix(vec3(luma), col, 0.90);
+      gl_FragColor = vec4(col, outA);
       #include <colorspace_fragment>
+      gl_FragColor.rgb *= gl_FragColor.a;
     }`,
     depthTest: false, depthWrite: false,
   });
@@ -293,8 +289,9 @@ function isInViewport(el) {
 async function initPlayer(el) {
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "default" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "default" });
   } catch (e) { return false; } // no WebGL: the fallback list stays
+  renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NoToneMapping;
   const cvs = renderer.domElement;
   cvs.className = "agents-3d-canvas";
@@ -326,9 +323,9 @@ async function initPlayer(el) {
     const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     quad.frustumCulled = false;
 
-    let built = null, builtLang = null, building = null;
+    let built = null, builtKey = null, building = null;
     let cssW = 0, cssH = 0;
-    let t = 0, last = performance.now(), visible = isInViewport(el), raf = 0, drawing = false, frameNo = 0;
+    let t = 0, last = performance.now(), visible = isInViewport(el), raf = 0, drawing = false, frameNo = 0, themeDirty = false;
     const pendingDispose = [];
     function scheduleDispose(scene) {
       if (!drawing) disposeScene(scene);
@@ -353,8 +350,8 @@ async function initPlayer(el) {
       if (built) { built.camera.aspect = w / h; built.camera.updateProjectionMatrix(); }
     }
 
-    async function build(lang) {
-      const b = await shot.build({ THREE, lang, W: 1920, H: 1080, renderer, story: "v16" });
+    async function build(lang, theme) {
+      const b = await shot.build({ THREE, lang, theme, W: 1920, H: 1080, renderer, story: "v16" });
       b.camera.aspect = cssW / cssH;
       b.camera.updateProjectionMatrix();
       renderer.compile(b.scene, b.camera);
@@ -363,25 +360,28 @@ async function initPlayer(el) {
 
     function ensureBuilt(force = false) {
       const lang = pageLang();
-      if (!force && built && builtLang === lang) return Promise.resolve(built);
-      if (!force && building && building.lang === lang) return building.p;
-      const p = build(lang).then((b) => {
-        if (pageLang() !== lang) { disposeScene(b.scene); return ensureBuilt(); }
+      const theme = pageTheme();
+      const key = `${lang}:${theme}`;
+      if (!force && built && builtKey === key) return Promise.resolve(built);
+      if (!force && building && building.key === key) return building.p;
+      const p = build(lang, theme).then((b) => {
+        if (`${pageLang()}:${pageTheme()}` !== key) { disposeScene(b.scene); return ensureBuilt(); }
         if (built) scheduleDispose(built.scene);
-        built = b; builtLang = lang;
+        built = b; builtKey = key;
         if (building && building.p === p) building = null;
         return b;
       }).catch((err) => {
         if (building && building.p === p) building = null;
         throw err;
       });
-      building = { lang, p };
+      building = { key, p };
       return p;
     }
 
     async function draw(at) {
-      if (drawing) return;
+      if (drawing) { themeDirty = true; return; }
       drawing = true;
+      themeDirty = false;
       try {
         const b = await ensureBuilt();
         if (b.prepare) await b.prepare(at);
@@ -404,6 +404,10 @@ async function initPlayer(el) {
       } finally {
         drawing = false;
         while (pendingDispose.length) disposeScene(pendingDispose.shift());
+        if (themeDirty || (builtKey && builtKey !== `${pageLang()}:${pageTheme()}`)) {
+          themeDirty = false;
+          setTimeout(() => { draw(t).catch(() => {}); }, 0);
+        }
       }
     }
     const running = () => visible && !document.hidden && !reduceMotion();
@@ -434,8 +438,10 @@ async function initPlayer(el) {
     applyLayout();
     if ("ResizeObserver" in window) new ResizeObserver(() => { applyLayout(); if (!running()) still(); }).observe(el);
     else window.addEventListener("resize", () => { applyLayout(); if (!running()) still(); });
-    new MutationObserver(() => { ensureBuilt().then(() => { if (!running()) still(); }).catch(() => {}); })
-      .observe(root, { attributes: true, attributeFilter: ["lang"] });
+    new MutationObserver(() => {
+      themeDirty = true;
+      ensureBuilt().then(() => { if (!running()) still(); else draw(t).catch(() => {}); }).catch(() => {});
+    }).observe(root, { attributes: true, attributeFilter: ["lang", "data-theme"] });
     document.addEventListener("visibilitychange", () => { if (!document.hidden) kick(); });
     if (window.matchMedia) {
       const mq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -482,7 +488,7 @@ async function initPlayer(el) {
       },
       state() {
         return {
-          t, lang: builtLang, visible, running: !!raf,
+          t, lang: builtKey, visible, running: !!raf,
           dpr: renderer.getPixelRatio(), size: [cvs.width, cvs.height],
           aspect: built && built.camera.aspect, fov: built && built.camera.fov,
           motionReady: packStore.readyMotionNames(),

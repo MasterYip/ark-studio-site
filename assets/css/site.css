@@ -319,7 +319,7 @@ footer a{color:var(--sub)}
   .pillar:nth-child(even) .pillar-copy{order:0}
 }
 
-/* Wide pillar cards (01/02/03): Pillar 02 & 03 adapt to light/dark theme; Pillar 01 keeps its cinema 3D grade inside a theme-matched frame. */
+/* Wide pillar cards (01/02/03): all 3 stages adapt cleanly to light/dark site themes. */
 .pillar.pillar-wide,.pillar.pillar-wide:nth-child(even){grid-template-columns:1fr;gap:22px}
 .pillar.pillar-wide:nth-child(even) .pillar-copy{order:0}
 .pillar-wide .pillar-copy{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);column-gap:44px;align-items:start}
@@ -327,6 +327,8 @@ footer a{color:var(--sub)}
 .pillar-wide .pillar-copy h2{margin-bottom:0}
 .pillar-wide .pillar-copy p{grid-column:2;grid-row:1 / span 2;align-self:end}
 .agents-visual{position:relative;aspect-ratio:2.4/1;min-height:260px;border-color:var(--line);
+  background:radial-gradient(ellipse at 50% 50%,rgba(37,99,235,.06),transparent 72%),linear-gradient(#f8fafd,#eef2f8)}
+:root[data-theme="dark"] .agents-visual{border-color:#1b2331;
   background:radial-gradient(ellipse at 50% 55%,#0a1428,transparent 70%),linear-gradient(#05070c,#070a12)}
 .agents-visual .agents-3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .32s ease;pointer-events:none}
 .agents-visual.is-live .agents-3d-canvas{opacity:1;pointer-events:auto}
