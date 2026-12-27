@@ -1,6 +1,6 @@
 // ARK Studio User Manual — interactive 3-column Sphinx-Book / GitBook app.
-import { CONTENT_EN } from "./content-en.js";
-import { CONTENT_ZH } from "./content-zh.js";
+import { CONTENT_EN } from "./content-en.js?v=20261227d";
+import { CONTENT_ZH } from "./content-zh.js?v=20261227d";
 
 const root = document.documentElement;
 const CONTENT = { en: CONTENT_EN, zh: CONTENT_ZH };

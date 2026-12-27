@@ -1,4 +1,4 @@
-// ARK Studio 用户手册 — 中文内容 (v2.5.2)
+// ARK Studio 用户手册 — 中文内容
 
 const ARCH_SVG_ZH = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ARK Studio 系统架构图">
   <defs>
@@ -105,8 +105,8 @@ const WORKER_SVG_ZH = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/
 export const CONTENT_ZH = {
   groups: [
     { id: "start", title: "快速入门", chapters: ["getting-started"] },
-    { id: "workflows", title: "核心工作流 (v2.5.2)", chapters: ["roadmap-and-diff", "tunnel-devices", "autonomy-and-plugins"] },
-    { id: "deploy", title: "部署与运维", chapters: ["server-setup", "remote-worker", "multi-user"] },
+    { id: "workflows", title: "工作流与协作", chapters: ["roadmap-and-diff", "autonomy-and-plugins"] },
+    { id: "deploy", title: "部署与组网", chapters: ["server-setup", "tunnel-devices", "remote-worker", "multi-user"] },
     { id: "agents", title: "智能体与算力", chapters: ["agent-providers", "agent-api", "gpu-cluster"] },
     { id: "ref", title: "参考与排错", chapters: ["cli-reference", "troubleshooting"] }
   ],
@@ -119,7 +119,7 @@ export const CONTENT_ZH = {
       shortTitle: "快速入门与架构",
       title: "快速入门与架构",
       subtitle: "3 分钟建立 ARK Studio 整体心智模型：从单机桌面工作台，到多人远程服务器、内网 Worker 节点与 GPU 算力队列。",
-      tags: ["v2.5.2", "零 Python 依赖", "单 Go 二进制", "SQLite"],
+      tags: ["零 Python 依赖", "单 Go 二进制", "SQLite"],
       sections: [
         {
           id: "mental-model",
@@ -281,7 +281,144 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
     },
 
     // =========================================================================
-    // 2. 远程服务器部署
+    // 2. 路线图与 Diff 采纳
+    // =========================================================================
+    {
+      id: "roadmap-and-diff",
+      shortTitle: "路线图与 Diff 采纳",
+      title: "路线图与 Diff 采纳",
+      subtitle: "使用分支泳道、14 天停滞红虚线标、一键更新与 Web/Android 双端 Current vs Proposed Diff 原子采纳来演进项目与作用域路线图。",
+      tags: ["路线图", "Diff 审批", "Web 与 Android"],
+      sections: [
+        {
+          id: "scoped-roadmaps",
+          title: "项目级与作用域路线图",
+          blocks: [
+            {
+              type: "p",
+              text: "打开 **地图** 默认进入全视口零滚动的 **路线图（Roadmap）** 视图与单行紧凑工具栏。可在「全部项目」与任意固定专题/研究线（`branch:*`）之间切换作用域，自动派生聚焦切片而无需复制节点。"
+            },
+            {
+              type: "list",
+              items: [
+                "**分支泳道复用**：子研究线自动复用纵向泳道空间，复杂长项目依然清晰紧凑。",
+                "**14 天停滞红虚线暂停标**：连续 ≥14 天无推进的泳道在 Web 与 Android 同步标出红虚线 `||` 暂停标记。",
+                "**分段自适应软上限**：采用 `linear → sqrt` 软预算，小图舒展、大图收敛。",
+                "**枢纽强对比默认大小**：Web 与 Android 的 Force/3D 图谱统一默认 **枢纽强对比**（`4–34 px / linear / 0.90×`）。"
+              ]
+            }
+          ]
+        },
+        {
+          id: "diff-accept-flow",
+          title: "一键更新与 Diff 原子采纳",
+          blocks: [
+            {
+              type: "p",
+              text: "配置了自动计划任务的项目会在 **地图 › 路线图** 直接显示 **↻ 更新路线图** 按钮（受 `can_edit` 权限保护）。点击后派发更新轮次并生成建议提案，不会静默覆盖现有路线图。"
+            },
+            {
+              type: "admonition",
+              kind: "important",
+              title: "人工专用硬红线（roadmap_proposal_human_only）",
+              body: "路线图修改提案始终禁止自动审批。请在 Web 或 Android 审阅 **Current vs Proposed Diff**（`+ 新增` / `− 移除` 高亮），确认无误后点击 **采纳** 原子落盘。"
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 3. 自动审批红线、自定义主页与插件
+    // =========================================================================
+    {
+      id: "autonomy-and-plugins",
+      shortTitle: "红线、主页与插件",
+      title: "自动审批红线、自定义主页与插件",
+      subtitle: "配置 off/shadow/auto 可控自治与 7 条硬安全红线、12 栏实时预览主页、第三方插件 homeWidgets 以及托管 Auto-Research/RSI 闭环。",
+      tags: ["安全红线", "homeWidgets", "Auto-Research"],
+      sections: [
+        {
+          id: "auto-approval-redlines",
+          title: "自动审批三档模式与 7 条硬安全红线",
+          blocks: [
+            {
+              type: "p",
+              text: "个人助手自动审批提供三档模式：**`off`**（纯人工）、**`shadow`**（影子演练记录建议不写入）与 **`auto`**（低风险事项进入 **60 秒冷静期**，支持一键取消/撤回、保留待处理未读记录、**弃用（Dismiss）** 决策及严格跨阶段红线隔离）。"
+            },
+            {
+              type: "table",
+              headers: ["#", "红线标识", "不可绕过安全保障"],
+              rows: [
+                ["1", "`p0_importance`", "P0 最高优先级事项永不自动审批"],
+                ["2", "`explicit_human_tag`", "带 `needs:human` 或 `auto-approve:never` 标签强制人工处理"],
+                ["3", "`high_risk_domain`", "拦截生产部署、`systemctl` / `ark-server@`、删库、force-push、公开发布、凭证权限与付费操作"],
+                ["4", "`no_recommended_option`", "开放决策缺少明确推荐选项时永不自动拍板"],
+                ["5", "`open_comments_or_failed_checks`", "存在未通过声明核验或未解决人工批注时强制拦截"],
+                ["6", "`consecutive_limit`", "防自审批循环与连续自动审批次数熔断上限"],
+                ["7", "`roadmap_proposal_human_only`", "路线图修改提案必须在 **地图 › 路线图** 由真人确认"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "home-widgets-api",
+          title: "12 栏自定义主页与插件声明（contributes.homeWidgets）",
+          blocks: [
+            {
+              type: "p",
+              text: "通过双列 **主页布局** 编辑器（左侧 12 栏交互线框预览 + 右侧控件芯片开关）统一自定义单项目首页与跨项目总看板。Manifest v2 插件可声明自定义控件，并接入 9 处右键菜单扩展点（`node/context`、`resource/context`、`session/context`、`explorer/context`、`topic/context`、`home/widget/context`、`statusBar/menu` 等）。"
+            },
+            {
+              type: "code",
+              lang: "json",
+              title: "plugin.json — contributes.homeWidgets 示例",
+              code: `{
+  "manifest_version": 2,
+  "id": "ops-radar",
+  "name": "Ops Radar",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "permissions": ["project:read"],
+  "contributes": {
+    "homeWidgets": [
+      {
+        "id": "deploy_status",
+        "titles": { "en": "Deploy Status", "zh": "部署状态" },
+        "entry": "widgets/deploy.html",
+        "defaultW": 6,
+        "defaultH": 4,
+        "minW": 3,
+        "maxW": 12,
+        "scopes": ["project", "global"]
+      }
+    ]
+  }
+}`
+            },
+            {
+              type: "admonition",
+              kind: "tip",
+              title: "官方「便签看板」插件与 Token 曲线偏好同步",
+              body: "在 **设置 → 插件** 开启默认关闭的 **便签看板（Sticky Notes Board）**，即可将活文档节点固定为首页智能密铺便签；**Token 曲线** 平滑系数（EMA）、`linear|sqrt|log` 纵轴与默认窗口均随账号跨 Web、桌面端与 Android 自动同步。"
+            }
+          ]
+        },
+        {
+          id: "rsi-and-queue",
+          title: "Auto-Research / RSI 闭环与统一 Queue",
+          blocks: [
+            {
+              type: "p",
+              text: "托管 **Auto-Research / RSI** 循环内置收敛曲线、退火预算（`b_t`）、`HistorySnapshot`、`prune_set` 硬拒、可选只读 `eval_command` 校验器与 fail-closed Critic 钩子，并支持暂停/继续/停止。GPU、CPU、DAG 与外部 `external_watch` webhook 任务统一纳入 **ARK Queue**，完工自动唤醒跨项目会话。"
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 4. 远程服务器部署
     // =========================================================================
     {
       id: "server-setup",
@@ -557,7 +694,79 @@ ssh -N -L 8890:127.0.0.1:8890 user@your-server
     },
 
     // =========================================================================
-    // 3. 远程工作节点 (Worker)
+    // 5. Tunnel 设备组网
+    // =========================================================================
+    {
+      id: "tunnel-devices",
+      shortTitle: "Tunnel 设备组网",
+      title: "Tunnel 设备组网与跨设备 Git",
+      subtitle: "通过出站 WSS 将任意 Windows、macOS、Linux 电脑接入为 SSH 等效远程设备，支持会话软亲和、「我的设备」管理与跨设备 Git 图谱 Diff。",
+      tags: ["ark-server device", "MCP", "Git Graph"],
+      sections: [
+        {
+          id: "my-devices-panel",
+          title: "「我的设备」与会话软亲和",
+          blocks: [
+            {
+              type: "p",
+              text: "在 **设置 → 个人 → 我的设备** 中，ARK 统一整合了远程 Tunnel 电脑与手机扫码配对。每台设备实时汇报系统、版本、同步文件数与最近在线时间；离线旧电脑默认从会话下拉框降噪隐藏（除非当前会话已绑定），并支持一键 **遗忘**（`DELETE /api/devices/{id}`）。"
+            },
+            {
+              type: "p",
+              text: "新建会话时可选择 **仅在服务器运行** 或绑定在线远程电脑（**会话软亲和**），悬浮 info 图标清晰对比「标准服务器会话」与「远程电脑会话」权限差异。"
+            }
+          ]
+        },
+        {
+          id: "device-cli-mcp",
+          title: "ark-server device CLI、REST 与 MCP 工具",
+          blocks: [
+            {
+              type: "code",
+              lang: "bash",
+              title: "查看并操作已接入的 Tunnel 设备",
+              code: `# 列出当前令牌可见的在线 Tunnel 设备
+ark-server device list
+
+# 在远程电脑上直接执行命令
+ark-server device exec --cwd /data/research --timeout 120 dev-laptop -- pytest -q
+
+# 跨设备浏览、查看与拷贝文件
+ark-server device ls dev-laptop /data/research
+ark-server device cat dev-laptop /data/research/configs/eval.yaml
+ark-server device cp ./results.csv gpu-01:/data/runs/results.csv
+
+# 后台分离任务生命周期管理
+ark-server device job launch gpu-01 -- python3 train.py
+ark-server device job poll gpu-01 <job_id>
+ark-server device job logs gpu-01 <job_id>`
+            },
+            {
+              type: "table",
+              headers: ["入口", "标识", "用途"],
+              rows: [
+                ["MCP 工具", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "供全部 9 大统一 Harness 结构化调用"],
+                ["REST 接口", "`$ARK_URL/api/agent/v1/devices/<id>/exec|jobs|fs`", "受调用令牌作用域约束的 HTTP 接口"],
+                ["清理设备", "`DELETE /api/devices/{id}`", "从 **我的设备** 一键遗忘离线记录"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "cross-device-git",
+          title: "跨设备统一 Git 图谱与 Diff",
+          blocks: [
+            {
+              type: "p",
+              text: "在 **设置 → 插件** 启用可选官方插件 **Git Graph** 后，多台设备上同一仓库的检出将自动合并为一张卡片；支持内联切换设备、查看提交详情与 **Unified / Split** 文件 Diff。"
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 6. 远程工作节点 (Worker)
     // =========================================================================
     {
       id: "remote-worker",
@@ -772,7 +981,7 @@ systemctl --user disable --now ark-worker@gpu-node-1.service`
     },
 
     // =========================================================================
-    // 4. 多用户、权限与热备
+    // 7. 多用户、权限与热备
     // =========================================================================
     {
       id: "multi-user",
@@ -920,7 +1129,7 @@ ark-failover.sh demote`
     },
 
     // =========================================================================
-    // 5. 智能体提供方配置
+    // 8. 智能体提供方配置
     // =========================================================================
     {
       id: "agent-providers",
@@ -1086,7 +1295,7 @@ ark-server session-watch --id ark-ses-01abcdef --file ./session.jsonl --once`
     },
 
     // =========================================================================
-    // 6. Agent HTTP API 实战手册
+    // 9. Agent HTTP API 实战手册
     // =========================================================================
     {
       id: "agent-api",
@@ -1476,7 +1685,7 @@ print("已记录决策:", dec_uid)`
     },
 
     // =========================================================================
-    // 7. GPU 集群与任务队列
+    // 10. GPU 集群与任务队列
     // =========================================================================
     {
       id: "gpu-cluster",
@@ -1676,7 +1885,7 @@ print(logs.get("log", ""))`
     },
 
     // =========================================================================
-    // 8. CLI 与环境变量参考
+    // 11. CLI 与环境变量参考
     // =========================================================================
     {
       id: "cli-reference",
@@ -1777,7 +1986,7 @@ ark-server agent watch --once --json --kinds comment,reply,sent_back,decided`
     },
 
     // =========================================================================
-    // 9. 排错与常见问题
+    // 12. 排错与常见问题
     // =========================================================================
     {
       id: "troubleshooting",
@@ -1906,215 +2115,6 @@ which ark-server ark-worker && ark-server version`
                 ["旧 Tunnel 设备残留", "更换电脑后离线设备仍出现在列表中", "打开 **设置 → 个人 → 我的设备** 点击 **遗忘**（`DELETE /api/devices/{id}`）"],
                 ["路线图提案未被自动审批", "预期安全护栏（`roadmap_proposal_human_only`）", "打开 **地图 › 路线图** 审阅 Current vs Proposed Diff 并点击 **采纳**"]
               ]
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // 10. 路线图与 Diff 采纳 (v2.5.2)
-    // =========================================================================
-    {
-      id: "roadmap-and-diff",
-      shortTitle: "路线图与 Diff 采纳",
-      title: "路线图与 Diff 采纳",
-      subtitle: "使用分支泳道、14 天停滞红虚线标、一键更新与 Web/Android 双端 Current vs Proposed Diff 原子采纳来演进项目与作用域路线图。",
-      tags: ["v2.5.2", "路线图", "Diff 审批", "Web 与 Android"],
-      sections: [
-        {
-          id: "scoped-roadmaps",
-          title: "项目级与作用域路线图",
-          blocks: [
-            {
-              type: "p",
-              text: "打开 **地图** 默认进入全视口零滚动的 **路线图（Roadmap）** 视图与单行紧凑工具栏。可在「全部项目」与任意固定专题/研究线（`branch:*`）之间切换作用域，自动派生聚焦切片而无需复制节点。"
-            },
-            {
-              type: "list",
-              items: [
-                "**分支泳道复用**：子研究线自动复用纵向泳道空间，复杂长项目依然清晰紧凑。",
-                "**14 天停滞红虚线暂停标**：连续 ≥14 天无推进的泳道在 Web 与 Android 同步标出红虚线 `||` 暂停标记。",
-                "**分段自适应软上限**：采用 `linear → sqrt` 软预算，小图舒展、大图收敛。",
-                "**枢纽强对比默认大小**：Web 与 Android 的 Force/3D 图谱统一默认 **枢纽强对比**（`4–34 px / linear / 0.90×`）。"
-              ]
-            }
-          ]
-        },
-        {
-          id: "diff-accept-flow",
-          title: "一键更新与 Diff 原子采纳",
-          blocks: [
-            {
-              type: "p",
-              text: "配置了自动计划任务的项目会在 **地图 › 路线图** 直接显示 **↻ 更新路线图** 按钮（受 `can_edit` 权限保护）。点击后派发更新轮次并生成建议提案，不会静默覆盖现有路线图。"
-            },
-            {
-              type: "admonition",
-              kind: "important",
-              title: "人工专用硬红线（roadmap_proposal_human_only）",
-              body: "路线图修改提案始终禁止自动审批。请在 Web 或 Android 审阅 **Current vs Proposed Diff**（`+ 新增` / `− 移除` 高亮），确认无误后点击 **采纳** 原子落盘。"
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // 11. Tunnel 设备组网 (v2.5.2)
-    // =========================================================================
-    {
-      id: "tunnel-devices",
-      shortTitle: "Tunnel 设备组网",
-      title: "Tunnel 设备组网与跨设备 Git",
-      subtitle: "通过出站 WSS 将任意 Windows、macOS、Linux 电脑接入为 SSH 等效远程设备，支持会话软亲和、「我的设备」管理与跨设备 Git 图谱 Diff。",
-      tags: ["v2.5.2", "ark-server device", "MCP", "Git Graph"],
-      sections: [
-        {
-          id: "my-devices-panel",
-          title: "「我的设备」与会话软亲和",
-          blocks: [
-            {
-              type: "p",
-              text: "在 **设置 → 个人 → 我的设备** 中，ARK 统一整合了远程 Tunnel 电脑与手机扫码配对。每台设备实时汇报系统、版本、同步文件数与最近在线时间；离线旧电脑默认从会话下拉框降噪隐藏（除非当前会话已绑定），并支持一键 **遗忘**（`DELETE /api/devices/{id}`）。"
-            },
-            {
-              type: "p",
-              text: "新建会话时可选择 **仅在服务器运行** 或绑定在线远程电脑（**会话软亲和**），悬浮 info 图标清晰对比「标准服务器会话」与「远程电脑会话」权限差异。"
-            }
-          ]
-        },
-        {
-          id: "device-cli-mcp",
-          title: "ark-server device CLI、REST 与 MCP 工具",
-          blocks: [
-            {
-              type: "code",
-              lang: "bash",
-              title: "查看并操作已接入的 Tunnel 设备",
-              code: `# 列出当前令牌可见的在线 Tunnel 设备
-ark-server device list
-
-# 在远程电脑上直接执行命令
-ark-server device exec --cwd /data/research --timeout 120 dev-laptop -- pytest -q
-
-# 跨设备浏览、查看与拷贝文件
-ark-server device ls dev-laptop /data/research
-ark-server device cat dev-laptop /data/research/configs/eval.yaml
-ark-server device cp ./results.csv gpu-01:/data/runs/results.csv
-
-# 后台分离任务生命周期管理
-ark-server device job launch gpu-01 -- python3 train.py
-ark-server device job poll gpu-01 <job_id>
-ark-server device job logs gpu-01 <job_id>`
-            },
-            {
-              type: "table",
-              headers: ["入口", "标识", "用途"],
-              rows: [
-                ["MCP 工具", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "供全部 9 大统一 Harness 结构化调用"],
-                ["REST 接口", "`$ARK_URL/api/agent/v1/devices/<id>/exec|jobs|fs`", "受调用令牌作用域约束的 HTTP 接口"],
-                ["清理设备", "`DELETE /api/devices/{id}`", "从 **我的设备** 一键遗忘离线记录"]
-              ]
-            }
-          ]
-        },
-        {
-          id: "cross-device-git",
-          title: "跨设备统一 Git 图谱与 Diff",
-          blocks: [
-            {
-              type: "p",
-              text: "在 **设置 → 插件** 启用可选官方插件 **Git Graph** 后，多台设备上同一仓库的检出将自动合并为一张卡片；支持内联切换设备、查看提交详情与 **Unified / Split** 文件 Diff。"
-            }
-          ]
-        }
-      ]
-    },
-
-    // =========================================================================
-    // 12. 自动审批红线、自定义主页与插件 (v2.5.2)
-    // =========================================================================
-    {
-      id: "autonomy-and-plugins",
-      shortTitle: "红线、主页与插件",
-      title: "自动审批红线、自定义主页与插件",
-      subtitle: "配置 off/shadow/auto 可控自治与 7 条硬安全红线、12 栏实时预览主页、第三方插件 homeWidgets 以及托管 Auto-Research/RSI 闭环。",
-      tags: ["v2.5.2", "安全红线", "homeWidgets", "Auto-Research"],
-      sections: [
-        {
-          id: "auto-approval-redlines",
-          title: "自动审批三档模式与 7 条硬安全红线",
-          blocks: [
-            {
-              type: "p",
-              text: "个人助手自动审批提供三档模式：**`off`**（纯人工）、**`shadow`**（影子演练记录建议不写入）与 **`auto`**（低风险事项进入 **60 秒冷静期**，支持一键取消/撤回、保留待处理未读记录、**弃用（Dismiss）** 决策及严格跨阶段红线隔离）。"
-            },
-            {
-              type: "table",
-              headers: ["#", "红线标识", "不可绕过安全保障"],
-              rows: [
-                ["1", "`p0_importance`", "P0 最高优先级事项永不自动审批"],
-                ["2", "`explicit_human_tag`", "带 `needs:human` 或 `auto-approve:never` 标签强制人工处理"],
-                ["3", "`high_risk_domain`", "拦截生产部署、`systemctl` / `ark-server@`、删库、force-push、公开发布、凭证权限与付费操作"],
-                ["4", "`no_recommended_option`", "开放决策缺少明确推荐选项时永不自动拍板"],
-                ["5", "`open_comments_or_failed_checks`", "存在未通过声明核验或未解决人工批注时强制拦截"],
-                ["6", "`consecutive_limit`", "防自审批循环与连续自动审批次数熔断上限"],
-                ["7", "`roadmap_proposal_human_only`", "路线图修改提案必须在 **地图 › 路线图** 由真人确认"]
-              ]
-            }
-          ]
-        },
-        {
-          id: "home-widgets-api",
-          title: "12 栏自定义主页与插件声明（contributes.homeWidgets）",
-          blocks: [
-            {
-              type: "p",
-              text: "通过双列 **主页布局** 编辑器（左侧 12 栏交互线框预览 + 右侧控件芯片开关）统一自定义单项目首页与跨项目总看板。Manifest v2 插件可声明自定义控件，并接入 9 处右键菜单扩展点（`node/context`、`resource/context`、`session/context`、`explorer/context`、`topic/context`、`home/widget/context`、`statusBar/menu` 等）。"
-            },
-            {
-              type: "code",
-              lang: "json",
-              title: "plugin.json — contributes.homeWidgets 示例",
-              code: `{
-  "manifest_version": 2,
-  "id": "ops-radar",
-  "name": "Ops Radar",
-  "version": "1.0.0",
-  "entry": "index.html",
-  "permissions": ["project:read"],
-  "contributes": {
-    "homeWidgets": [
-      {
-        "id": "deploy_status",
-        "titles": { "en": "Deploy Status", "zh": "部署状态" },
-        "entry": "widgets/deploy.html",
-        "defaultW": 6,
-        "defaultH": 4,
-        "minW": 3,
-        "maxW": 12,
-        "scopes": ["project", "global"]
-      }
-    ]
-  }
-}`
-            },
-            {
-              type: "admonition",
-              kind: "tip",
-              title: "官方「便签看板」插件与 Token 曲线偏好同步",
-              body: "在 **设置 → 插件** 开启默认关闭的 **便签看板（Sticky Notes Board）**，即可将活文档节点固定为首页智能密铺便签；**Token 曲线** 平滑系数（EMA）、`linear|sqrt|log` 纵轴与默认窗口均随账号跨 Web、桌面端与 Android 自动同步。"
-            }
-          ]
-        },
-        {
-          id: "rsi-and-queue",
-          title: "Auto-Research / RSI 闭环与统一 Queue",
-          blocks: [
-            {
-              type: "p",
-              text: "托管 **Auto-Research / RSI** 循环内置收敛曲线、退火预算（`b_t`）、`HistorySnapshot`、`prune_set` 硬拒、可选只读 `eval_command` 校验器与 fail-closed Critic 钩子，并支持暂停/继续/停止。GPU、CPU、DAG 与外部 `external_watch` webhook 任务统一纳入 **ARK Queue**，完工自动唤醒跨项目会话。"
             }
           ]
         }

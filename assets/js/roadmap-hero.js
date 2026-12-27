@@ -3,14 +3,14 @@
 // traceLineage / diffKind / buildLaneRows / laneLabelEntries / applyLaneLabelScale
 // (assets/js/ark/graph-roadmap-lane-labels.js), paired verbatim with assets/css/graph-roadmap.css.
 // Pure local demo data (zero private names, zero network calls).
-import { layoutRoadmap, NOW_W } from "./ark/graph-roadmap-model.js";
+import { layoutRoadmap, NOW_W } from "./ark/graph-roadmap-model.js?v=20261227d";
 import {
   applyLaneLabelScale,
   buildLaneRows,
   diffKind,
   laneLabelEntries,
   traceLineage,
-} from "./ark/graph-roadmap-lane-labels.js";
+} from "./ark/graph-roadmap-lane-labels.js?v=20261227d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const KINDS = ["start", "ok", "merge", "turn", "fail"];
@@ -277,11 +277,12 @@ function mountRealRoadmap(host, opts = {}) {
   let scanLine = null;
   let activeAnchorEl = null;
 
-  const DURATION_MS = 7800;
-  const CAROUSEL_HOLD_MS = 1800;
+  const DURATION_MS = 4600;
+  const CAROUSEL_HOLD_MS = 1600;
   const STANDALONE_HOLD_MS = 3200;
   let onCycleComplete = typeof opts.onCycleComplete === "function" ? opts.onCycleComplete : null;
   let cycleNotified = false;
+  let hovering = false;
   const emitUserInteract = () => {
     host.dispatchEvent(new CustomEvent("ark-roadmap-user-interact", { bubbles: true }));
   };
@@ -668,11 +669,13 @@ function mountRealRoadmap(host, opts = {}) {
       );
       g.addEventListener("click", (ev) => { ev.stopPropagation(); showDetail(pt, g); });
       g.addEventListener("mouseenter", () => {
-        userInteracted = true;
-        emitUserInteract();
+        hovering = true;
         if (!picked) applyTrace([pt.id]);
       });
-      g.addEventListener("mouseleave", () => { if (!picked) applyTrace([]); });
+      g.addEventListener("mouseleave", () => {
+        hovering = false;
+        if (!picked) applyTrace([]);
+      });
       g.addEventListener("keydown", (ev) => {
         if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); showDetail(pt, g); }
       });
@@ -742,11 +745,13 @@ function mountRealRoadmap(host, opts = {}) {
         stateTxt ? h("em", { class: `rm-branch-state is-${b.stalled ? "stalled" : b.status || "active"}` }, stateTxt) : null
       );
       badge.addEventListener("mouseenter", () => {
-        userInteracted = true;
-        emitUserInteract();
+        hovering = true;
         if (!picked) applyTrace(b.pointIds || [b.firstPointId]);
       });
-      badge.addEventListener("mouseleave", () => { if (!picked) applyTrace([]); });
+      badge.addEventListener("mouseleave", () => {
+        hovering = false;
+        if (!picked) applyTrace([]);
+      });
       const pin = h("div", { class: "rm-branch-pin" }, badge);
       const span = h("div", { class: "rm-branch-span", style: { "--rm": b.color } }, pin);
       return { b, badge, pin, span, startX: b.startX, baseW: 0 };
@@ -927,9 +932,9 @@ function mountRealRoadmap(host, opts = {}) {
 
   function tick(ts) {
     if (!lastTs) lastTs = ts;
-    const dt = Math.min(80, ts - lastTs);
+    const dt = Math.min(100, ts - lastTs);
     lastTs = ts;
-    if (playing && inView && !host.hidden) {
+    if (playing && inView && !host.hidden && !hovering) {
       if (t < 1.0) {
         t = Math.min(1.0, t + dt / DURATION_MS);
         applyProgress();
@@ -1010,7 +1015,7 @@ function mountRealRoadmap(host, opts = {}) {
       closeDetail();
       lastTs = 0;
     },
-    getState() { return { t, playing, showDiff, accepted, picked, scale, width: baseWidth, userInteracted, cycleNotified, holdTimer }; },
+    getState() { return { t, playing, showDiff, accepted, picked, scale, width: baseWidth, userInteracted, cycleNotified, holdTimer, hovering }; },
   };
 
   render();

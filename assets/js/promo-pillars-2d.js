@@ -731,14 +731,22 @@ function initMindStage(el) {
   if (!g) return null;
 
   const PERIOD = 12.0;
-  const SLICE_DURATION = 6.5;
-  const SLICE_FADE = 0.4;
+  const SLICE_DURATION = 5.0;
+  const SLICE_FADE = 0.38;
+  const RM_WATCHDOG_MS = 8500;
   let t = 0.9;
   let pinnedMode = roadmapHost ? "roadmap" : null; // default 1st slice = Roadmap!
   let autoCarousel = !!roadmapHost && !reduceMotion();
+  let hovering = false;
+  let rmWatchMs = 0;
   if (roadmapHost) roadmapHost.dataset.carousel = "true";
   let cssW = 0, cssH = 0, dpr = 1;
   let visible = false, raf = 0, last = performance.now();
+  const isOnScreenNow = () => {
+    if (visible) return true;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.bottom > 0 && r.top < (window.innerHeight || 900);
+  };
 
   function syncChromeText() {
     const lang = pageLang();
@@ -1167,11 +1175,13 @@ function initMindStage(el) {
     raf = 0;
     const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
     last = now;
-    t += dt;
-    if (autoCarousel && !reduceMotion() && (pinnedMode === "causal" || pinnedMode === "rework") && t >= SLICE_DURATION) {
-      const next = pinnedMode === "causal" ? "rework" : "roadmap";
-      setSlice(next, { fromCarousel: true });
-      return;
+    if (!hovering) {
+      t += dt;
+      if (autoCarousel && !reduceMotion() && (pinnedMode === "causal" || pinnedMode === "rework") && t >= SLICE_DURATION) {
+        const next = pinnedMode === "causal" ? "rework" : "roadmap";
+        setSlice(next, { fromCarousel: true });
+        return;
+      }
     }
     draw();
     if (running()) raf = requestAnimationFrame(tick);
@@ -1184,6 +1194,7 @@ function initMindStage(el) {
 
   function setSlice(mode, { fromUser = false, fromCarousel = false } = {}) {
     if (fromUser) autoCarousel = false;
+    rmWatchMs = 0;
     const prev = pinnedMode;
     pinnedMode = mode || null;
     if (pinnedMode === "roadmap") {
@@ -1212,17 +1223,41 @@ function initMindStage(el) {
   btnRework.addEventListener("click", () => setSlice("rework", { fromUser: true }));
   btnRoadmap.addEventListener("click", () => setSlice("roadmap", { fromUser: true }));
 
+  el.addEventListener("mouseenter", () => { hovering = true; });
+  el.addEventListener("mouseleave", () => { hovering = false; last = performance.now(); });
+
   if (roadmapHost) {
     roadmapHost.addEventListener("ark-roadmap-cycle-complete", () => {
-      if (!autoCarousel || pinnedMode !== "roadmap" || !visible || document.hidden || reduceMotion()) return;
+      if (!autoCarousel || pinnedMode !== "roadmap" || document.hidden || reduceMotion() || !isOnScreenNow()) return;
       setSlice("causal", { fromCarousel: true });
     });
     roadmapHost.addEventListener("ark-roadmap-user-interact", () => {
       autoCarousel = false;
+      rmWatchMs = 0;
     });
     roadmapHost.addEventListener("ark-roadmap-user-resume", () => {
+      hovering = false;
+      rmWatchMs = 0;
       if (!reduceMotion()) autoCarousel = true;
     });
+    // Deterministic fallback watchdog in case Roadmap rAF/event lags on a background/throttled frame.
+    setInterval(() => {
+      if (!autoCarousel || pinnedMode !== "roadmap" || document.hidden || reduceMotion() || hovering || !isOnScreenNow()) {
+        rmWatchMs = 0;
+        return;
+      }
+      const rmApi = roadmapHost._roadmapHero || window.__arkRoadmapHero;
+      const st = rmApi?.getState?.();
+      if (st && (st.userInteracted || st.picked || !st.playing)) {
+        rmWatchMs = 0;
+        return;
+      }
+      rmWatchMs += 250;
+      if (rmWatchMs >= RM_WATCHDOG_MS) {
+        rmWatchMs = 0;
+        setSlice("causal", { fromCarousel: true });
+      }
+    }, 250);
   }
 
   // Mount DOM (keep embedded roadmapHost right after wrap inside el)
