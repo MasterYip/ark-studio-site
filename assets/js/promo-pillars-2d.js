@@ -311,8 +311,8 @@ const MIND_CHROME = {
     crumbShort: "Mind Graph",
     crumbRoadmap: "ARK Studio · Roadmap  /  Workbench & Sync (Live Engine)",
     crumbRoadmapShort: "Roadmap",
-    tabCausal: "Causal Graph",
-    tabRework: "Rework Loop",
+    tabCausal: "Causal",
+    tabRework: "Rework",
     tabRoadmap: "Roadmap",
   },
 };

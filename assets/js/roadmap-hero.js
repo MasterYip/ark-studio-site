@@ -556,27 +556,23 @@ function mountRealRoadmap(host, opts = {}) {
     const hasStalled = out.lanes.some((ln) => ln.stalled) || tails.some((tl) => tl.stalled);
     const hasAdded = Boolean(hl?.addedPointIds?.size);
     const hasRemoved = Boolean(hl?.removedPointIds?.size);
-    head.replaceChildren(
-      h("p", null, h("b", null, lang === "zh" ? "目标：" : "Goal: "), doc.goal),
-      h(
-        "div",
-        { class: "graph-roadmap-legend" },
-        KINDS.map((k) =>
-          h(
-            "span",
-            null,
-            svgEl("svg", { width: 20, height: 20, viewBox: "0 0 20 20", "aria-hidden": "true" }, mark(k, 10, 10, "currentColor")),
-            KIND_LABELS[lang][k]
-          )
-        ),
-        h("span", null, h("i", { class: "rm-owner" }, lang === "zh" ? "负责人" : "Owner"), lang === "zh" ? "拍板或提出的步骤" : "Owner decision"),
-        h("span", null, h("i", { class: "rm-legend-dash" }), lang === "zh" ? "虚线：仍在推进的支线" : "Dashed: active branch"),
-        hasStalled ? h("span", { class: "rm-legend-stalled-item" }, h("i", { class: "rm-legend-stalled" }), lang === "zh" ? "停滞 ≥14 天" : "Stalled ≥14d") : null,
-        h("span", null, h("i", { class: "rm-legend-cross" }), lang === "zh" ? "跨线路汇入" : "Cross-lane merge"),
-        hasAdded ? h("span", { class: "rm-legend-diff is-diff-added" }, h("i", { class: "rm-legend-swatch is-diff-added" }), lang === "zh" ? "建议新增" : "Added") : null,
-        hasRemoved ? h("span", { class: "rm-legend-diff is-diff-removed" }, h("i", { class: "rm-legend-swatch is-diff-removed" }), lang === "zh" ? "建议裁剪" : "Pruned") : null
-      )
-    );
+    const legendItems = [
+      ...KINDS.map((k) =>
+        h(
+          "span",
+          null,
+          svgEl("svg", { width: 16, height: 16, viewBox: "0 0 20 20", "aria-hidden": "true" }, mark(k, 10, 10, "currentColor")),
+          KIND_LABELS[lang][k]
+        )
+      ),
+      h("span", null, h("i", { class: "rm-owner" }, lang === "zh" ? "负责人" : "Owner"), lang === "zh" ? "拍板" : "Decision"),
+      h("span", null, h("i", { class: "rm-legend-dash" }), lang === "zh" ? "推进中" : "Active"),
+      hasStalled ? h("span", { class: "rm-legend-stalled-item" }, h("i", { class: "rm-legend-stalled" }), lang === "zh" ? "停滞 ≥14 天" : "Stalled ≥14d") : null,
+      h("span", null, h("i", { class: "rm-legend-cross" }), lang === "zh" ? "跨线合流" : "Merge"),
+      hasAdded ? h("span", { class: "rm-legend-diff is-diff-added" }, h("i", { class: "rm-legend-swatch is-diff-added" }), lang === "zh" ? "新增" : "Added") : null,
+      hasRemoved ? h("span", { class: "rm-legend-diff is-diff-removed" }, h("i", { class: "rm-legend-swatch is-diff-removed" }), lang === "zh" ? "裁剪" : "Pruned") : null,
+    ].filter(Boolean);
+    head.replaceChildren(h("div", { class: "graph-roadmap-legend" }, legendItems));
 
     const activeLanes = out.lanes.filter((ln) => ln.last && ln.active !== false);
     edgeMeta = [];
