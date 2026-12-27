@@ -669,6 +669,8 @@
     if (!release || !Array.isArray(release.assets)) return;
     var ver = document.getElementById("release-version");
     if (ver && release.tag_name) { ver.textContent = release.tag_name; ver.hidden = false; }
+    var heroVer = document.getElementById("hero-download-ver");
+    if (heroVer && release.tag_name) heroVer.textContent = release.tag_name;
     Object.keys(PATTERNS).forEach(function (key) {
       var asset = release.assets.find(function (a) { return PATTERNS[key].test(a.name); });
       document.querySelectorAll('a[data-asset="' + key + '"]').forEach(function (link) {

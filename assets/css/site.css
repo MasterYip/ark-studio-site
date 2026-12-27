@@ -127,7 +127,10 @@ html[lang="zh-CN"] .hero h1{font-size:clamp(1.12rem,5.1vw,2.6rem)}
 h1 .accent{color:var(--accent)}
 .lead{font-size:clamp(.92rem,1.15vw,1.01rem);line-height:1.54;color:var(--sub);margin:0 auto 14px;max-width:720px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.hero .sbtn{min-height:40px;padding:0 18px;font-size:.9rem}
+.hero .cta{display:inline-grid;grid-auto-flow:column;grid-auto-columns:minmax(204px,1fr);gap:10px;align-items:stretch;justify-content:center}
+.hero .sbtn{height:48px;min-height:48px;padding:0 20px;font-size:.9rem;white-space:nowrap}
+.hero .btn-stack{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.14;gap:2px}
+.hero .btn-ver{font:500 .68rem/1 var(--mono);opacity:.82;letter-spacing:.02em}
 .cta-note{margin:8px 0 0;font-size:.8rem;color:var(--mute)}
 .cta-note a{color:var(--sub);text-decoration:underline;text-underline-offset:3px}
 .agents-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:16px;font-size:.82rem;color:var(--mute)}
@@ -159,8 +162,10 @@ h1 .accent{color:var(--accent)}
   html[lang="zh-CN"] .hero h1{font-size:clamp(1.05rem,5.2vw,1.62rem);line-height:1.22}
   .hero h1{font-size:clamp(.98rem,4.5vw,1.5rem)}
   .lead{font-size:.88rem;margin-bottom:12px}
-  .hero .cta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .hero .cta .sbtn{width:100%;min-height:40px;padding:0 10px;font-size:.84rem}
+  .hero .cta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%;align-items:stretch}
+  .hero .cta .sbtn{width:100%;height:auto;min-height:46px;padding:6px 8px;font-size:.76rem;gap:6px;white-space:normal;line-height:1.18;text-align:left}
+  .hero .cta .sbtn svg{width:16px;height:16px}
+  .hero .btn-ver{font-size:.63rem}
   .hero-phases{border-radius:14px;width:100%}
   .hero-phase-btn{flex:1 1 auto;justify-content:center;font-size:.71rem;padding:5px 7px}
   .hero-motto::before,.hero-motto::after{width:14px}
