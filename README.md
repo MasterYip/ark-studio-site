@@ -8,8 +8,13 @@ site/
   index.html               the page (English text inline, affiliation logos inline SVG)
   assets/css/site.css      site layout; light and dark palettes from ark_studio/web/css/app.css
   assets/css/ark-ui.css    ARK component rules extracted from app.css, scoped under .ark-ui
+  assets/css/v252.css      v2.5.2 showcase sections & interactive demo panel styles
   assets/js/site.js        中文 strings, language and theme switch, tabs, OS detection,
                            release download links
+  assets/js/v252-demo.js   local interactive demos for Roadmap Diff, Cross-Device Git Diff,
+                           Auto-Approval modes, 12-col Home tiles, and 2D Grid Resource Map
+  assets/img/shots/v252/   anonymized v2.5.2 + T-1070 WebP screenshots (2D grid Resource Map,
+                           Plugins settings, Token Curve prefs, Android redline guard)
   assets/js/ark-live.js    live previews: hero animation, research lines Timeline graph, Home, Map,
                            Mind, Tasks, Resources
   assets/js/ark/           ARK frontend modules copied unchanged (graph-core, icons, arrows,

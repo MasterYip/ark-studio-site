@@ -1,4 +1,4 @@
-// ARK Studio User Manual — English Content (v2.1.15+)
+// ARK Studio User Manual — English Content (v2.5.2)
 
 const ARCH_SVG_EN = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ARK Studio architecture diagram">
   <defs>
@@ -105,6 +105,7 @@ const WORKER_SVG_EN = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/
 export const CONTENT_EN = {
   groups: [
     { id: "start", title: "Getting Started", chapters: ["getting-started"] },
+    { id: "workflows", title: "Core Workflows (v2.5.2)", chapters: ["roadmap-and-diff", "tunnel-devices", "autonomy-and-plugins"] },
     { id: "deploy", title: "Deployment & Operations", chapters: ["server-setup", "remote-worker", "multi-user"] },
     { id: "agents", title: "Agents & Compute", chapters: ["agent-providers", "agent-api", "gpu-cluster"] },
     { id: "ref", title: "Reference & Support", chapters: ["cli-reference", "troubleshooting"] }
@@ -118,7 +119,7 @@ export const CONTENT_EN = {
       shortTitle: "Quickstart & Architecture",
       title: "Quickstart & Architecture",
       subtitle: "Build a 3-minute mental model of ARK Studio—from a single laptop workbench to a multi-user headless server with remote workers and GPU clusters.",
-      tags: ["v2.1.15+", "Zero-Python", "Single Go Binary", "SQLite"],
+      tags: ["v2.5.2", "Zero-Python", "Single Go Binary", "SQLite"],
       sections: [
         {
           id: "mental-model",
@@ -1694,6 +1695,8 @@ print(logs.get("log", ""))`
               rows: [
                 ["`ark-server serve`", "`--config`, `--root`, `--host`, `--port`, `--expose`, `--require-auth`, `--public-url`, `--trust-proxy`, `--no-demo`", "Run the ARK Studio HTTP/WS server (default subcommand)"],
                 ["`ark-server worker` (`ark-worker`)", "`--server`, `--token`, `--dir`, `--name`, `--id`, `--sync-ms`, `--read-only`, `--no-exec`, `--insecure`", "Connect a local directory to a remote ARK server over outbound WSS"],
+                ["`ark-server device`", "`list`, `exec`, `ls`, `cat`, `cp`, `job <launch|poll|logs|cancel>`", "List and operate connected Tunnel devices as SSH-equivalent remotes"],
+                ["`ark-server session-tokens cleanup`", "`--apply`, `--keep-id`", "Dry-run or revoke redundant duplicate `ARK session` tokens safely"],
                 ["`ark-server server-init`", "`--config`, `--data-dir`, `--owner`, `--password-file`, `--port`, `--public-url`", "Initialize org SQLite database, owner hash, and private server.json"],
                 ["`ark-server agent watch`", "`--url`, `--project`, `--name`, `--once`, `--until-update`, `--json`, `--kinds`, `--mine`, `--for-you`, `--wait`", "Long-poll human replies, send-backs, decisions, and `gpu_job_done`"],
                 ["`ark-server agent host-id`", "(none)", "Print the stable 12-hex device ID for `X-ARK-Host`"],
@@ -1899,8 +1902,219 @@ which ark-server ark-worker && ark-server version`
                 ["Probe `kind: auth` or `timeout`", "SSH key needs passphrase or missing in `ssh-agent`", "Run `ssh -o BatchMode=yes user@host nvidia-smi` as the ARK OS user"],
                 ["`422 REVIEW_NOTE_REQUIRED`", "Agent set `status: \"review\"` without `review_note`", "Include a 1–3 sentence `review_note` in the same `POST /api/agent/v1/units/<uid>`"],
                 ["`401` / `403` on Agent API", "Missing `X-ARK-Project`, read-only token, or revoked token", "Verify with `curl -H \"Authorization: Bearer $ARK_TOKEN\" $ARK_URL/api/agent/v1/whoami`"],
-                ["`503 STANDBY_READ_ONLY`", "Request hit a hot-standby server (`ARK_READ_ONLY=1`)", "Wait for primary or switch `ARK_URL` to the promoted primary URL"]
+                ["`503 STANDBY_READ_ONLY`", "Request hit a hot-standby server (`ARK_READ_ONLY=1`)", "Wait for primary or switch `ARK_URL` to the promoted primary URL"],
+                ["Offline Tunnel device clutter", "Old PCs remain registered after hardware swap", "Open **Settings → Personal → My devices** and click **Forget** (`DELETE /api/devices/{id}`)"],
+                ["Roadmap proposal not auto-approved", "Intended guardrail (`roadmap_proposal_human_only`)", "Open **Map → Roadmap**, review Current vs Proposed Diff, and click **Accept**"]
               ]
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 10. ROADMAP & DIFF ACCEPT (v2.5.2)
+    // =========================================================================
+    {
+      id: "roadmap-and-diff",
+      shortTitle: "Roadmap & Diff Accept",
+      title: "Roadmap & Diff Accept",
+      subtitle: "Evolve project-level and scoped research-line roadmaps with branching swimlanes, 14-day stalled pause markers, one-click updates, and atomic Current vs Proposed Diff review across Web and Android.",
+      tags: ["v2.5.2", "Roadmap", "Diff Review", "Web & Android"],
+      sections: [
+        {
+          id: "scoped-roadmaps",
+          title: "Project & Scoped Roadmaps",
+          blocks: [
+            {
+              type: "p",
+              text: "Opening **Map** lands directly on a full-viewport, zero-scroll **Roadmap** view with a single compact toolbar. Switch scope between the entire project and any pinned topic or research line (`branch:*`) to derive focused milestone slices without duplicating nodes."
+            },
+            {
+              type: "list",
+              items: [
+                "**Branching swimlanes**: Sub-lines reuse vertical swimlanes cleanly so long projects stay compact and readable.",
+                "**14-day Stalled pause marker**: Any lane with no progress for ≥14 days renders a clear red-dashed `||` stalled indicator on both Web and Android.",
+                "**Adaptive soft budget**: Roadmap node sizing follows a smooth `linear → sqrt` soft budget so small maps stay generous and large maps stay legible.",
+                "**Force/3D graph hubs**: Default node sizing uses **High-contrast hubs** (`4–34 px / linear / 0.90×`) across Web and Android."
+              ]
+            }
+          ]
+        },
+        {
+          id: "diff-accept-flow",
+          title: "One-Click Update & Atomic Diff Accept",
+          blocks: [
+            {
+              type: "p",
+              text: "Projects with a configured roadmap schedule show a **↻ Update roadmap** button directly inside **Map › Roadmap** (gated on `can_edit`). Triggering it dispatches an agent pass that writes a proposal—never mutating your live roadmap silently."
+            },
+            {
+              type: "admonition",
+              kind: "important",
+              title: "Human-Only Redline (roadmap_proposal_human_only)",
+              body: "Roadmap proposals are explicitly blocked from personal-assistant auto-approval. Review the **Current vs Proposed Diff** card (`+ added` / `− removed` highlights) on Web or Android, then click **Accept** to commit atomically."
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 11. TUNNEL DEVICE NETWORKING (v2.5.2)
+    // =========================================================================
+    {
+      id: "tunnel-devices",
+      shortTitle: "Tunnel Devices & Git Diff",
+      title: "Tunnel Device Networking",
+      subtitle: "Turn any Windows, macOS, or Linux workstation into an SSH-equivalent remote device over outbound WSS—with soft session affinity, My devices cleanup, and unified multi-device Git Diff.",
+      tags: ["v2.5.2", "ark-server device", "MCP", "Git Graph"],
+      sections: [
+        {
+          id: "my-devices-panel",
+          title: "My Devices & Soft Session Affinity",
+          blocks: [
+            {
+              type: "p",
+              text: "In **Settings → Personal → My devices**, ARK unifies remote Tunnel computers and phone QR pairing. Each online computer reports OS, version, synced file count, and last-seen time; stale offline computers are hidden from session dropdowns unless currently bound and can be removed with **Forget** (`DELETE /api/devices/{id}`)."
+            },
+            {
+              type: "p",
+              text: "When starting a session, choose **Server only** or bind an online Tunnel device with **soft session affinity**. An inline tooltip clearly summarizes permission differences between Standard Server Sessions and Remote Computer Sessions."
+            }
+          ]
+        },
+        {
+          id: "device-cli-mcp",
+          title: "ark-server device CLI, REST & MCP Tools",
+          blocks: [
+            {
+              type: "code",
+              lang: "bash",
+              title: "Inspect and operate connected Tunnel devices",
+              code: `# List online Tunnel devices visible to your token
+ark-server device list
+
+# Execute a command on a connected device
+ark-server device exec --cwd /data/research --timeout 120 dev-laptop -- pytest -q
+
+# Browse, read, or copy files across devices
+ark-server device ls dev-laptop /data/research
+ark-server device cat dev-laptop /data/research/configs/eval.yaml
+ark-server device cp ./results.csv gpu-01:/data/runs/results.csv
+
+# Detached background job lifecycle
+ark-server device job launch gpu-01 -- python3 train.py
+ark-server device job poll gpu-01 <job_id>
+ark-server device job logs gpu-01 <job_id>`
+            },
+            {
+              type: "table",
+              headers: ["Surface", "Identifier", "Purpose"],
+              rows: [
+                ["MCP Tools", "`ark_device_list`, `ark_device_exec`, `ark_device_job`, `ark_device_fs`", "Structured access for all 9 unified agent harnesses"],
+                ["REST API", "`$ARK_URL/api/agent/v1/devices/<id>/exec|jobs|fs`", "Direct HTTP calls scoped to the caller's token"],
+                ["Device Cleanup", "`DELETE /api/devices/{id}`", "Forget an offline device record from **My devices**"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "cross-device-git",
+          title: "Unified Cross-Device Git Graph & Diff",
+          blocks: [
+            {
+              type: "p",
+              text: "Enable the optional official **Git Graph** plugin inside **Settings → Plugins** to merge identical repository checkouts from multiple devices into one card. Switch devices inline, inspect commit metadata, and toggle between **Unified** and **Split** file diffs."
+            }
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // 12. AUTO-APPROVAL REDLINES, HOME LAYOUT & PLUGINS (v2.5.2)
+    // =========================================================================
+    {
+      id: "autonomy-and-plugins",
+      shortTitle: "Autonomy, Home & Plugins",
+      title: "Auto-Approval Redlines, Home Layout & Plugins",
+      subtitle: "Configure controlled off/shadow/auto autonomy with 7 hard safety redlines, design a 12-column Home layout, contribute custom plugin widgets, and run managed Auto-Research/RSI loops.",
+      tags: ["v2.5.2", "Redlines", "homeWidgets", "Auto-Research"],
+      sections: [
+        {
+          id: "auto-approval-redlines",
+          title: "Auto-Approval Modes & 7 Hard Safety Redlines",
+          blocks: [
+            {
+              type: "p",
+              text: "Personal Assistant auto-approval supports three modes: **`off`** (purely manual), **`shadow`** (dry-run evaluation and logging without writes), and **`auto`** (executes only low-risk items after a **60-second cooldown** with one-click Cancel/Undo, unread audit retention, **Dismiss** decision option, and stage-isolated redline guards)."
+            },
+            {
+              type: "table",
+              headers: ["#", "Redline Code", "Immutable Guarantee"],
+              rows: [
+                ["1", "`p0_importance`", "Never auto-approve P0 priority items"],
+                ["2", "`explicit_human_tag`", "Always require humans for `needs:human` or `auto-approve:never`"],
+                ["3", "`high_risk_domain`", "Block production deploy, `systemctl` / `ark-server@`, delete, force-push, public release, auth/credentials, and billing"],
+                ["4", "`no_recommended_option`", "Never auto-decide open decisions without an explicit recommended option"],
+                ["5", "`open_comments_or_failed_checks`", "Block delivery acceptance with failing claim checks or unresolved human comments"],
+                ["6", "`consecutive_limit`", "Self-approval loop prevention and max consecutive auto-approval circuit breaker"],
+                ["7", "`roadmap_proposal_human_only`", "Roadmap proposals always require human confirmation on **Map › Roadmap**"]
+              ]
+            }
+          ]
+        },
+        {
+          id: "home-widgets-api",
+          title: "12-Column Home Layout & Plugin Manifest (contributes.homeWidgets)",
+          blocks: [
+            {
+              type: "p",
+              text: "Customize both single-project Home and the global My Board via the dual-column **Home layout** editor (interactive 12-column preview + spatial chip toggles). Manifest v2 plugins can register custom widgets and hook into 9 context-menu locations (`node/context`, `resource/context`, `session/context`, `explorer/context`, `topic/context`, `home/widget/context`, `statusBar/menu`, and more)."
+            },
+            {
+              type: "code",
+              lang: "json",
+              title: "plugin.json — contributes.homeWidgets example",
+              code: `{
+  "manifest_version": 2,
+  "id": "ops-radar",
+  "name": "Ops Radar",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "permissions": ["project:read"],
+  "contributes": {
+    "homeWidgets": [
+      {
+        "id": "deploy_status",
+        "titles": { "en": "Deploy Status", "zh": "部署状态" },
+        "entry": "widgets/deploy.html",
+        "defaultW": 6,
+        "defaultH": 4,
+        "minW": 3,
+        "maxW": 12,
+        "scopes": ["project", "global"]
+      }
+    ]
+  }
+}`
+            },
+            {
+              type: "admonition",
+              kind: "tip",
+              title: "Official Sticky Notes Board & Token Curve Preferences",
+              body: "Enable **Sticky Notes Board** in **Settings → Plugins** (default-off) to pin living-doc nodes into a dense bento panel on Home. Tune **Token Curve** smoothing (EMA), `linear|sqrt|log` vertical scale, and default window in Settings — synced automatically across Web, Desktop, and Android."
+            }
+          ]
+        },
+        {
+          id: "rsi-and-queue",
+          title: "Auto-Research / RSI Loop & Unified Queue",
+          blocks: [
+            {
+              type: "p",
+              text: "Managed **Auto-Research / RSI** loops track convergence curves, annealed budget (`b_t`), `HistorySnapshot`, hard `prune_set` rejection, optional read-only `eval_command` verification, and fail-closed Critic hooks with Pause / Resume / Stop controls. All GPU, CPU, DAG, and third-party `external_watch` webhook tasks share one **Unified Queue** that automatically wakes submitting sessions on completion."
             }
           ]
         }

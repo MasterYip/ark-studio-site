@@ -11,7 +11,7 @@
   gtag('js', new Date());
 </script>
 <title>Product tour · ARK Studio</title>
-<meta name="description" content="ARK Studio is a research workbench for researchers and their agents. Questions, claims, evidence, experiments and tasks are kept in one graph; agents carry out the work, and each result is reviewed before it is accepted. Research lines and the Timeline graph show how each line of work develops. Available for desktop and Android, with a self-hosted Go server. Open source under the GNU AGPL-3.0.">
+<meta name="description" content="ARK Studio v2.5.2 product tour: Roadmap evolution &amp; Diff accept, Tunnel device networking &amp; cross-device Git graph, controlled auto-approval redlines, Auto-Research/RSI loops, plugins, compact 2D grid Resource Map, live interactive UI preview, and self-hosting.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
@@ -24,6 +24,7 @@
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="stylesheet" href="assets/css/ark-ui.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/v252.css">
 <script>
   // Theme and language before first paint: stored choice, else the system.
   (function () {
@@ -88,7 +89,7 @@
     <div class="wrap">
       <a class="back-link" href="index.html" data-i18n="prod.back">← Back to home</a>
       <h1 data-i18n="prod.title">Product tour</h1>
-      <p class="lead" data-i18n="prod.lead">Research lines, the full workflow, every feature, a live interface preview and team self-hosting, all in one place.</p>
+      <p class="lead" data-i18n="prod.lead">Updated for v2.5.2: Roadmap &amp; Diff review, Tunnel device networking, cross-device Git graph, controlled autonomy, plugins, Auto-Research, compact 2D grid Resource Map, live UI preview and self-hosting.</p>
     </div>
   </div>
   <!-- Animated tour: the original first-screen animation, restored here (v9) -->
@@ -158,9 +159,9 @@
   <section id="lines" class="lines-sec">
     <div class="wrap">
       <div class="sec-head center">
-        <span class="eyebrow" data-i18n="lines.eyebrow">Research lines</span>
-        <h2 data-i18n="lines.title">Every line of work, at a glance</h2>
-        <p data-i18n="lines.lead">A research line corresponds to one research question or line of work and can be divided into sub-lines. All of its nodes, from the first idea to the accepted result, are gathered in one view.</p>
+        <span class="eyebrow" data-i18n="lines.eyebrow">Roadmap &amp; Research lines</span>
+        <h2 data-i18n="lines.title">Every line of work, evolved as a Roadmap</h2>
+        <p data-i18n="lines.lead">Since v2.4.2–v2.5.2, Map opens directly to a full-viewport zero-scroll Roadmap: project-level or scoped to any topic/research line, with branching swimlanes, 14-day stalled pause markers, one-click updates, and Current vs Proposed Diff accept on Web and Android.</p>
       </div>
       <div class="frame lines-frame">
         <div class="frame-bar"><i></i><i></i><i></i><span data-i18n="lines.bar">Research › Topics · Timeline graph</span></div>
@@ -173,6 +174,66 @@
         <li><svg aria-hidden="true"><use href="#i-inbox"/></svg><h3 data-i18n="lines.p3.t">Needs you, grouped by line</h3><p data-i18n="lines.p3.p">On Home, Review and My Board, decisions, reviews and agent questions are grouped by research line and can be filtered by line.</p></li>
         <li><svg aria-hidden="true"><use href="#i-pin"/></svg><h3 data-i18n="lines.p4.t">Pin a line as a topic</h3><p data-i18n="lines.p4.p">A pinned line gets its own topic page with graph, document and timeline views. The topic continues to follow the tag, so newly tagged nodes are included automatically.</p></li>
       </ul>
+      <div class="v252-panel" id="rm-panel" data-mode="diff">
+        <div class="v252-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="crumb" data-i18n="rm.bar">Map › Roadmap · Zero-scroll viewport · Scoped: All lines</span>
+          <div class="v252-tabs" role="group" aria-label="Roadmap view mode">
+            <button type="button" data-rm-view="current" aria-pressed="false" data-i18n="rm.m.cur">Current</button>
+            <button type="button" data-rm-view="diff" aria-pressed="true" data-i18n="rm.m.diff">Proposed Diff</button>
+            <button type="button" data-rm-view="accepted" aria-pressed="false" data-i18n="rm.m.acc">Accepted</button>
+          </div>
+          <button type="button" class="v252-btn" id="rm-update-btn" data-i18n="rm.btn.update">↻ Update roadmap</button>
+        </div>
+        <div class="v252-body">
+          <div class="rm-grid">
+            <div class="rm-canvas">
+              <div class="rm-head-dates"><span>LANE</span><span>W1 · Plan</span><span>W2 · Build</span><span>W3 · Verify</span><span>W4 · Release</span></div>
+              <div class="rm-lane">
+                <div class="rm-lane-label"><code>main</code><small data-i18n="rm.l1.sub">Primary line</small></div>
+                <div class="rm-lane-track">
+                  <span class="rm-node done"><i></i>M1 Spec</span>
+                  <span class="rm-node active"><i></i>M2 Core</span>
+                  <span class="rm-node proposed-add"><i></i>+ M3 Eval Gate</span>
+                </div>
+              </div>
+              <div class="rm-lane">
+                <div class="rm-lane-label"><code>branch:m3-art</code><small data-i18n="rm.l2.sub">Branched swimlane</small></div>
+                <div class="rm-lane-track">
+                  <span class="rm-node done"><i></i>Concept</span>
+                  <span class="rm-stall-badge" data-i18n="rm.stall">|| Stalled 14d</span>
+                  <span class="rm-node proposed-rem">Old Rig Draft</span>
+                </div>
+              </div>
+              <div class="rm-lane">
+                <div class="rm-lane-label"><code>release/bench</code><small data-i18n="rm.l3.sub">Derived slice</small></div>
+                <div class="rm-lane-track">
+                  <span class="rm-node active"><i></i>Smoke Suite</span>
+                  <span class="rm-node proposed-add"><i></i>+ Public Tag v2.5.2</span>
+                </div>
+              </div>
+            </div>
+            <div class="rm-diff-card">
+              <div class="rm-diff-head">
+                <strong data-i18n="rm.diff.t">Current vs Proposed Diff</strong>
+                <button type="button" class="v252-btn accept" id="rm-accept-btn" data-i18n="rm.btn.accept">Accept proposed diff</button>
+              </div>
+              <div class="rm-diff-list">
+                <div class="rm-diff-row add">+ ADD · M3 Eval Gate (main · W3)</div>
+                <div class="rm-diff-row add">+ ADD · Public Tag v2.5.2 (release/bench · W4)</div>
+                <div class="rm-diff-row rem">− MERGE · Old Rig Draft → M3 Eval Gate</div>
+                <div class="rm-diff-row" data-i18n="rm.diff.guard">Human-only redline: never auto-approved</div>
+              </div>
+              <div class="rm-meta-strip">
+                <span id="rm-status-text">Reviewing proposal: +2 milestones / −1 merged legacy node</span>
+                <span data-i18n="rm.meta.budget">linear → sqrt soft budget</span>
+                <span data-i18n="rm.meta.hubs">Hubs 4–34 px</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="lines-shots">
         <figure>
           <div class="frame shot-frame">
@@ -191,6 +252,180 @@
       </div>
     </div>
   </section>
+  <!-- Tunnel Device Networking & Cross-Device Git Graph -->
+  <section id="tunnel" class="alt">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow" data-i18n="tn.eyebrow">Tunnel networking · v2.5.0–v2.5.2</span>
+        <h2 data-i18n="tn.title">Bring your own computers to your agents</h2>
+        <p data-i18n="tn.lead">Link Windows, macOS, and Linux machines as SSH-equivalent remote devices over outbound WSS—no inbound ports required. Bind sessions with soft affinity, manage everything in Settings › My devices, and inspect cross-device Git diffs in one unified card.</p>
+      </div>
+      <div class="v252-panel">
+        <div class="v252-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="crumb" data-i18n="tn.bar">Settings › Personal › My devices  &amp;  Cross-Device Git Graph</span>
+          <div class="v252-tabs" role="group" aria-label="Switch device checkout">
+            <button type="button" data-git-dev="dev-laptop" aria-pressed="true">dev-laptop</button>
+            <button type="button" data-git-dev="gpu-01" aria-pressed="false">gpu-01</button>
+          </div>
+          <div class="v252-tabs" role="group" aria-label="Diff layout">
+            <button type="button" data-git-diff="unified" aria-pressed="true" data-i18n="tn.diff.u">Unified</button>
+            <button type="button" data-git-diff="split" aria-pressed="false" data-i18n="tn.diff.s">Split</button>
+          </div>
+        </div>
+        <div class="v252-body">
+          <div class="tn-grid">
+            <div class="tn-box">
+              <div class="tn-box-h">
+                <h3 data-i18n="tn.dev.h">External Tunnel Devices</h3>
+                <span style="font:600 .7rem var(--mono);color:var(--green)" data-i18n="tn.dev.sub">2 online · SSH-equivalent</span>
+              </div>
+              <div class="tn-dev">
+                <i class="mini-dot"></i>
+                <div class="tn-dev-info">
+                  <div class="tn-dev-name">dev-laptop <span class="tn-status">online</span> <code>pc-dev01</code></div>
+                  <div class="tn-dev-meta">macos/arm64 · v2.5.2 · 184 files synced · 1m ago</div>
+                </div>
+              </div>
+              <div class="tn-dev">
+                <i class="mini-dot"></i>
+                <div class="tn-dev-info">
+                  <div class="tn-dev-name">gpu-01 <span class="tn-status">online</span> <code>pc-gpu01</code></div>
+                  <div class="tn-dev-meta">linux/amd64 · v2.5.2 · 312 files synced · 2m ago</div>
+                </div>
+              </div>
+              <div class="tn-dev" style="opacity:.72">
+                <i class="mini-dot off"></i>
+                <div class="tn-dev-info">
+                  <div class="tn-dev-name">4090-node-old <span class="tn-status off">offline</span> <code>pc-old09</code></div>
+                  <div class="tn-dev-meta">linux/amd64 · v2.4.1 · hidden from dropdowns</div>
+                </div>
+                <span class="tn-forget" data-i18n="tn.forget">Forget</span>
+              </div>
+              <div class="tn-affinity">
+                <strong data-i18n="tn.aff.l">Session affinity:</strong>
+                <span class="tn-aff-chip" id="tn-affinity-chip">⇄ dev-laptop</span>
+                <span data-i18n="tn.aff.tip">Tooltip distinguishes Standard Server vs Remote Computer permissions.</span>
+              </div>
+              <div class="tn-cli">$ ark-server device list
+$ ark-server device exec dev-laptop -- pytest -q
+$ ark-server device cp ./out.csv gpu-01:/data/runs/</div>
+            </div>
+
+            <div class="tn-box">
+              <div class="tn-box-h">
+                <h3 data-i18n="tn.git.h">Unified Multi-Device Git Graph</h3>
+                <span style="font:600 .7rem var(--mono);color:var(--sub)">research-repo</span>
+              </div>
+              <div class="git-commit-list" id="git-commit-list"></div>
+              <div class="git-diff-box">
+                <div class="git-diff-head">
+                  <span id="git-file-label">dev-laptop · research-repo/configs/eval.yaml</span>
+                  <span>T-1010 / T-1018</span>
+                </div>
+                <div class="git-diff-lines" id="git-diff-lines"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controlled Autonomy, Plugins & Auto-Research -->
+  <section id="autonomy">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow" data-i18n="au.eyebrow">Autonomy, plugins &amp; RSI</span>
+        <h2 data-i18n="au.title">Faster autonomy, unbypassable guardrails</h2>
+        <p data-i18n="au.lead">Delegate low-risk routine decisions inside a 60-second undo window guarded by 7 immutable safety redlines. Customize a 12-column Home, pin living-doc Sticky Notes, share read-only single-node links, and run managed Auto-Research/RSI loops.</p>
+      </div>
+      <div class="v252-panel">
+        <div class="v252-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="crumb" data-i18n="au.bar">Personal Assistant · Auto-Approval &amp; Customizable 12-Col Home</span>
+          <div class="v252-tabs" role="group" aria-label="Auto-approval mode">
+            <button type="button" data-au-mode="off" aria-pressed="false">off</button>
+            <button type="button" data-au-mode="shadow" aria-pressed="false">shadow</button>
+            <button type="button" data-au-mode="auto" aria-pressed="true">auto</button>
+          </div>
+        </div>
+        <div class="v252-body">
+          <div class="au-grid">
+            <div class="tn-box">
+              <div class="tn-box-h">
+                <h3 data-i18n="au.rl.h">7 Hard Safety Redlines (Immutable)</h3>
+                <span style="font:600 .7rem var(--mono);color:var(--red)" data-i18n="au.rl.badge">stage-isolated</span>
+              </div>
+              <p id="au-mode-desc" style="margin:0 0 10px;font-size:.82rem;color:var(--sub)"></p>
+              <div class="au-redlines">
+                <div class="au-rl"><b>01</b><span data-i18n="au.r1">Never auto-approve P0 priority items</span></div>
+                <div class="au-rl"><b>02</b><span data-i18n="au.r2">Honor needs:human / auto-approve:never tags</span></div>
+                <div class="au-rl"><b>03</b><span data-i18n="au.r3">Block deploy, systemctl, delete, force-push, auth &amp; billing</span></div>
+                <div class="au-rl"><b>04</b><span data-i18n="au.r4">Require explicit recommended option on decisions</span></div>
+                <div class="au-rl"><b>05</b><span data-i18n="au.r5">Block failing claim checks or open human comments</span></div>
+                <div class="au-rl"><b>06</b><span data-i18n="au.r6">Anti-loop &amp; max consecutive auto-approval breaker</span></div>
+                <div class="au-rl" style="grid-column:1 / -1"><b>07</b><span data-i18n="au.r7">Roadmap proposals always require human confirmation on Map › Roadmap</span></div>
+              </div>
+              <div class="au-countdown">
+                <strong data-i18n="au.cd.t">60s cooldown · Undo ready</strong>
+                <span data-i18n="au.cd.p">Executed actions remain unread in Needs You with one-click Undo, Dismiss decision, and “Reduce similar” preference learning.</span>
+              </div>
+            </div>
+
+            <div class="tn-box">
+              <div class="tn-box-h">
+                <h3 data-i18n="au.hm.h">12-Col Home &amp; Living-Doc Plugins</h3>
+                <span style="font:600 .7rem var(--mono);color:var(--sub)" data-i18n="au.hm.hint">click tiles</span>
+              </div>
+              <div class="bento-preview">
+                <button type="button" class="bento-tile is-on" style="grid-column:span 7" aria-pressed="true" data-i18n="au.b1">Needs You Feed</button>
+                <button type="button" class="bento-tile is-on" style="grid-column:span 5" aria-pressed="true" data-i18n="au.b2">Token Curves</button>
+                <button type="button" class="bento-tile is-on" style="grid-column:span 6" aria-pressed="true" data-i18n="au.b3">Sticky Notes Board</button>
+                <button type="button" class="bento-tile is-on" style="grid-column:span 6" aria-pressed="true" data-i18n="au.b4">GPU &amp; Devices</button>
+                <button type="button" class="bento-tile is-off" style="grid-column:span 12" aria-pressed="false" data-i18n="au.b5">Custom Plugin Widget (contributes.homeWidgets)</button>
+              </div>
+              <div class="sticky-demo-grid">
+                <div class="sticky-note">
+                  <div class="sticky-note-h"><span>F-0018</span><span class="live">● Live</span></div>
+                  <strong data-i18n="au.sn1.t">Ablation Summary Board</strong>
+                  <p data-i18n="au.sn1.p">Auto-refreshed benchmark snapshot on gpu-01 (val loss 0.284).</p>
+                </div>
+                <div class="sticky-note green">
+                  <div class="sticky-note-h"><span>A-0009</span><span>Pinned</span></div>
+                  <strong data-i18n="au.sn2.t">Release Checklist v2.5.2</strong>
+                  <p data-i18n="au.sn2.p">G0–G4 gates green · read-only share link ready.</p>
+                </div>
+              </div>
+              <div class="rm-meta-strip" style="margin-top:12px">
+                <span data-i18n="au.chip1">Auto-Research / RSI (b_t, prune_set, Critic)</span>
+                <span data-i18n="au.chip2">Unified Queue + external_watch webhooks</span>
+                <span data-i18n="au.chip3">Android: 15.9× faster resume · 50/50 split</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="au-shots-grid">
+        <figure class="au-shot-card">
+          <img class="only-light" src="assets/img/shots/v252/plugins-settings-light.webp" width="960" height="1028" loading="lazy" decoding="async" alt="ARK Studio Settings Plugins panel showing optional official plugins Git Graph and Sticky Notes Board, plus built-in official views.">
+          <img class="only-dark" src="assets/img/shots/v252/plugins-settings-dark.webp" width="960" height="1028" loading="lazy" decoding="async" alt="ARK Studio Settings Plugins panel in dark mode showing optional official plugins Git Graph and Sticky Notes Board, plus built-in official views.">
+          <figcaption data-i18n="au.shot.plugins">Unified official Plugins panel (T-1063): Git Graph and default-off Sticky Notes Board alongside sandboxed user plugins.</figcaption>
+        </figure>
+        <figure class="au-shot-card">
+          <img class="only-light" src="assets/img/shots/v252/token-curve-en-light.webp" width="786" height="348" loading="lazy" decoding="async" alt="ARK Studio Token Curve preferences showing EMA smoothing slider, Linear/Sqrt/Log vertical scale, curve style, and default window.">
+          <img class="only-dark" src="assets/img/shots/v252/token-curve-zh-dark.webp" width="786" height="348" loading="lazy" decoding="async" alt="ARK Studio Token 曲线设置：EMA 平滑系数、线性/平方根/对数纵轴与默认时间窗口，跨 Web/桌面端/Android 账号同步。">
+          <figcaption data-i18n="au.shot.curve">Account-synced Token Curve preferences (T-1059 / T-1065): EMA smoothing, linear/sqrt/log scale, synced across Web, Desktop, and Android.</figcaption>
+        </figure>
+        <figure class="au-shot-card">
+          <img src="assets/img/shots/v252/android-redline-approval.webp" width="540" height="1140" loading="lazy" decoding="async" alt="Android app showing a high-risk plan approval card blocked by a hard safety redline requiring human confirmation.">
+          <figcaption data-i18n="au.shot.android">Android stage-isolated redline guard (T-1060): high-risk plan approval clearly escalated for human decision.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
   <!-- How it works -->
   <section id="how" class="alt">
     <div class="wrap">
@@ -263,13 +498,13 @@
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/working-mode.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="api" aria-hidden="true"></div>
-          <h3 data-i18n="f.agent.t">Agent API</h3>
-          <p data-i18n="f.agent.p">Agents read the project context and write results back using scoped tokens.</p>
+          <h3 data-i18n="f.agent.t">9-Harness Protocol &amp; Agent API</h3>
+          <p data-i18n="f.agent.p">Unified context injection, rules re-anchor, 30 MCP tools, and scoped tokens across 9 harnesses with automated compliance correction.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/providers.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="sessions" aria-hidden="true"></div>
           <h3 data-i18n="f.runs.t">Parallel agent sessions</h3>
-          <p data-i18n="f.runs.p">Claude Code, Codex, Gemini CLI, DSH and OpenCode, each in its own worktree. Tasks can also be handed to a session that is already open.</p>
+          <p data-i18n="f.runs.p">Claude Code, Codex, Gemini CLI, Cursor, DSH, OpenCode and more—isolated worktrees, live tok/s throughput, and mid-run steering.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/multi-user-setup.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="setup" aria-hidden="true"></div>
@@ -278,18 +513,18 @@
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/gpu.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="gpu" aria-hidden="true"></div>
-          <h3 data-i18n="f.gpu.t">GPU queue</h3>
-          <p data-i18n="f.gpu.p">Discovers GPUs over SSH, tracks live queue load bars and slot heatmaps on Home, and shares GPUs within configured limits.</p>
+          <h3 data-i18n="f.gpu.t">Unified Queue &amp; GPU cluster</h3>
+          <p data-i18n="f.gpu.p">Unifies GPU, CPU, DAG, and external_watch webhook jobs in one Queue with automatic cross-project agent wake-ups.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/operations/resources-graph.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="resources" aria-hidden="true"></div>
-          <h3 data-i18n="f.res.t">Resources graph</h3>
-          <p data-i18n="f.res.p">Shows which machines are online and who is using them.</p>
+          <h3 data-i18n="f.res.t">2D Grid Resource Map</h3>
+          <p data-i18n="f.res.p">Compact 2D grid (−75% collapsed / −89.3% expanded height) with 180 ms animated fold and Grid/Layered switching.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/home-overview.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="home" aria-hidden="true"></div>
-          <h3 data-i18n="f.home.t">Home &amp; My Board</h3>
-          <p data-i18n="f.home.p">Sticky Reading &amp; Waterfall feed, smooth Agent Activity curves, segmented swimlanes, GPU queue and Devices on Home. My Board spans all projects with an integrated all-projects Sessions sidebar.</p>
+          <h3 data-i18n="f.home.t">Customizable Home &amp; My Board</h3>
+          <p data-i18n="f.home.p">12-column drag-and-drop layout editor, sticky Reading &amp; Waterfall feed, synced Token curves, and cross-project Sessions sidebar.</p>
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/agents/inbox.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="inbox" aria-hidden="true"></div>
@@ -308,13 +543,28 @@
         </a>
         <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/guide/desktop.md" target="_blank" rel="noopener">
           <div class="fthumb" data-thumb="apps" aria-hidden="true"></div>
-          <h3 data-i18n="f.apps.t">Desktop and mobile</h3>
-          <p data-i18n="f.apps.p">Windows, macOS, Linux and Android. Desktop connects locally or attaches to a server with zero-command multi-directory remote PC access for agents.</p>
+          <h3 data-i18n="f.apps.t">Desktop &amp; Android (15.9× faster)</h3>
+          <p data-i18n="f.apps.p">Windows, macOS, Linux, and Android with 15.9× faster cold resume, ≥720dp tablet 50/50 split, quick-dispatch drawer, and sandboxed HTML/PDF previews.</p>
         </a>
-        <a class="fcard" href="https://github.com/MasterYip/ARK-Studio/blob/main/docs/README.md" target="_blank" rel="noopener">
+        <a class="fcard" href="#autonomy">
           <div class="fthumb" data-thumb="plugins" aria-hidden="true"></div>
-          <h3 data-i18n="f.plug.t">Plugins</h3>
-          <p data-i18n="f.plug.p">Add custom views; plugins run in a sandbox.</p>
+          <h3 data-i18n="f.plug.t">Plugins &amp; context menus</h3>
+          <p data-i18n="f.plug.p">contributes.homeWidgets, 9 context-menu extension points, Git Graph, and default-off Sticky Notes Board living-doc plugin.</p>
+        </a>
+        <a class="fcard" href="#lines">
+          <div class="fthumb" data-thumb="timeline" aria-hidden="true"></div>
+          <h3 data-i18n="f.roadmap.t">Roadmap &amp; Diff accept</h3>
+          <p data-i18n="f.roadmap.p">Scoped line roadmaps, 14-day stalled markers, one-click update, and atomic Current vs Proposed Diff accept on Web and Android.</p>
+        </a>
+        <a class="fcard" href="#tunnel">
+          <div class="fthumb" data-thumb="setup" aria-hidden="true"></div>
+          <h3 data-i18n="f.tunnel.t">Tunnel &amp; cross-device Git</h3>
+          <p data-i18n="f.tunnel.p">SSH-equivalent outbound WSS device links, soft session affinity, My devices cleanup, and merged multi-device Unified/Split Diff.</p>
+        </a>
+        <a class="fcard" href="#autonomy">
+          <div class="fthumb" data-thumb="access" aria-hidden="true"></div>
+          <h3 data-i18n="f.auto.t">Auto-approval, RSI &amp; share links</h3>
+          <p data-i18n="f.auto.p">off/shadow/auto with 7 immutable redlines, 60s undo, Auto-Research/RSI loop (b_t, prune_set, Critic), and revocable single-node share links.</p>
         </a>
       </div>
     </div>
@@ -395,6 +645,21 @@
         </div>
         <p class="caption" data-i18n="cap.resources">Real ARK Execute › Resources view: workstation-1, ark-server, gpu-01 (4× RTX 4090) and gpu-02 (2× A100 80GB) with live GPU occupancy, temperature, power and SSH links.</p>
       </div>
+
+      <div class="res-grid-showcase">
+        <div class="v252-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="crumb" data-i18n="rg.bar">T-1070 · New 2D Compact Grid Resource Map (43 devices: 35 compute + 7 clients + 1 hub)</span>
+          <div class="v252-tabs" role="group" aria-label="Grid fold state">
+            <button type="button" data-rg-view="collapsed" aria-pressed="true" data-i18n="rg.col">Collapsed (4×9)</button>
+            <button type="button" data-rg-view="expanded" aria-pressed="false" data-i18n="rg.exp">Expanded (12×3)</button>
+          </div>
+        </div>
+        <img id="rg-img-collapsed-light" class="only-light" src="assets/img/shots/v252/res-grid-collapsed-light.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Collapsed 4x9 2D grid Resource Map (light theme) with 35 GPU compute nodes and 7 client devices.">
+        <img id="rg-img-collapsed-dark" class="only-dark" src="assets/img/shots/v252/res-grid-collapsed-dark.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Collapsed 4x9 2D grid Resource Map (dark theme) with 35 GPU compute nodes and 7 client devices.">
+        <img id="rg-img-expanded" hidden src="assets/img/shots/v252/res-grid-expanded-light.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Expanded 12x3 2D grid Resource Map showing all 35 GPU compute nodes with zero overlaps.">
+        <p class="caption" id="rg-metrics-caption" style="padding:10px 16px 14px;margin:0;border-top:1px solid var(--line-soft);background:var(--card2)">Collapsed 4×9 grid: height 3,724 → 930 px (−75%), fitZoom 3.99×, 180ms animated fold.</p>
+      </div>
     </div>
   </section>
   <!-- Self-host -->
@@ -449,11 +714,11 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
       </div>
       <div class="docs">
         <a class="doc" href="docs/#getting-started"><strong data-i18n="d.start.t">Quickstart &amp; architecture</strong><span data-i18n="d.start.p">3-minute mental model, desktop app, local server and phone pairing</span></a>
+        <a class="doc" href="docs/#roadmap-and-diff"><strong data-i18n="d.roadmap.t">Roadmap &amp; Diff accept</strong><span data-i18n="d.roadmap.p">Scoped roadmaps, 14-day stalled markers, one-click update &amp; atomic diff</span></a>
+        <a class="doc" href="docs/#tunnel-devices"><strong data-i18n="d.tunnel.t">Tunnel devices (CLI &amp; MCP)</strong><span data-i18n="d.tunnel.p">ark-server device commands, My devices, affinity &amp; cross-device Git Diff</span></a>
+        <a class="doc" href="docs/#autonomy-and-plugins"><strong data-i18n="d.auto.t">Redlines, Home &amp; Plugins</strong><span data-i18n="d.auto.p">Auto-approval 7 redlines, contributes.homeWidgets &amp; context menus</span></a>
         <a class="doc" href="docs/#server-setup"><strong data-i18n="d.server.t">Remote server setup</strong><span data-i18n="d.server.p">One-line installer, server.json, systemd linger, Caddy &amp; Nginx</span></a>
-        <a class="doc" href="docs/#remote-worker"><strong data-i18n="d.worker.t">Remote worker node</strong><span data-i18n="d.worker.p">Outbound WSS mirror, multi-directory ark-worker &amp; systemd units</span></a>
-        <a class="doc" href="docs/#agent-providers"><strong data-i18n="d.prov.t">Agent providers</strong><span data-i18n="d.prov.p">Claude Code, Codex, Gemini CLI, Cursor, DSH, OpenCode &amp; worktrees</span></a>
         <a class="doc" href="docs/#agent-api"><strong data-i18n="d.api.t">Agent HTTP API cookbook</strong><span data-i18n="d.api.p">Runnable curl &amp; Python recipes for units, reviews, uploads &amp; updates</span></a>
-        <a class="doc" href="docs/#gpu-cluster"><strong data-i18n="d.gpu.t">GPU cluster &amp; job queue</strong><span data-i18n="d.gpu.p">Annotated gpu_servers.yaml, SSH probing, colocation &amp; wake-ups</span></a>
         <a class="doc" href="docs/#cli-reference"><strong data-i18n="d.cli.t">CLI &amp; env reference</strong><span data-i18n="d.cli.p">Every ark-server subcommand, install.sh flag and ARK_* variable</span></a>
         <a class="doc" href="docs/#troubleshooting"><strong data-i18n="d.faq.t">Troubleshooting &amp; FAQ</strong><span data-i18n="d.faq.p">One-line fixes for ports, WS/413, linger, PATH, PWA cache &amp; SSH</span></a>
       </div>
@@ -488,6 +753,7 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
 </footer>
 
 <script src="assets/js/site.js" defer></script>
+<script src="assets/js/v252-demo.js" defer></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
 <script type="module" src="assets/js/ark-live.js"></script>
 </body>

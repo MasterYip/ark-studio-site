@@ -11,7 +11,7 @@
   gtag('js', new Date());
 </script>
 <title>ARK Studio · Research workbench for researchers and agents</title>
-<meta name="description" content="ARK Studio is a research workbench for researchers and their agents. Questions, claims, evidence, experiments and tasks are kept in one graph; agents carry out the work, and each result is reviewed before it is accepted. Research lines and the Timeline graph show how each line of work develops. Available for desktop and Android, with a self-hosted Go server. Open source under the GNU AGPL-3.0.">
+<meta name="description" content="ARK Studio v2.5.2 is a research workbench for researchers and their agents. Questions, claims, evidence, experiments and tasks live in one graph with evolving Roadmaps &amp; Diff review, Tunnel device networking, cross-device Git graphs, controlled auto-approval redlines, Auto-Research loops, and a compact 2D grid Resource Map. Desktop &amp; Android, self-hosted Go server. Open source under GNU AGPL-3.0.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
@@ -24,6 +24,7 @@
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="stylesheet" href="assets/css/ark-ui.css">
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/v252.css">
 <script>
   // Theme and language before first paint: stored choice, else the system.
   (function () {
@@ -89,7 +90,7 @@
       <div class="hero-copy">
         <img class="hero-logo only-light" src="assets/img/ark-lockup-loading.svg" alt="ARK Studio" width="296" height="64">
         <img class="hero-logo only-dark" src="assets/img/ark-lockup-loading-dark.svg" alt="ARK Studio" width="296" height="64">
-        <p class="hero-motto" data-i18n="hero.motto">One researcher. A whole team of agents.</p>
+        <p class="hero-motto"><span data-i18n="hero.motto">One researcher. A whole team of agents.</span><a class="v252-pill" href="#highlights"><i></i><span>v2.5.2</span></a></p>
         <h1 data-i18n="hero.title">Research on autopilot, <span class="accent">decisions in your palm</span></h1>
         <p class="lead" data-i18n="hero.lead">Agents run code, experiments, and GPU jobs in parallel — streaming structured plans, evidence, and decisions to your desktop and phone so you can approve, comment, or steer in seconds.</p>
         <div class="cta">
@@ -117,6 +118,7 @@
       <div class="agents-row">
         <span data-i18n="hero.works">Works with</span>
         <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">Gemini CLI</span><span class="chip">Cursor Agent</span><span class="chip">DSH</span><span class="chip">OpenCode</span>
+        <span class="chip" data-i18n="hero.harnesses">9 Harnesses · 30 MCP Tools</span>
         <span class="chip" data-i18n="hero.http">and any HTTP client</span>
       </div>
     </div>
@@ -181,6 +183,98 @@
     </div>
   </section>
 
+  <!-- What's new in v2.5.2 -->
+  <section id="highlights" class="hl-sec">
+    <div class="wrap">
+      <div class="sec-head center">
+        <span class="eyebrow" data-i18n="hl.eyebrow">What’s new in v2.5.2</span>
+        <h2 data-i18n="hl.title">Roadmap evolution, Tunnel networking &amp; controlled autonomy</h2>
+        <p data-i18n="hl.lead">Built across v2.4.2–v2.5.2 plus the 2D compact grid Resource Map: turn every researcher’s devices, branching roadmaps, and autonomous agent loops into one calm workbench.</p>
+      </div>
+
+      <div class="hl-metrics">
+        <div class="hl-metric"><strong>−75% / −89%</strong><span data-i18n="hl.m1">Resource Map height (collapsed / expanded)</span></div>
+        <div class="hl-metric"><strong>15.9×</strong><span data-i18n="hl.m2">Faster Android resume (12.27s → 0.77s)</span></div>
+        <div class="hl-metric"><strong>9 / 30</strong><span data-i18n="hl.m3">Unified harnesses &amp; MCP tools</span></div>
+        <div class="hl-metric"><strong>7</strong><span data-i18n="hl.m4">Immutable safety redlines (6 core + roadmap)</span></div>
+        <div class="hl-metric"><strong>43+</strong><span data-i18n="hl.m5">Devices laid out in 2D grid, 0 overlaps</span></div>
+      </div>
+
+      <div class="hl-grid">
+        <article class="hl-card">
+          <div class="hl-visual" aria-hidden="true">
+            <div class="mini-lanes">
+              <div class="mini-lane"><span class="mini-lane-name">main</span><div class="mini-track"><i class="mini-node done" style="width:28%"></i><i class="mini-node" style="width:22%"></i><i class="mini-node add" style="width:18%"></i></div></div>
+              <div class="mini-lane"><span class="mini-lane-name">m3-art</span><div class="mini-track"><i class="mini-node done" style="width:24%"></i><span class="mini-stall">|| 14d</span><i class="mini-node rem" style="width:18%"></i></div></div>
+              <div class="mini-lane"><span class="mini-lane-name">release</span><div class="mini-track"><i class="mini-node" style="width:20%"></i><i class="mini-node add" style="width:26%"></i></div></div>
+            </div>
+            <div class="mini-diff-bar"><span><b>+2</b> added · −1 merged</span><span>Web + Android</span></div>
+          </div>
+          <div class="hl-body">
+            <span class="hl-tag" data-i18n="hl.c1.tag">Roadmap</span>
+            <h3 data-i18n="hl.c1.t">Project &amp; scoped roadmaps with Diff accept</h3>
+            <p data-i18n="hl.c1.p">Branching swimlanes, 14-day stalled red-dashed pause markers, full-viewport zero-scroll Map, one-click update, and Current vs Proposed Diff atomic accept on Web and Android.</p>
+            <a class="hl-link" href="product.html#lines" data-i18n="hl.c1.l">Explore Roadmap →</a>
+          </div>
+        </article>
+
+        <article class="hl-card">
+          <div class="hl-visual" aria-hidden="true">
+            <div class="mini-dev-list">
+              <div class="mini-dev"><i class="mini-dot"></i><code>dev-laptop</code><span>v2.5.2 · online</span></div>
+              <div class="mini-dev"><i class="mini-dot"></i><code>gpu-01</code><span>4× 4090 · online</span></div>
+              <div class="mini-dev"><i class="mini-dot off"></i><code>old-node</code><span>offline · Forget</span></div>
+              <div class="mini-git-pill"><span>research-repo · Unified/Split</span><span><b class="plus">+14</b> <b class="minus">−3</b></span></div>
+            </div>
+          </div>
+          <div class="hl-body">
+            <span class="hl-tag green" data-i18n="hl.c2.tag">Tunnel &amp; Git</span>
+            <h3 data-i18n="hl.c2.t">Tunnel device networking &amp; cross-device Git Graph</h3>
+            <p data-i18n="hl.c2.p">Connect Windows, macOS, and Linux PCs as SSH-equivalent devices with soft session affinity, unified My devices management, and multi-device repo switching with Unified/Split Diff.</p>
+            <a class="hl-link" href="product.html#tunnel" data-i18n="hl.c2.l">Explore Tunnel &amp; Git →</a>
+          </div>
+        </article>
+
+        <article class="hl-card">
+          <div class="hl-visual" aria-hidden="true">
+            <div class="mini-auto">
+              <div class="mini-mode-row"><span>off</span><span>shadow</span><span class="on">auto · 60s</span></div>
+              <div class="mini-redline"><span>■</span><span data-i18n="hl.c3.rl">7 immutable redlines block high-risk writes</span></div>
+              <div class="mini-bento">
+                <i class="acc" style="grid-column:span 7"></i><i class="grn" style="grid-column:span 5"></i>
+                <i style="grid-column:span 4"></i><i class="acc" style="grid-column:span 4"></i><i style="grid-column:span 4"></i>
+              </div>
+            </div>
+          </div>
+          <div class="hl-body">
+            <span class="hl-tag amber" data-i18n="hl.c3.tag">Autonomy &amp; Eco</span>
+            <h3 data-i18n="hl.c3.t">Auto-approval redlines, plugins &amp; Auto-Research</h3>
+            <p data-i18n="hl.c3.p">Off/shadow/auto with 60s cancel/undo, 12-col customizable Home, Sticky Notes living-doc plugin, Auto-Research/RSI loop, single-node share links, and Android 50/50 tablet split.</p>
+            <a class="hl-link" href="product.html#autonomy" data-i18n="hl.c3.l">Explore Autonomy &amp; Plugins →</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="hl-wide">
+        <div>
+          <span class="hl-tag" data-i18n="hl.grid.tag">Resource Map 2D Grid</span>
+          <h3 data-i18n="hl.grid.t">35+ compute nodes at a single glance</h3>
+          <p data-i18n="hl.grid.p">The compact 2D grid Resource Map replaces ultra-tall layered stacks with clean rows and animated 180 ms fold transitions—readable without endless zooming or scrolling.</p>
+          <div class="hl-wide-stats">
+            <span class="hl-stat-chip"><b>−75%</b> <span data-i18n="hl.grid.s1">collapsed height</span></span>
+            <span class="hl-stat-chip"><b>−89.3%</b> <span data-i18n="hl.grid.s2">expanded height</span></span>
+            <span class="hl-stat-chip"><b>3.99×</b> <span data-i18n="hl.grid.s3">fit zoom gain</span></span>
+          </div>
+          <a class="sbtn sbtn-ghost" href="product.html#preview" data-i18n="hl.grid.btn">Open live preview &amp; grid view →</a>
+        </div>
+        <div class="hl-wide-img">
+          <img class="only-light" src="assets/img/shots/v252/res-grid-collapsed-light.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="ARK Studio compact 2D grid Resource Map (light theme) showing 35 GPU compute nodes and 7 client devices arranged cleanly around ARK Studio Hub.">
+          <img class="only-dark" src="assets/img/shots/v252/res-grid-collapsed-dark.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="ARK Studio compact 2D grid Resource Map (dark theme) showing 35 GPU compute nodes and 7 client devices arranged cleanly around ARK Studio Hub.">
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Learn more: one-line entry points to the detail page -->
   <section id="more" class="more-sec">
     <div class="wrap">
@@ -189,12 +283,12 @@
         <h2 data-i18n="more.title">Want the details?</h2>
       </div>
       <div class="more-grid">
-        <a class="more-card" href="product.html#lines"><svg><use href="#i-map"/></svg><strong data-i18n="more.lines.t">Research lines</strong><span data-i18n="more.lines.p">Every line of work on one timeline graph</span></a>
-        <a class="more-card" href="product.html#how"><svg><use href="#i-layers"/></svg><strong data-i18n="more.how.t">How it works</strong><span data-i18n="more.how.p">From question to accepted result</span></a>
-        <a class="more-card" href="product.html#features"><svg><use href="#i-bot"/></svg><strong data-i18n="more.feat.t">All features</strong><span data-i18n="more.feat.p">Agents, GPUs, reviews, phone app</span></a>
-        <a class="more-card" href="product.html#preview"><svg><use href="#i-monitor"/></svg><strong data-i18n="more.shots.t">Live interface</strong><span data-i18n="more.shots.p">Try the real UI in your browser</span></a>
+        <a class="more-card" href="product.html#lines"><svg><use href="#i-map"/></svg><strong data-i18n="more.lines.t">Roadmap &amp; Research lines</strong><span data-i18n="more.lines.p">Branching swimlanes, stalled markers &amp; Diff accept</span></a>
+        <a class="more-card" href="product.html#tunnel"><svg><use href="#i-laptop"/></svg><strong data-i18n="more.tunnel.t">Tunnel &amp; Git Graph</strong><span data-i18n="more.tunnel.p">Link personal PCs, soft affinity &amp; cross-device Diff</span></a>
+        <a class="more-card" href="product.html#autonomy"><svg><use href="#i-shield"/></svg><strong data-i18n="more.auto.t">Autonomy &amp; Plugins</strong><span data-i18n="more.auto.p">Redlines, 12-col Home, Sticky Notes &amp; RSI</span></a>
+        <a class="more-card" href="product.html#preview"><svg><use href="#i-monitor"/></svg><strong data-i18n="more.shots.t">Live interface &amp; 2D grid</strong><span data-i18n="more.shots.p">Try the real UI &amp; Resource Map in your browser</span></a>
         <a class="more-card" href="product.html#self-host"><svg><use href="#i-server"/></svg><strong data-i18n="more.sh.t">Self-host for your team</strong><span data-i18n="more.sh.p">One binary, one command</span></a>
-        <a class="more-card" href="docs/"><svg><use href="#i-terminal"/></svg><strong data-i18n="more.docs.t">User manual</strong><span data-i18n="more.docs.p">Setup guides and API recipes</span></a>
+        <a class="more-card" href="docs/"><svg><use href="#i-terminal"/></svg><strong data-i18n="more.docs.t">User manual (v2.5.2)</strong><span data-i18n="more.docs.p">Setup guides, device CLI, redlines &amp; API recipes</span></a>
       </div>
     </div>
   </section>
