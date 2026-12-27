@@ -13,6 +13,9 @@ site/
                            release download links
   assets/js/v252-demo.js   local interactive demos for Roadmap Diff, Cross-Device Git Diff,
                            Auto-Approval modes, 12-col Home tiles, and 2D Grid Resource Map
+  assets/js/roadmap-hero.js interactive animated Roadmap centerpiece on index.html (RG-376):
+                           time-growth, branching, 14d stalled marker, merge pulse, Diff accept,
+                           scrubber, hover highlight, and anchored node popover
   assets/img/shots/v252/   anonymized v2.5.2 + T-1070 WebP screenshots (2D grid Resource Map,
                            Plugins settings, Token Curve prefs, Android redline guard)
   assets/js/ark-live.js    live previews: hero animation, research lines Timeline graph, Home, Map,
