@@ -326,7 +326,7 @@ const CAUSAL_DATA = {
   zh: {
     trigger: {
       uid: "T-0004 · 任务",
-      status: "已闭环",
+      status: "已完成",
       accent: "#4f8cff",
       title: "M3：美术、音效与特效",
       desc: "统筹三轮返工，所有关键审美与工程约束直连最终产物",
@@ -367,7 +367,7 @@ const CAUSAL_DATA = {
   en: {
     trigger: {
       uid: "T-0004 · Task",
-      status: "Closed Loop",
+      status: "Done",
       accent: "#4f8cff",
       title: "M3: Art, Audio & VFX",
       desc: "Drives 3 rework rounds — every visual and engineering constraint linked to delivery",

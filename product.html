@@ -11,7 +11,7 @@
   gtag('js', new Date());
 </script>
 <title>Product tour · ARK Studio</title>
-<meta name="description" content="ARK Studio is a self-hosted research workbench and graph control plane where agents do the work and every result keeps its source. Explore positioning, Simple vs Full mode, Roadmap &amp; Diff accept, 6 value domains, live UI preview, and self-hosting.">
+<meta name="description" content="ARK Studio is a self-hosted research workbench where agents do the work and every result keeps its source. Explore why one graph works better than separate tools, Simple vs Full mode, Roadmap &amp; Diff accept, 6 feature areas, live UI preview, and self-hosting.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f141c" media="(prefers-color-scheme: dark)">
@@ -95,7 +95,7 @@
     <div class="wrap">
       <div class="sec-head center">
         <span class="eyebrow" data-i18n="pos.eyebrow">Positioning</span>
-        <h2 data-i18n="pos.title">Why a graph control plane—not another CLI or issue tracker</h2>
+        <h2 data-i18n="pos.title">Why a research workbench—not another CLI or issue tracker</h2>
         <p data-i18n="pos.lead">One researcher or small team, multiple coding agents, one traceable graph, and your own compute and devices.</p>
       </div>
 
@@ -108,7 +108,7 @@
         <article class="pain-card">
           <span class="pain-num">02</span>
           <h3 data-i18n="pos.p2.t">Lost context &amp; sources</h3>
-          <p data-i18n="pos.p2.p">Questions, claims, evidence, experiments and tasks stay linked inside one graph with dual-stage review records.</p>
+          <p data-i18n="pos.p2.p">Questions, claims, evidence, experiments and tasks stay linked inside one graph, with separate plan approval and delivery acceptance.</p>
         </article>
         <article class="pain-card">
           <span class="pain-num">03</span>
@@ -150,7 +150,7 @@
             </tr>
             <tr>
               <td data-i18n="cmp.r3.c0"><strong>Human-in-the-loop</strong></td>
-              <td class="is-ark" data-i18n="cmp.r3.c1">Dual-stage review, <strong>7 hard redlines</strong> &amp; Roadmap Diff</td>
+              <td class="is-ark" data-i18n="cmp.r3.c1">Plan approval &amp; acceptance, <strong>7 hard limits</strong> &amp; Roadmap Diff</td>
               <td data-i18n="cmp.r3.c2">Terminal prompts per step</td>
               <td data-i18n="cmp.r3.c3">Manual ticket transitions</td>
               <td data-i18n="cmp.r3.c4">Job exit alerts only</td>
@@ -187,7 +187,7 @@
       <div class="mode-grid">
         <article class="mode-card">
           <h3><span data-i18n="arch.m1.t">Simple Mode</span><span class="status-pill ok" data-i18n="arch.m1.s">Default mobile</span></h3>
-          <p data-i18n="arch.m1.p">Three calm tabs — <strong>Home · Map · Sessions</strong> — built for reviewing progress, making decisions, and steering agents from any device.</p>
+          <p data-i18n="arch.m1.p">Three simple tabs — <strong>Home · Map · Sessions</strong> — built for reviewing progress, making decisions, and steering agents from any device.</p>
           <ul>
             <li data-i18n="arch.m1.l1">Reading, Hot, and Waterfall feeds with inline review &amp; dismiss</li>
             <li data-i18n="arch.m1.l2">Android 8+ native APK (Simple / Full / WebView) &amp; tablet 50/50 split</li>
@@ -207,17 +207,17 @@
       <details class="sec-fold">
         <summary>
           <svg aria-hidden="true"><use href="#i-shield"/></svg>
-          <span data-i18n="arch.sec.sum">Security-by-default: 3-axis authorization &amp; 7 immutable auto-approval redlines</span>
+          <span data-i18n="arch.sec.sum">Security-by-default: 3-axis authorization &amp; 7 non-bypassable safety rules</span>
         </summary>
         <div class="sec-fold-body">
-          <p data-i18n="arch.sec.p">The server binds to <code>127.0.0.1</code> by default and refuses unauthenticated public listeners. GPU probing, user plugins, auto-approval, Auto-Research, Cloudflare Tunnel, and optional official plugins all ship <strong>default-off</strong>. Every request passes <strong>Token ceiling × 6 Project capabilities × GPU scope</strong>. When auto-approval is enabled (<code>off/shadow/auto</code> with 60s cooldown), these <strong>7 deterministic Go redlines</strong> always force human review:</p>
+          <p data-i18n="arch.sec.p">The server binds to <code>127.0.0.1</code> by default and refuses unauthenticated public listeners. GPU probing, user plugins, auto-approval, Auto-Research, Cloudflare Tunnel, and optional official plugins all ship <strong>default-off</strong>. Every request passes <strong>Token ceiling × 6 Project capabilities × GPU scope</strong>. When auto-approval is enabled (<code>off/shadow/auto</code> with 60s cooldown), these <strong>7 hard safety rules</strong> in Go always require human review:</p>
           <ul class="rl-mini-grid">
             <li><code>p0_importance</code><span data-i18n="arch.r1">Never auto-approve P0 priority items</span></li>
             <li><code>explicit_human_tag</code><span data-i18n="arch.r2">Honor needs:human / auto-approve:never</span></li>
             <li><code>high_risk_domain</code><span data-i18n="arch.r3">Block deploy, systemctl, delete, force-push, auth &amp; billing</span></li>
             <li><code>no_recommended_option</code><span data-i18n="arch.r4">Require explicit recommendation for open decisions</span></li>
             <li><code>open_comments_or_failed_checks</code><span data-i18n="arch.r5">Block failing checks or unresolved human comments</span></li>
-            <li><code>consecutive_limit</code><span data-i18n="arch.r6">Loop guard &amp; max consecutive auto-approval cap</span></li>
+            <li><code>consecutive_limit</code><span data-i18n="arch.r6">Prevent self-approval &amp; cap consecutive auto-approvals</span></li>
             <li><code>roadmap_proposal_human_only</code><span data-i18n="arch.r7">Roadmap proposals always require human Accept</span></li>
           </ul>
           <p style="margin:12px 0 0"><a href="docs/#autonomy-security" data-i18n="arch.sec.more">Read the full security &amp; permissions model →</a></p>
@@ -272,7 +272,7 @@
     <div class="wrap">
       <div class="sec-head">
         <span class="eyebrow" data-i18n="feat.eyebrow">Capabilities</span>
-        <h2 data-i18n="feat.title">Six value domains, one workbench</h2>
+        <h2 data-i18n="feat.title">Six feature areas, one workbench</h2>
         <p data-i18n="feat.lead">Every capability links straight to the bilingual User Manual. No marketing bloat, no hidden SaaS dependencies.</p>
       </div>
       <div class="vd-grid">
@@ -285,7 +285,7 @@
         <a class="vd-card" href="docs/#roadmap-and-diff">
           <div class="vd-card-top"><svg aria-hidden="true"><use href="#i-map"/></svg><span class="status-pill ok">v2.5.2</span></div>
           <h3 data-i18n="vd.2.t">Graph &amp; Roadmap</h3>
-          <p data-i18n="vd.2.p">Schema v12 (21 node types, 17 relations), Force/Mind/Roadmap projections, 14-day stalled markers, dual-stage reviews &amp; Dismiss decisions.</p>
+          <p data-i18n="vd.2.p">Schema v12 (21 node types, 17 relations), Force/Mind/Roadmap views, 14-day stalled markers, approval &amp; acceptance steps, and Dismiss decisions.</p>
           <span class="vd-link" data-i18n="vd.more">Open manual →</span>
         </a>
         <a class="vd-card" href="docs/#agent-providers">
@@ -316,17 +316,17 @@
     </div>
   </section>
 
-  <!-- 5. Four Concise End-to-End Journeys -->
+  <!-- 5. Four Common Workflows -->
   <section id="journeys">
     <div class="wrap">
       <div class="sec-head center">
-        <span class="eyebrow" data-i18n="j.eyebrow">End-to-End Journeys</span>
+        <span class="eyebrow" data-i18n="j.eyebrow">How to use it</span>
         <h2 data-i18n="j.title">How real teams run ARK Studio</h2>
-        <p data-i18n="j.lead">Four repeatable loops from first question to accepted result.</p>
+        <p data-i18n="j.lead">Four common ways to go from question to accepted result.</p>
       </div>
       <div class="journey-grid">
         <article class="journey-card">
-          <h3><span class="j-num">01</span><span data-i18n="j.1.t">Personal research loop</span></h3>
+          <h3><span class="j-num">01</span><span data-i18n="j.1.t">Personal experiments</span></h3>
           <p data-i18n="j.1.p">Link hypothesis &amp; task → agent submits GPU job via queue → completion wakes the original session → review report on phone &amp; publish a share link.</p>
         </article>
         <article class="journey-card">
@@ -478,7 +478,7 @@ go generate ./... &amp;&amp; go build ./cmd/ark-server
       <div class="docs">
         <a class="doc" href="docs/#getting-started"><strong data-i18n="d.start.t">Quickstart &amp; architecture</strong><span data-i18n="d.start.p">Reader paths, Simple vs Full mode, client matrix &amp; 60s install</span></a>
         <a class="doc" href="docs/#roadmap-and-diff"><strong data-i18n="d.roadmap.t">Graph, Roadmap &amp; Diff</strong><span data-i18n="d.roadmap.p">Schema v12, scoped roadmaps, 14-day stalled &amp; atomic Diff accept</span></a>
-        <a class="doc" href="docs/#autonomy-security"><strong data-i18n="d.sec.t">Security &amp; 7 hard redlines</strong><span data-i18n="d.sec.p">3-axis auth, off/shadow/auto modes, RSI &amp; sandbox isolation</span></a>
+        <a class="doc" href="docs/#autonomy-security"><strong data-i18n="d.sec.t">Security &amp; 7 hard limits</strong><span data-i18n="d.sec.p">3-axis auth, off/shadow/auto modes, Auto-Research &amp; sandboxing</span></a>
         <a class="doc" href="docs/#device-networking"><strong data-i18n="d.dev.t">Tunnel &amp; remote worker</strong><span data-i18n="d.dev.p">Desktop attach, My devices, ark-server device &amp; headless ark-worker</span></a>
         <a class="doc" href="docs/#server-setup"><strong data-i18n="d.server.t">Remote server setup</strong><span data-i18n="d.server.p">One-line installer, server.json, systemd linger, Caddy &amp; Nginx (64M/stream)</span></a>
         <a class="doc" href="docs/#agent-providers"><strong data-i18n="d.prov.t">Agent providers &amp; worktrees</strong><span data-i18n="d.prov.p">7 native tools (9 drivers), 12 built-in ACP engines &amp; 30 MCP tools</span></a>

@@ -42,9 +42,9 @@ const ARCH_SVG_ZH = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/sv
   <rect x="290" y="200" width="200" height="36" rx="7" fill="var(--card)" stroke="var(--line)"/>
   <text x="390" y="222" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)" font-family="var(--font)">会话中继 · GPU 队列 · Worker 桥</text>
 
-  <!-- 右侧：算力与远程工作节点 -->
+  <!-- 右侧：算力与远程电脑 -->
   <rect x="588" y="34" width="178" height="96" rx="10" fill="var(--card2)" stroke="var(--green)" stroke-width="1.4"/>
-  <text x="602" y="60" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--font)">远程工作节点 (Worker)</text>
+  <text x="602" y="60" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--font)">远程电脑 (Worker)</text>
   <text x="602" y="79" font-size="10.5" fill="var(--green)" font-family="var(--mono)">ark-server worker</text>
   <text x="602" y="97" font-size="10" fill="var(--sub)" font-family="var(--font)">主动出站 HTTPS/WSS 镜像</text>
   <text x="602" y="113" font-size="10" fill="var(--mute)" font-family="var(--font)">零 AI CLI · 穿透内网 NAT</text>
@@ -67,7 +67,7 @@ const ARCH_SVG_ZH = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/sv
   <text x="547" y="205" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--sub)" font-family="var(--mono)">Batch SSH</text>
 </svg>`;
 
-const WORKER_SVG_ZH = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="远程工作节点出站 WSS 桥接示意图">
+const WORKER_SVG_ZH = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="远程电脑出站 WSS 桥接示意图">
   <defs>
     <marker id="w-arr-gz" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)"/>
@@ -140,7 +140,7 @@ export const CONTENT_ZH = {
               rows: [
                 ["**本机桌面端**", "桌面应用内置 `ark-server`（监听 `127.0.0.1:18890`）", "Windows / macOS / Ubuntu 个人单机研究", "直接打开桌面窗口进入本地首页"],
                 ["**无头团队服务器**", "`ark-server serve --config ...` + systemd + Caddy/Nginx", "7×24 团队协作、手机端访问、长时运行智能体", "浏览器、桌面端或 Android 访问 `https://ark.example.com`"],
-                ["**远程工作节点 (Worker)**", "`ark-server worker`（`ark-worker`）主动出站 WSS", "将实验室电脑或内网工作站目录暴露给服务端智能体", "自动显示在首页「设备」监控与项目工作区"],
+                ["**远程电脑 (Remote Worker)**", "`ark-server worker`（`ark-worker`）主动出站 WSS", "将实验室电脑或内网工作站目录暴露给服务端智能体", "自动显示在首页「设备」监控与项目工作区"],
                 ["**GPU 集群队列**", "`gpu_servers.yaml` + SSH `nvidia-smi` 探测", "无 Slurm 环境下多机多卡共享调度训练与评测", "网页 **执行 → GPU** 或 `POST /api/agent/v1/gpu/jobs`"]
               ]
             }
@@ -216,7 +216,7 @@ ark-server serve --root ~/ark/projects --port 8890
               items: [
                 {
                   title: "打开首页并浏览 PredActor 示例项目",
-                  desc: "首次启动会自动初始化一个示例项目，你可以立即体验研究地图、研究线时间节点图（Timeline）与「待你处理（Needs you）」审阅流。"
+                  desc: "首次启动会自动初始化一个示例项目，你可以立即体验地图（含路线图与时间节点图）和「待处理」队列。"
                 },
                 {
                   title: "新建项目并登记代码仓库与任务空间",
@@ -232,7 +232,7 @@ ark-server serve --root ~/ark/projects --port 8890
               type: "cards",
               items: [
                 { kicker: "第 02 章", title: "远程服务器部署 →", desc: "一键安装脚本、server.json 详解、systemd 托管与 Caddy / Nginx 反向代理。", href: "#server-setup" },
-                { kicker: "第 03 章", title: "远程工作节点 (Worker) →", desc: "一条命令把内网电脑目录通过出站 WSS 接入服务端智能体。", href: "#remote-worker" },
+                { kicker: "第 03 章", title: "远程电脑 (Worker) →", desc: "一条命令把内网电脑目录通过出站 WSS 接入服务端智能体。", href: "#remote-worker" },
                 { kicker: "第 06 章", title: "Agent HTTP API 实战手册 →", desc: "开箱即用的 curl 与 Python 代码示例：节点、验收、传图与轮询。", href: "#agent-api" },
                 { kicker: "第 07 章", title: "GPU 集群与任务队列 →", desc: "完整 gpu_servers.yaml 注释模板、SSH 探测与 API 提交任务。", href: "#gpu-cluster" }
               ]
@@ -286,9 +286,9 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
               headers: ["读者角色", "核心关切", "推荐章节"],
               rows: [
                 ["**研究者 / 开发者**", "管住多智能体、实验证据与路线图，手机快速验收", "`01` 入门 → `02` 图谱与路线图 → `04` 主页与插件 → `08` 提供方"],
-                ["**课题组 PI / 团队负责人**", "定位差异、数据主权、权限红线与多人协作", "`01` 架构 → `03` 安全与红线 → `07` 多用户与热备 → `12` 边界"],
+                ["**课题组 PI / 团队负责人**", "定位差异、数据主权、安全规则与多人协作", "`01` 架构 → `03` 安全与规则 → `07` 多用户与热备 → `12` 边界"],
                 ["**运维 / 实验室网管**", "自托管 HTTPS、出站组网、备份与故障切换", "`05` 服务器部署 → `06` Tunnel 与 Worker → `07` 备份热备 → `11` CLI"],
-                ["**Agent / 插件开发者**", "HTTP/MCP 契约、沙箱插件与定时任务", "`03` 沙箱与红线 → `04` 插件清单 → `10` Agent API 与 MCP"]
+                ["**Agent / 插件开发者**", "HTTP/MCP 契约、沙箱插件与定时任务", "`03` 沙箱与安全规则 → `04` 插件清单 → `10` Agent API 与 MCP"]
               ]
             }
           ]
@@ -344,7 +344,7 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
           blocks: [
             {
               type: "p",
-              text: "ARK Studio 以 **21 类标准节点**（问题、论断、证据、实验、任务、决策、里程碑、产物等）、**17 种关系**与 **8 种状态**沉淀完整研究链路，统一使用 `[[UID]]` 内联引用。同一批节点可无缝投影为 **Force（2D/3D）、Mind 导图、节点图、路线图、看板与活文档**。"
+              text: "ARK Studio 以 **21 类标准节点**（问题、论断、证据、实验、任务、决策、里程碑、产物等）、**17 种关系**与 **8 种状态**把整个研究过程串起来，统一使用 `[[UID]]` 内联引用。同一批节点可无缝投影为 **Force（2D/3D）、Mind 导图、节点图、路线图、看板与活文档**。"
             },
             {
               type: "list",
@@ -386,7 +386,7 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
             {
               type: "admonition",
               kind: "important",
-              title: "人工专用硬红线（roadmap_proposal_human_only）",
+              title: "人工专用规则（roadmap_proposal_human_only）",
               body: "路线图修改提案始终禁止自动审批。请在 Web 或 Android 审阅 **Current vs Proposed Diff**（`+ 新增` / `− 移除` 高亮），确认无误后点击 **采纳** 原子落盘（含过期冲突拦截）。"
             }
           ]
@@ -395,14 +395,14 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
     },
 
     // =========================================================================
-    // 3. 安全模型、权限与可控自治
+    // 3. 安全模型、权限与自动审批
     // =========================================================================
     {
       id: "autonomy-security",
-      shortTitle: "安全与可控自治",
-      title: "安全模型、权限与可控自治",
-      subtitle: "三轴授权（凭证 × 项目 6 项能力 × GPU 作用域）、默认关闭策略、off/shadow/auto 与 7 条不可绕过硬安全红线。",
-      tags: ["三轴授权", "7 条硬红线", "自动审批", "沙箱安全"],
+      shortTitle: "安全与自动审批",
+      title: "安全模型、权限与自动审批",
+      subtitle: "三轴授权（凭证 × 项目 6 项能力 × GPU 作用域）、默认关闭策略、off/shadow/auto 与不可绕过的 7 条安全规则。",
+      tags: ["三轴授权", "7 条安全规则", "自动审批", "沙箱安全"],
       sections: [
         {
           id: "three-axis-auth",
@@ -426,15 +426,15 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
         },
         {
           id: "auto-approval-redlines",
-          title: "自动审批三档模式与 7 条硬安全红线",
+          title: "自动审批三档模式与不可绕过的 7 条安全规则",
           blocks: [
             {
               type: "p",
-              text: "个人助手自动审批默认关闭，提供三档模式：**`off`**（纯人工）、**`shadow`**（影子演练记录建议不写入）与 **`auto`**（仅低风险事项进入 **60 秒冷静期**，支持一键取消/撤回、保留待处理未读记录、**弃用（Dismiss）** 决策及严格跨阶段隔离）。以下 **7 条确定性 Go 规则红线** 不可被 LLM 置信度或偏好学习覆盖："
+              text: "个人助手自动审批默认关闭，提供三档模式：**`off`**（纯人工）、**`shadow`**（影子演练记录建议不写入）与 **`auto`**（仅低风险事项进入 **60 秒冷静期**，支持一键取消/撤回、保留待处理未读记录、**弃用（Dismiss）** 决策及严格跨阶段隔离）。以下 **7 条确定性 Go 安全规则** 不可被 LLM 置信度或偏好学习覆盖："
             },
             {
               type: "table",
-              headers: ["#", "红线标识", "不可绕过安全保障"],
+              headers: ["#", "规则标识", "不可绕过安全保障"],
               rows: [
                 ["1", "`p0_importance`", "P0 最高优先级事项永不自动审批"],
                 ["2", "`explicit_human_tag`", "带 `needs:human` 或 `auto-approve:never` 标签强制人工处理"],
@@ -449,17 +449,17 @@ cd ~/ark-tasks/<项目名> && sh tools/install-hooks.sh   # Windows: powershell 
         },
         {
           id: "rsi-loop",
-          title: "Auto-Research / RSI 闭环（默认关闭）",
+          title: "自动研究（Auto-Research / RRSI，默认关闭）",
           blocks: [
             {
               type: "p",
-              text: "托管 **Auto-Research / RSI** 自动研究循环内置收敛曲线、运行历史与暂停/继续/停止控制（Web 与 Android 同步），并强制执行 **5 条硬红线**：`readonly_path`、`leakage`、`budget_exhausted`、`protected_branch_or_governance`、`stall_or_target`。"
+              text: "**自动研究（Auto-Research / RRSI）**内置收敛曲线、运行历史与暂停/继续/停止控制（Web 与 Android 同步），并强制执行 **5 条安全规则**：`readonly_path`、`leakage`、`budget_exhausted`、`protected_branch_or_governance`、`stall_or_target`。"
             },
             {
               type: "admonition",
               kind: "note",
               title: "版本边界说明",
-              body: "`v2.5.2` 已包含上述托管闭环与 5 条硬红线；`HistorySnapshot` 退火预算 `b_t`、`prune_set` 硬拒、只读 `eval_command` 校验器与独立 Critic 钩子属于主干后续 **`v2.5.3` 计划/开发中** 能力，尚未打入 `v2.5.2` 安装包。"
+              body: "`v2.5.2` 已包含上述自动研究功能与 5 条安全规则；`HistorySnapshot` 退火预算 `b_t`、`prune_set` 硬拒、只读 `eval_command` 校验器与独立 Critic 钩子属于主干后续 **`v2.5.3` 计划/开发中** 能力，尚未打入 `v2.5.2` 安装包。"
             }
           ]
         }
@@ -2139,7 +2139,7 @@ ark-server serve --config ~/.config/arkstudio/main.json --port 8892`
           blocks: [
             {
               type: "p",
-              text: "如果远程 Worker / 网页终端立即断开（错误码 `1006`），或上传图片、视频返回 `413 Request Entity Too Large`，通常是 Nginx 未配置 WebSocket 升级头或默认上传上限（1 MB）过小。服务端实测口径：JSON/base64 上传硬限 **64 MB**（超限须改用 `/api/media/upload/stream`），流式上传默认 **24 MB 软提示 / 2048 MB 硬上限**（可通过 `ARK_UPLOAD_SOFT_MB` / `ARK_UPLOAD_HARD_MB` 调整）。"
+              text: "如果远程 Worker / 网页终端立即断开（错误码 `1006`），或上传图片、视频返回 `413 Request Entity Too Large`，通常是 Nginx 未配置 WebSocket 升级头或默认上传上限（1 MB）过小。服务端当前默认限制：JSON/base64 上传硬限 **64 MB**（超限须改用 `/api/media/upload/stream`），流式上传默认 **24 MB 软提示 / 2048 MB 硬上限**（可通过 `ARK_UPLOAD_SOFT_MB` / `ARK_UPLOAD_HARD_MB` 调整）。"
             },
             {
               type: "code",
@@ -2231,7 +2231,7 @@ which ark-server ark-worker && ark-server version`
                 ["Agent API 返回 `401` / `403`", "漏传 `X-ARK-Project`、使用了只读令牌或令牌已吊销", "执行 `curl -H \"Authorization: Bearer $ARK_TOKEN\" $ARK_URL/api/agent/v1/whoami` 核验"],
                 ["`503 STANDBY_READ_ONLY`", "请求发往了只读热备服务器（`ARK_READ_ONLY=1`）", "等待主节点恢复，或将 `ARK_URL` 切换至升主后的地址"],
                 ["旧 Tunnel 设备残留", "更换电脑后离线设备仍出现在列表中", "打开 **设置 → 个人 → 我的设备** 点击 **遗忘**（`DELETE /api/devices/{id}`）"],
-                ["路线图提案未被自动审批", "预期安全护栏（`roadmap_proposal_human_only`）", "打开 **地图 › 路线图** 审阅 Current vs Proposed Diff 并点击 **采纳**"]
+                ["路线图提案未被自动审批", "这是正常保护（路线图改动需要你点「采纳」，`roadmap_proposal_human_only`）", "打开 **地图 › 路线图** 审阅 Current vs Proposed Diff 并点击 **采纳**"]
               ]
             }
           ]

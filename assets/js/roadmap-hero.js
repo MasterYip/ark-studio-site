@@ -134,7 +134,7 @@ function buildDemoDoc(lang, { includeProposedAdd = false } = {}) {
     },
     {
       id: "s1", lane: "storage", date: "2026-11-10", kind: "start", from: [], linked: [],
-      label: zh ? "重构本地原子写锁原语" : "Atomic write-lock primitives",
+      label: zh ? "重构本地原子写锁机制" : "Atomic file write locks",
       note: zh ? "用文件锁与原子 rename 重构本地存储事务，消除并发写撕裂。" : "File locks and atomic rename eliminate concurrent write tearing.",
       refs: ["T-0002"],
     },
@@ -147,8 +147,8 @@ function buildDemoDoc(lang, { includeProposedAdd = false } = {}) {
     {
       id: "p5", lane: "workbench", date: "2026-11-28", kind: "merge", owner: true,
       from: ["p1", "p3", "s1"], linked: ["p1", "p3", "s1"],
-      label: zh ? "离线方案与存储原语合流" : "Merge offline & storage",
-      note: zh ? "负责人拍板将离线缓存支线与底层存储原语正式合入工作台主线。" : "Owner approved merging the offline cache branch and storage primitives into main.",
+      label: zh ? "离线方案与存储机制合流" : "Merge offline & storage",
+      note: zh ? "负责人拍板将离线缓存支线与底层存储机制正式合入工作台主线。" : "Owner approved merging the offline cache branch and storage layer into main.",
       refs: ["D-0001"],
     },
     {
@@ -233,7 +233,7 @@ function buildDemoDoc(lang, { includeProposedAdd = false } = {}) {
       {
         id: "storage",
         name: zh ? "底层存储与同步" : "Storage & Sync",
-        purpose: zh ? "提供可靠事务原语并向工作台主线汇入" : "Reliable atomic primitives merging into main",
+        purpose: zh ? "提供可靠事务写入并向工作台主线汇入" : "Reliable atomic writes merging into main",
         now: zh ? "增量同步协议已定稿" : "Delta protocol finalized",
         next: zh ? "多设备冲突自愈回归" : "Multi-device conflict soak",
       },

@@ -44,7 +44,7 @@ const ARCH_SVG_EN = `<svg viewBox="0 0 780 295" xmlns="http://www.w3.org/2000/sv
 
   <!-- Right: Compute & Workers -->
   <rect x="588" y="34" width="178" height="96" rx="10" fill="var(--card2)" stroke="var(--green)" stroke-width="1.4"/>
-  <text x="602" y="60" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--font)">Remote Worker Node</text>
+  <text x="602" y="60" font-size="12.5" font-weight="700" fill="var(--ink)" font-family="var(--font)">Remote Computer (Worker)</text>
   <text x="602" y="79" font-size="10.5" fill="var(--green)" font-family="var(--mono)">ark-server worker</text>
   <text x="602" y="97" font-size="10" fill="var(--sub)" font-family="var(--font)">Outbound HTTPS/WSS mirror</text>
   <text x="602" y="113" font-size="10" fill="var(--mute)" font-family="var(--font)">Zero AI CLI · NAT-friendly</text>
@@ -105,7 +105,7 @@ const WORKER_SVG_EN = `<svg viewBox="0 0 760 175" xmlns="http://www.w3.org/2000/
 export const CONTENT_EN = {
   groups: [
     { id: "start", title: "Getting Started", chapters: ["getting-started"] },
-    { id: "workflows", title: "Workflows & Guardrails", chapters: ["roadmap-and-diff", "autonomy-security", "home-and-plugins"] },
+    { id: "workflows", title: "Workflows & Safety", chapters: ["roadmap-and-diff", "autonomy-security", "home-and-plugins"] },
     { id: "deploy", title: "Deployment & Networking", chapters: ["server-setup", "device-networking", "multi-user"] },
     { id: "agents", title: "Agents & Compute", chapters: ["agent-providers", "gpu-cluster"] },
     { id: "ref", title: "Reference & FAQ", chapters: ["agent-api", "cli-reference", "troubleshooting"] }
@@ -216,7 +216,7 @@ ark-server serve --root ~/ark/projects --port 8890
               items: [
                 {
                   title: "Open ARK Home & explore the PredActor demo",
-                  desc: "On first run, ARK starts its local server and opens **Home** with a built-in demo project so you can inspect the Research Map, Timeline graph, and Needs-you review queue right away."
+                  desc: "On first run, ARK starts its local server and opens **Home** with a built-in demo project so you can inspect the Map (Roadmap and Timeline graph) and the Needs you queue right away."
                 },
                 {
                   title: "Create a project & register your workspace",
@@ -232,7 +232,7 @@ ark-server serve --root ~/ark/projects --port 8890
               type: "cards",
               items: [
                 { kicker: "Chapter 02", title: "Remote Server Setup →", desc: "One-line systemd install, server.json, Caddy & Nginx HTTPS reverse proxies.", href: "#server-setup" },
-                { kicker: "Chapter 03", title: "Remote Worker Node →", desc: "Expose local lab folders to server-hosted agents over outbound WSS.", href: "#remote-worker" },
+                { kicker: "Chapter 03", title: "Remote Computer (Worker) →", desc: "Expose local lab folders to server-hosted agents over outbound WSS.", href: "#remote-worker" },
                 { kicker: "Chapter 06", title: "Agent HTTP API Cookbook →", desc: "Copy-paste curl & Python recipes for units, reviews, uploads, and polling.", href: "#agent-api" },
                 { kicker: "Chapter 07", title: "GPU Cluster & Job Queue →", desc: "Annotated gpu_servers.yaml, SSH probing, and queueing training jobs.", href: "#gpu-cluster" }
               ]
@@ -286,9 +286,9 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
               headers: ["Role", "Primary Goal", "Recommended Path"],
               rows: [
                 ["**Researcher / Developer**", "Coordinate parallel agents, trace evidence & roadmaps, review on phone", "`01` Start → `02` Graph & Roadmap → `04` Home & Plugins → `08` Providers"],
-                ["**PI / Team Lead**", "Differentiation, data sovereignty, redlines & multi-user control", "`01` Architecture → `03` Security & Redlines → `07` Multi-User → `12` Boundaries"],
+                ["**PI / Team Lead**", "Differentiation, data sovereignty, safety rules & multi-user control", "`01` Architecture → `03` Security & Safety → `07` Multi-User → `12` Boundaries"],
                 ["**Operator / Lab IT**", "Self-host over HTTPS, NAT traversal, backups & failover", "`05` Server Setup → `06` Tunnel & Worker → `07` Standby → `11` CLI"],
-                ["**Agent / Plugin Developer**", "HTTP/MCP contracts, sandboxed plugins & schedules", "`03` Sandbox & Redlines → `04` Plugin Manifest → `10` Agent API & MCP"]
+                ["**Agent / Plugin Developer**", "HTTP/MCP contracts, sandboxed plugins & schedules", "`03` Sandbox & Safety → `04` Plugin Manifest → `10` Agent API & MCP"]
               ]
             }
           ]
@@ -335,8 +335,8 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
       id: "roadmap-and-diff",
       shortTitle: "Graph & Roadmap",
       title: "Graph, Roadmap & Diff Accept",
-      subtitle: "One Schema v12 research graph projected into Force, Mind, Topics, and evolving Roadmaps—with 14-day stalled markers, dual-stage reviews, and atomic Current vs Proposed Diff accept.",
-      tags: ["Schema v12", "Roadmap", "Diff Review", "Dual-Stage Review"],
+      subtitle: "One Schema v12 research graph shown as Force, Mind, Topics, and evolving Roadmaps—with 14-day stalled markers, approval & acceptance steps, and atomic Current vs Proposed Diff accept.",
+      tags: ["Schema v12", "Roadmap", "Diff Review", "Approval & Acceptance"],
       sections: [
         {
           id: "graph-model",
@@ -350,7 +350,7 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
               type: "list",
               items: [
                 "**Research-line tags (`branch:*`)**: Organize nested lines in the topic explorer and pin lines as dynamic rule-backed topics.",
-                "**Dual-stage reviews & groups**: Separates `approval` (plan: `review → active`) from `acceptance` (delivery: `review → done`); entering `review` requires a **20–500 character** `review_note`.",
+                "**Approval & acceptance steps**: Separates `approval` (plan: `review → active`) from `acceptance` (delivery: `review → done`); entering `review` requires a **20–500 character** `review_note`.",
                 "**Decisions & Dismiss**: Open decisions support side-by-side **Mark Decided** and **Dismiss** actions synced across Web and Android.",
                 "**High-contrast hubs default**: Force/3D graphs default to **High-contrast hubs** (`4–34 px / linear / 0.90×`) on Web and Android."
               ]
@@ -386,7 +386,7 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
             {
               type: "admonition",
               kind: "important",
-              title: "Human-Only Redline (roadmap_proposal_human_only)",
+              title: "Human-Only Safety Rule (roadmap_proposal_human_only)",
               body: "Roadmap proposals are explicitly blocked from auto-approval. Review the **Current vs Proposed Diff** (`+ added` / `− removed`) on Web or Android, then click **Accept** to commit atomically (stale proposals are rejected)."
             }
           ]
@@ -399,10 +399,10 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
     // =========================================================================
     {
       id: "autonomy-security",
-      shortTitle: "Security & Autonomy",
-      title: "Security Model, Permissions & Autonomy",
-      subtitle: "Three-axis authorization (Token × 6 Project Capabilities × GPU Scope), secure-by-default posture, off/shadow/auto modes, and all 7 immutable hard safety redlines.",
-      tags: ["3-Axis Auth", "7 Hard Redlines", "Auto-Approval", "Sandbox"],
+      shortTitle: "Security & Auto-Approval",
+      title: "Security Model, Permissions & Auto-Approval",
+      subtitle: "Three-axis authorization (Token × 6 Project Capabilities × GPU Scope), secure-by-default posture, off/shadow/auto modes, and 7 non-bypassable safety rules.",
+      tags: ["3-Axis Auth", "7 Hard Limits", "Auto-Approval", "Sandbox"],
       sections: [
         {
           id: "three-axis-auth",
@@ -426,15 +426,15 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
         },
         {
           id: "auto-approval-redlines",
-          title: "Auto-Approval Modes & 7 Hard Safety Redlines",
+          title: "Auto-Approval Modes & 7 Non-Bypassable Safety Rules",
           blocks: [
             {
               type: "p",
-              text: "Personal Assistant auto-approval ships **off** with three modes: **`off`** (manual only), **`shadow`** (dry-run evaluation and logging without writes), and **`auto`** (executes only low-risk items after a **60-second cooldown**, with Cancel/Undo, unread retention, **Dismiss**, and stage isolation). These **7 deterministic Go redlines** can never be overridden by model confidence or preference learning:"
+              text: "Personal Assistant auto-approval ships **off** with three modes: **`off`** (manual only), **`shadow`** (dry-run evaluation and logging without writes), and **`auto`** (executes only low-risk items after a **60-second cooldown**, with Cancel/Undo, unread retention, **Dismiss**, and stage isolation). These **7 hard safety rules** in Go can never be overridden by model confidence or preference learning:"
             },
             {
               type: "table",
-              headers: ["#", "Redline Code", "Immutable Guarantee"],
+              headers: ["#", "Rule Code", "Hard Guarantee"],
               rows: [
                 ["1", "`p0_importance`", "Never auto-approve P0 priority items"],
                 ["2", "`explicit_human_tag`", "Always require humans for `needs:human` or `auto-approve:never`"],
@@ -449,17 +449,17 @@ cd ~/ark-tasks/<project> && sh tools/install-hooks.sh   # Windows: powershell -F
         },
         {
           id: "rsi-loop",
-          title: "Auto-Research / RSI Loop (Default Off)",
+          title: "Auto-Research / RRSI (Default Off)",
           blocks: [
             {
               type: "p",
-              text: "Managed **Auto-Research / RSI** loops track convergence curves and run history with Pause / Resume / Stop controls (Web and Android) and enforce **5 hard redlines**: `readonly_path`, `leakage`, `budget_exhausted`, `protected_branch_or_governance`, and `stall_or_target`."
+              text: "**Auto-Research / RRSI** tracks convergence curves and run history with Pause / Resume / Stop controls (Web and Android) and enforces **5 hard safety rules**: `readonly_path`, `leakage`, `budget_exhausted`, `protected_branch_or_governance`, and `stall_or_target`."
             },
             {
               type: "admonition",
               kind: "note",
               title: "Release Boundary Note",
-              body: "`v2.5.2` includes the managed loop and 5 hard redlines above. `HistorySnapshot`, annealed budget `b_t`, hard `prune_set` rejection, read-only `eval_command` checking, and fail-closed Critic hooks are **`v2.5.3` upcoming / in-development** items on `main` and are not inside `v2.5.2` installers."
+              body: "`v2.5.2` includes Auto-Research and the 5 safety rules above. `HistorySnapshot`, annealed budget `b_t`, hard `prune_set` rejection, read-only `eval_command` checking, and fail-closed Critic hooks are **`v2.5.3` upcoming / in-development** items on `main` and are not inside `v2.5.2` installers."
             }
           ]
         }
@@ -2231,7 +2231,7 @@ which ark-server ark-worker && ark-server version`
                 ["`401` / `403` on Agent API", "Missing `X-ARK-Project`, read-only token, or revoked token", "Verify with `curl -H \"Authorization: Bearer $ARK_TOKEN\" $ARK_URL/api/agent/v1/whoami`"],
                 ["`503 STANDBY_READ_ONLY`", "Request hit a hot-standby server (`ARK_READ_ONLY=1`)", "Wait for primary or switch `ARK_URL` to the promoted primary URL"],
                 ["Offline Tunnel device clutter", "Old PCs remain registered after hardware swap", "Open **Settings → Personal → My devices** and click **Forget** (`DELETE /api/devices/{id}`)"],
-                ["Roadmap proposal not auto-approved", "Intended guardrail (`roadmap_proposal_human_only`)", "Open **Map → Roadmap**, review Current vs Proposed Diff, and click **Accept**"]
+                ["Roadmap proposal not auto-approved", "Intended protection (roadmap changes need your Accept, `roadmap_proposal_human_only`)", "Open **Map → Roadmap**, review Current vs Proposed Diff, and click **Accept**"]
               ]
             }
           ]

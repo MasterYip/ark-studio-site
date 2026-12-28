@@ -18,7 +18,7 @@ site/
                            engine & traceLineage() (assets/js/ark/graph-roadmap-*.js):
                            Pillar 02 default 1st slice on index.html and #lines on product.html
   assets/img/shots/v252/   anonymized v2.5.2 + T-1070 WebP screenshots (2D grid Resource Map,
-                           Plugins settings, Token Curve prefs, Android redline guard)
+                           Plugins settings, Token Curve prefs, Android safety-rule guard)
   assets/js/ark-live.js    live previews: hero animation, research lines Timeline graph, Home, Map,
                            Mind, Tasks, Resources
   assets/js/ark/           ARK frontend modules copied unchanged (graph-core, icons, arrows,

@@ -153,12 +153,12 @@
         : "<strong>off:</strong> Every review, approval, and decision stays strictly manual.";
     } else if (mode === "shadow") {
       auDesc.innerHTML = zh()
-        ? "<strong>shadow（影子模式）：</strong>仅评估并记录建议与红线命中结果，不执行任何写入，便于零风险校准阈值。"
-        : "<strong>shadow:</strong> Evaluates confidence &amp; redlines in dry-run mode without executing any writes.";
+        ? "<strong>shadow（影子模式）：</strong>仅评估并记录建议与安全规则命中结果，不执行任何写入，便于零风险校准阈值。"
+        : "<strong>shadow:</strong> Evaluates confidence &amp; safety rules in dry-run mode without executing any writes.";
     } else {
       auDesc.innerHTML = zh()
-        ? "<strong>auto（受控自动）：</strong>仅低风险且未命中 7 条硬红线的事项进入 60s 冷静期，随时可取消或一键撤回。"
-        : "<strong>auto:</strong> Low-risk items clearing all 7 hard redlines enter a 60s cooldown with instant cancel/undo.";
+        ? "<strong>auto（受控自动）：</strong>仅低风险且未触发 7 条安全规则的事项进入 60s 冷静期，随时可取消或一键撤回。"
+        : "<strong>auto:</strong> Low-risk items passing all 7 hard safety rules enter a 60s cooldown with instant cancel/undo.";
     }
   }
   auBtns.forEach((b) => b.addEventListener("click", () => setAuMode(b.dataset.auMode)));
